@@ -1,9 +1,11 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
 
 <PageTitle>LearnMarathi</PageTitle>
 
 <main>
     <article>
         @Body
+        @* Inside <main>: index.html forces min-height on direct children of #app. *@
+        <BadgeToast />
     </article>
 </main>

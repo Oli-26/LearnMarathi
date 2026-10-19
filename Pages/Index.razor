@@ -1,8 +1,11 @@
 @page "/"
 @using LearnMarathi.Services
+@using LearnMarathi.Data
 @inject IStreakService Streak
 @inject IReviewService Review
 @inject IHardWordsService HardWords
+@inject IGoalService GoalSvc
+@inject IBadgeService BadgeSvc
 @inject NavigationManager NavigationManager
 @inject CommutePlayer Player
 @implements IDisposable
@@ -63,15 +66,50 @@
                     Start review <Icon Name="arrow-right" Size="16" Color="@Theme.Ink" />
                 </div>
             }
-            else if (hardCount > 0)
+            else
             {
-                <div @onclick='() => NavigationManager.NavigateTo("/review?hard=true")' class="btn btn-ghost" style="margin-top:18px;">
-                    All caught up · drill hard words
+                <div style="margin-top:18px;font-size:13px;color:@Theme.Muted;">All caught up for today. Nice work.</div>
+                @if (activeGoal == null && wordsLeft + phrasesLeft > 0)
+                {
+                    <div style="display:flex;gap:10px;margin-top:12px;">
+                        @if (wordsLeft > 0)
+                        {
+                            <div @onclick='() => NavigationManager.NavigateTo("/review?learn=words")' class="btn btn-gold" style="flex:1;">New words</div>
+                        }
+                        @if (phrasesLeft > 0)
+                        {
+                            <div @onclick='() => NavigationManager.NavigateTo("/review?learn=phrases")' class="btn @(wordsLeft > 0 ? "btn-ghost" : "btn-gold")" style="flex:1;">New phrases</div>
+                        }
+                    </div>
+                }
+                @if (hardCount > 0)
+                {
+                    <div @onclick='() => NavigationManager.NavigateTo("/review?hard=true")' class="btn btn-ghost" style="margin-top:10px;">
+                        Drill hard words
+                    </div>
+                }
+            }
+
+            @if (activeGoal is { } goal && goalInfo is { } gi)
+            {
+                <div @onclick='() => NavigationManager.NavigateTo($"/goals/{goal.Id}")' style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);cursor:pointer;">
+                    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;">
+                        <span class="eyebrow">Goal</span>
+                        <span style="font-family:@Theme.Mono;font-size:10px;color:@Theme.Muted;">@GoalStatusText(gi)</span>
+                    </div>
+                    <div style="font-family:@Theme.Serif;font-size:17px;color:@Theme.Cream;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@goal.Title</div>
+                    <div style="height:3px;background:var(--line);border-radius:2px;margin-top:8px;overflow:hidden;">
+                        <div class="progress-fill" style="height:100%;width:@(gi.Total == 0 ? 0 : gi.Learned * 100 / gi.Total)%;background:@Theme.Gold;"></div>
+                    </div>
                 </div>
             }
             else
             {
-                <div style="margin-top:18px;font-size:13px;color:@Theme.Muted;">All caught up for today. Nice work.</div>
+                <div @onclick='() => NavigationManager.NavigateTo("/goals")' style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;cursor:pointer;">
+                    <Icon Name="target" Size="16" Color="@Theme.Gold" />
+                    <span style="flex:1;font-size:13px;color:@Theme.Muted;">Pick a goal · learn a topic, then take its test</span>
+                    <Icon Name="chevron-right" Size="16" Color="@Theme.Muted" />
+                </div>
             }
 
             @if (listenNext != null)
@@ -158,7 +196,18 @@
     private int dueCount;
     private int hardCount;
     private (int Due, int New) today;
+    private int wordsLeft, phrasesLeft;
     private bool loaded;
+    private GoalDef? activeGoal;
+    private GoalStatusInfo? goalInfo;
+
+    private static string GoalStatusText(GoalStatusInfo i) => i.Status switch
+    {
+        GoalStatus.TestTomorrow => "Test tomorrow",
+        GoalStatus.TestReady => i.CanTestToday ? "Test ready" : "Retake tomorrow",
+        GoalStatus.Passed => i.Perfect ? "Perfect" : "Passed",
+        _ => $"{i.Learned} / {i.Total} learned"
+    };
     private LearnMarathi.Models.CommuteEpisode? listenNext;
 
     // Plays from the home screen; the mini player takes over from here.
@@ -192,22 +241,23 @@
     {
         new("Practice", "drills", new[] {
             new Lesson("01", "Review",    "Everything due, all decks",   "उजळणी",    "/review",    false),
-            new Lesson("02", "Commute",   "Guided audio for the train",  "प्रवास",    "/commute",   false),
-            new Lesson("03", "Listening", "Sound first, no script",      "ऐकणे",     "/listening", false),
-            new Lesson("04", "Sentences", "Build it word by word",       "वाक्यरचना", "/sentences", false),
+            new Lesson("02", "Goals",     "Topic by topic, then a test", "ध्येय",     "/goals",     false),
+            new Lesson("03", "Commute",   "Guided audio for the train",  "प्रवास",    "/commute",   false),
+            new Lesson("04", "Listening", "Sound first, no script",      "ऐकणे",     "/listening", false),
+            new Lesson("05", "Sentences", "Build it word by word",       "वाक्यरचना", "/sentences", false),
         }),
         new("Script", "reading", new[] {
-            new Lesson("05", "Characters", "Devanagari foundations",     "अक्षरे",   "/characters", false),
-            new Lesson("06", "Barakhadi",  "Vowel signs and conjuncts",  "बाराखडी",  "/barakhadi",  false),
+            new Lesson("06", "Characters", "Devanagari foundations",     "अक्षरे",   "/characters", false),
+            new Lesson("07", "Barakhadi",  "Vowel signs and conjuncts",  "बाराखडी",  "/barakhadi",  false),
         }),
         new("Vocabulary", "words", new[] {
-            new Lesson("07", "Common Words", "By category, by frequency", "शब्द",   "/commonwords", false),
-            new Lesson("08", "Numbers",      "One to a hundred",          "अंक",    "/numbers",     false),
-            new Lesson("09", "Phrases",      "Everyday chunks",           "वाक्ये",  "/phrases",     false),
+            new Lesson("08", "Common Words", "By category, by frequency", "शब्द",   "/commonwords", false),
+            new Lesson("09", "Numbers",      "One to a hundred",          "अंक",    "/numbers",     false),
+            new Lesson("10", "Phrases",      "Everyday chunks",           "वाक्ये",  "/phrases",     false),
         }),
         new("Structure", "grammar", new[] {
-            new Lesson("10", "Verbs",   "Endings that agree with you", "क्रियापदे", "/verbs",   false),
-            new Lesson("11", "Grammar", "Patterns and tenses",         "व्याकरण",   "/grammar", false),
+            new Lesson("11", "Verbs",   "Endings that agree with you", "क्रियापदे", "/verbs",   false),
+            new Lesson("12", "Grammar", "Patterns and tenses",         "व्याकरण",   "/grammar", false),
         }),
     };
 
@@ -224,6 +274,13 @@
             streak = await Streak.GetAsync();
             dueCount = await Review.GetDueCountAsync();
             today = await Review.GetTodayCountsAsync();
+            wordsLeft = await Review.GetLearnRemainingAsync(LearnKind.Words);
+            phrasesLeft = await Review.GetLearnRemainingAsync(LearnKind.Phrases);
+            if (Data.Goals.Find(await GoalSvc.GetActiveAsync()) is { } active)
+            {
+                activeGoal = active;
+                goalInfo = await GoalSvc.GetStatusAsync(active.Id);
+            }
             await Player.InitAsync();
             listenNext = Player.Episode
                 ?? Player.Episodes.FirstOrDefault(e => Player.Positions.ContainsKey(e.Id))
@@ -237,6 +294,7 @@
                 return (cards.Count(p => p.Mastery != Mastery.New), cards.Count(p => p.Mastery == Mastery.Known), cards.Count);
             });
             StateHasChanged();
+            await BadgeSvc.CheckAsync();
         }
     }
 

@@ -1,7 +1,10 @@
 @page "/review"
 @using LearnMarathi.Services
+@using LearnMarathi.Data
 @inject IReviewService ReviewService
 @inject ISrsService Srs
+@inject IGoalService GoalSvc
+@inject IBadgeService BadgeSvc
 @inject IStreakService Streak
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JSRuntime
@@ -14,6 +17,21 @@
     {
         <PageHead Title="Hard words" Marathi="कठीण शब्द" Eyebrow="Practice" Glyph="star" BackUrl="/mywords" Compact="@(queue.Count > 0 && !finished)"
                   Blurb="Only the words you starred, due or not." />
+    }
+    else if (TestDef is { } test)
+    {
+        <PageHead Title="Test" Marathi="परीक्षा" Eyebrow="@test.Title" Glyph="trophy" BackUrl="@($"/goals/{test.Id}")" Compact="@(queue.Count > 0 && !finished)"
+                  Blurb="@($"No hints and no second tries. Pass mark is {GoalService.PassMark(TestTotal)} of {TestTotal}.")" />
+    }
+    else if (GoalDef is { } goal)
+    {
+        <PageHead Title="@goal.Title" Marathi="@goal.Marathi" Eyebrow="Goal" Glyph="target" BackUrl="@($"/goals/{goal.Id}")" Compact="@(queue.Count > 0 && !finished)"
+                  Blurb="@GoalBlurb" />
+    }
+    else if (Learning is { } learnKind)
+    {
+        <PageHead Title="@($"New {Noun(learnKind)}s")" Marathi="@(learnKind == LearnKind.Words ? "नवीन शब्द" : "नवीन वाक्ये")" Eyebrow="Learn" Glyph="sparkle" Compact="@(queue.Count > 0 && !finished)"
+                  Blurb="A few you have not met yet, then a quick check. They join your daily review from tomorrow." />
     }
     else
     {
@@ -29,20 +47,51 @@
     {
         <div class="anim-fade-up" style="padding:40px 24px;text-align:center;">
             <div style="margin-bottom:22px;"><WarliDancers /></div>
-            <div style="font-family:@Theme.Serif;font-size:26px;color:@Theme.Cream;">@(Hard ? "No hard words yet." : "All done for today.")</div>
-            <div style="font-size:13px;color:@Theme.Muted;line-height:1.7;margin-top:12px;max-width:280px;margin-left:auto;margin-right:auto;">
-                @(Hard ? "Tap the star on any word that keeps tripping you up, or add your own in My words." : "Nothing is due and today's new words are learned. Come back tomorrow, or open a lesson to keep going.")
-            </div>
-            <div @onclick='() => NavigationManager.NavigateTo(Hard ? "/mywords" : "/")'
-                 class="btn btn-primary" style="margin:26px auto 0;max-width:240px;">
-                @(Hard ? "Go to My words" : "Back to lessons")
-            </div>
+            <div style="font-family:@Theme.Serif;font-size:26px;color:@Theme.Cream;">@EmptyTitle</div>
+            <div style="font-size:13px;color:@Theme.Muted;line-height:1.7;margin-top:12px;max-width:280px;margin-left:auto;margin-right:auto;">@EmptyText</div>
+            @if (Hard)
+            {
+                <div @onclick='() => NavigationManager.NavigateTo("/mywords")'
+                     class="btn btn-primary" style="margin:26px auto 0;max-width:240px;">
+                    Go to My words
+                </div>
+            }
+            else
+            {
+                @StepButtons
+            }
+        </div>
+    }
+    else if (finished && TestDef != null)
+    {
+        <div style="padding:40px 24px;text-align:center;">
+            <div class="anim-pop" style="font-family:@Theme.Serif;font-size:56px;color:@(testPassed ? Theme.Gold : Theme.Cream);line-height:1;">@score/@total</div>
+            <div style="font-size:15px;color:@(testPassed ? Theme.Gold : Theme.Cream);margin-top:14px;">@(score == total ? "Perfect" : testPassed ? "Passed" : $"Not yet: {GoalService.PassMark(total)} needed")</div>
+            <div style="font-family:@Theme.Mono;font-size:10px;letter-spacing:2px;color:@Theme.Muted;text-transform:uppercase;margin-top:12px;">Test complete</div>
+            @if (testBadges.Count > 0)
+            {
+                <div style="margin:22px auto 0;max-width:280px;padding:14px 16px;background:@Theme.Ink2;border:1px solid @Theme.Gold;border-radius:18px;text-align:left;">
+                    <div class="eyebrow" style="color:@Theme.Gold;">@(testBadges.Count > 1 ? $"{testBadges.Count} badges earned" : "Badge earned")</div>
+                    @foreach (var b in testBadges)
+                    {
+                        <div style="display:flex;align-items:center;gap:12px;margin-top:10px;">
+                            <BadgeMedal Def="b" Perfect="@b.Id.EndsWith(":perfect")" Size="36" />
+                            <span style="font-family:@Theme.Serif;font-size:16px;color:@Theme.Cream;">@b.Title</span>
+                        </div>
+                    }
+                </div>
+            }
+            @if (!testPassed)
+            {
+                <div style="font-size:13px;color:@Theme.Muted;line-height:1.7;margin-top:12px;max-width:280px;margin-left:auto;margin-right:auto;">The ones you missed are back in today's review. Retake tomorrow.</div>
+            }
+            @StepButtons
         </div>
     }
     else if (finished)
     {
         <div style="padding:40px 24px;text-align:center;">
-            @{ var quizzed = queue.Count(c => !c.IsNew); var learned = queue.Count - quizzed; }
+            @{ var learned = queue.Count(c => c.IsNew); var quizzed = queue.Count(c => !c.IsNew && !c.IsPractice); }
             <div class="sparks" style="width:220px;margin:0 auto;">
                 @for (var i = 0; i < 12; i++)
                 {
@@ -57,11 +106,26 @@
             {
                 <div style="font-family:@Theme.Serif;font-size:@(quizzed > 0 ? "20px" : "46px");color:@(quizzed > 0 ? Theme.Cream : Theme.Gold);line-height:1;margin-top:@(quizzed > 0 ? "14px" : "0");">+@learned new</div>
             }
+            @if ((Learning != null || GoalDef != null) && learned > 0)
+            {
+                <div style="font-size:13px;color:@Theme.Muted;margin-top:12px;">@score of @learned right first time</div>
+            }
             <div style="font-family:@Theme.Mono;font-size:10px;letter-spacing:2px;color:@Theme.Muted;text-transform:uppercase;margin-top:12px;">Session complete</div>
-            <div @onclick="Reload"
-                 class="btn btn-primary" style="margin:28px auto 0;max-width:240px;">
-                @(Hard ? "Drill again" : "Review again")
-            </div>
+            @if (GoalDef != null && goalLeft == 0)
+            {
+                <div style="font-size:13px;color:@Theme.Cream;margin-top:12px;">Topic learned. Your test opens tomorrow.</div>
+            }
+            @if (Hard)
+            {
+                <div @onclick="Reload"
+                     class="btn btn-primary" style="margin:28px auto 0;max-width:240px;">
+                    Drill again
+                </div>
+            }
+            else
+            {
+                @StepButtons
+            }
         </div>
     }
     else if (current != null)
@@ -90,7 +154,7 @@
                             <StarButton Marathi="@current.Front" Size="22" />
                         </div>
                     </div>
-                    <div style="font-size:12px;color:@Theme.Muted;text-align:center;line-height:1.6;">You will be asked this one from tomorrow.</div>
+                    <div style="font-size:12px;color:@Theme.Muted;text-align:center;line-height:1.6;">@(Learning == null && GoalDef == null ? "You will be asked this one from tomorrow." : "A quick check after the new ones, then daily review from tomorrow.")</div>
                     <QuizNext Visible="true" Label="Got it" OnClick="LearnNew" />
                 }
                 else
@@ -178,6 +242,7 @@
 
 @code {
     private const int SessionSize = 20;
+    private const int LearnBatch = 5;
 
     private enum ReviewMode { Recognise, Produce, Listen, Say }
 
@@ -207,14 +272,43 @@
     private string chosen = "";
     private readonly Random rng = new();
 
-    [Parameter, SupplyParameterFromQuery(Name = "hard")] public bool Hard { get; set; }
-    private bool? loadedHard;
+    // Fronts missed during a learn session's quick check; they come round again until answered.
+    private readonly HashSet<string> missed = new();
+    private int leftToday;
+    private readonly Dictionary<LearnKind, int> learnLeft = new();
+    private int goalLeft;
+    private bool testPassed;
+    private IReadOnlyList<BadgeDef> testBadges = Array.Empty<BadgeDef>();
+    private int testTotal;
+    private GoalStatusInfo? goalStatus;
+    private GoalDef? activeGoal;
 
-    // Same component serves /review and /review?hard=true, so reload whenever the mode changes.
+    [Parameter, SupplyParameterFromQuery(Name = "hard")] public bool Hard { get; set; }
+    [Parameter, SupplyParameterFromQuery(Name = "learn")] public string? Learn { get; set; }
+    [Parameter, SupplyParameterFromQuery(Name = "goal")] public string? Goal { get; set; }
+    [Parameter, SupplyParameterFromQuery(Name = "test")] public string? Test { get; set; }
+    private string? loadedKey;
+
+    private GoalDef? TestDef => Data.Goals.Find(Test);
+    private int TestTotal => testTotal > 0 ? testTotal : goalStatus?.Total ?? 0;
+
+    private string GoalBlurb => goalStatus?.Status switch
+    {
+        GoalStatus.TestTomorrow => "Everything here is learned. Your test opens tomorrow.",
+        GoalStatus.TestReady or GoalStatus.Passed => "Everything here is learned. Your test is ready.",
+        _ => "A few you have not met yet, then a quick check. They join your daily review from tomorrow."
+    };
+
+    private GoalDef? GoalDef => Data.Goals.Find(Goal);
+
+    private LearnKind? Learning => Learn switch { "words" => LearnKind.Words, "phrases" => LearnKind.Phrases, _ => null };
+
+    // Same component serves review, the hard drill, learn mode and goals, so reload whenever the query changes.
     protected override async Task OnParametersSetAsync()
     {
-        if (loadedHard == Hard) return;
-        loadedHard = Hard;
+        var key = $"{Hard}|{Learn}|{Goal}|{Test}";
+        if (loadedKey == key) return;
+        loadedKey = key;
         await Reload();
     }
 
@@ -224,12 +318,33 @@
         finished = false;
         index = 0;
         score = 0;
+        missed.Clear();
         allCards = await ReviewService.GetAllCardsAsync();
         speechOk = await JSRuntime.InvokeAsync<bool>("speechAvailable");
         await ReviewService.GraduateHardAsync();
-        queue = Hard ? await ReviewService.GetHardDrillAsync(SessionSize) : await ReviewService.GetDueAsync(SessionSize);
+        if (Hard) queue = await ReviewService.GetHardDrillAsync(SessionSize);
+        else if (TestDef is { } test)
+        {
+            goalStatus = await GoalSvc.GetStatusAsync(test.Id);
+            queue = goalStatus.CanTestToday ? await ReviewService.GetGoalTestAsync(test.Id) : new();
+            testTotal = queue.Count;
+        }
+        else if (GoalDef is { } goal)
+        {
+            goalStatus = await GoalSvc.GetStatusAsync(goal.Id);
+            var fresh = await ReviewService.GetGoalBatchAsync(goal.Id, LearnBatch);
+            queue = fresh.Concat(fresh.Select(c => c with { IsNew = false, IsPractice = true })).ToList();
+        }
+        else if (Learning is { } kind)
+        {
+            var fresh = await ReviewService.GetLearnBatchAsync(kind, LearnBatch);
+            // Asked back in the order taught, so every card gets the same gap after its introduction.
+            queue = fresh.Concat(fresh.Select(c => c with { IsNew = false, IsPractice = true })).ToList();
+        }
+        else queue = await ReviewService.GetDueAsync(SessionSize);
         total = queue.Count;
         started = total > 0;
+        if (total == 0 && TestDef == null) await LoadNextStepsAsync();
         isLoading = false;
         if (total > 0) await LoadCard();
     }
@@ -301,8 +416,7 @@
             pendingSayWrong = true;
             return;
         }
-        score++;
-        await Srs.RecordAsync(current.Deck, current.Id, true);
+        await RecordAsync(true);
         var answeredIndex = index;
         await Task.Delay(QuizNext.AutoAdvanceMs);
         if (index == answeredIndex && answered) await Advance();
@@ -313,8 +427,7 @@
         if (current == null || !pendingSayWrong) return;
         pendingSayWrong = false;
         sayCorrect = true;
-        score++;
-        await Srs.RecordAsync(current.Deck, current.Id, true);
+        await RecordAsync(true);
         await Advance();
     }
 
@@ -329,7 +442,7 @@
         if (current == null) return;
         // Counts as a first correct rep, so the card falls due tomorrow as a normal question.
         await Srs.RecordAsync(current.Deck, current.Id, true);
-        await ReviewService.MarkIntroducedAsync();
+        if (Learning == null && GoalDef == null) await ReviewService.MarkIntroducedAsync();
         await Streak.TouchAsync();
         await Advance();
     }
@@ -341,7 +454,7 @@
         if (roll < 0.45) return ReviewMode.Recognise;
         if (roll < 0.7) return ReviewMode.Produce;
         if (roll < 0.85) return ReviewMode.Listen;
-        return speechOk && SayDecks.Contains(card.Deck) ? ReviewMode.Say : ReviewMode.Recognise;
+        return speechOk && TestDef == null && SayDecks.Contains(card.Deck) ? ReviewMode.Say : ReviewMode.Recognise;
     }
 
     private string OptionText(ReviewCard card) => mode == ReviewMode.Produce ? card.Front : card.Back;
@@ -367,9 +480,8 @@
         answered = true;
         chosen = opt;
         var correct = opt == OptionText(current);
-        if (correct) score++;
         await JSRuntime.InvokeVoidAsync("lmHaptic", correct ? "success" : "error");
-        await Srs.RecordAsync(current.Deck, current.Id, correct);
+        await RecordAsync(correct);
         await Streak.TouchAsync();
         await Speak(current.Front);
 
@@ -384,12 +496,140 @@
         if (pendingSayWrong && current != null)
         {
             pendingSayWrong = false;
-            await Srs.RecordAsync(current.Deck, current.Id, false);
+            await RecordAsync(false);
         }
         index++;
-        if (index >= total) { finished = true; return; }
+        if (index >= total)
+        {
+            if (TestDef is { } test)
+            {
+                await GoalSvc.RecordTestAsync(test.Id, score, total);
+                testPassed = score >= GoalService.PassMark(total);
+                await OnTestRecordedAsync(test, score, total);
+            }
+            finished = true;
+            await LoadNextStepsAsync();
+            await BadgeSvc.CheckAsync();
+            return;
+        }
         await LoadCard();
     }
+
+    private async Task OnTestRecordedAsync(GoalDef goal, int score, int total) => testBadges = await BadgeSvc.CheckAsync();
+
+    private async Task RecordAsync(bool correct)
+    {
+        if (current == null) return;
+        if (correct && !missed.Contains(current.Front)) score++;
+        if (!current.IsPractice)
+        {
+            await Srs.RecordAsync(current.Deck, current.Id, correct);
+            return;
+        }
+        if (correct) return;
+        missed.Add(current.Front);
+        queue.Add(current);
+        total++;
+    }
+
+    private async Task LoadNextStepsAsync()
+    {
+        if (TestDef != null) return;
+        if (GoalDef is { } goal)
+        {
+            // Reading the status here stamps the completion day, so the test opens the day after the last item was learned.
+            goalStatus = await GoalSvc.GetStatusAsync(goal.Id);
+            goalLeft = goalStatus.Total - goalStatus.Learned;
+            return;
+        }
+        var (due, fresh) = await ReviewService.GetTodayCountsAsync();
+        leftToday = due + fresh;
+        foreach (var kind in Enum.GetValues<LearnKind>()) learnLeft[kind] = await ReviewService.GetLearnRemainingAsync(kind);
+        activeGoal = null;
+        goalStatus = null;
+        if (!Hard && Learning == null && Data.Goals.Find(await GoalSvc.GetActiveAsync()) is { } active)
+        {
+            activeGoal = active;
+            goalStatus = await GoalSvc.GetStatusAsync(active.Id);
+        }
+    }
+
+    /// <summary>What to do once a session ends or nothing is due; the first step is the highlighted one.</summary>
+    private List<(string Label, Func<Task> Go)> NextSteps()
+    {
+        var steps = new List<(string, Func<Task>)>();
+        Task Go(string url) { NavigationManager.NavigateTo(url); return Task.CompletedTask; }
+        if (TestDef is { } test)
+        {
+            if (finished && testPassed) steps.Add(("Choose next goal", () => Go("/goals")));
+            else if (finished) steps.Add(("Review missed words", () => Go("/review")));
+            steps.Add(("Back to goal", () => Go($"/goals/{test.Id}")));
+            return steps;
+        }
+        if (GoalDef is { } goal)
+        {
+            if (goalLeft > 0) steps.Add(($"Learn {LearnBatch} more", Reload));
+            steps.Add(("Back to goal", () => Go($"/goals/{goal.Id}")));
+            steps.Add(("Back to lessons", () => Go("/")));
+            return steps;
+        }
+        if (activeGoal != null && goalStatus != null)
+        {
+            if (goalStatus.Status == GoalStatus.Learning) steps.Add(($"Continue {activeGoal.Title}", () => Go($"/review?goal={activeGoal.Id}")));
+            else if (goalStatus.Status == GoalStatus.TestReady && goalStatus.CanTestToday) steps.Add(($"Take the {activeGoal.Title} test", () => Go($"/review?test={activeGoal.Id}")));
+        }
+        if (Learning == null && leftToday > 0) steps.Add(("Keep reviewing", Reload));
+        // The kind being learned goes first, so "more of the same" is one tap.
+        foreach (var kind in Enum.GetValues<LearnKind>().OrderBy(k => k == Learning ? 0 : 1))
+        {
+            if (learnLeft.GetValueOrDefault(kind) == 0) continue;
+            steps.Add(kind == Learning
+                ? ($"Learn {LearnBatch} more", Reload)
+                : ($"Learn new {Noun(kind)}s", () => { NavigationManager.NavigateTo($"/review?learn={Noun(kind)}s"); return Task.CompletedTask; }));
+        }
+        if (Learning != null && leftToday > 0) steps.Add(("Daily review", () => { NavigationManager.NavigateTo("/review"); return Task.CompletedTask; }));
+        steps.Add(("Back to lessons", () => { NavigationManager.NavigateTo("/"); return Task.CompletedTask; }));
+        return steps;
+    }
+
+    private RenderFragment StepButtons => @<div style="display:grid;gap:10px;max-width:240px;margin:28px auto 0;">
+        @foreach (var (step, i) in NextSteps().Select((s, i) => (s, i)))
+        {
+            <div @onclick="step.Go" class="btn @(i == 0 ? "btn-primary" : "btn-ghost")">@step.Label</div>
+        }
+    </div>;
+
+    private static string Noun(LearnKind kind) => kind == LearnKind.Words ? "word" : "phrase";
+
+    private string EmptyTitle => Hard ? "No hard words yet." : TestDef != null ? TestGuardTitle : GoalDef != null ? "Every item learned." : Learning is { } kind ? $"You have met every {Noun(kind)}." : "All done for today.";
+
+    private string EmptyText => Hard
+        ? "Tap the star on any word that keeps tripping you up, or add your own in My words."
+        : TestDef != null ? TestGuardText
+        : GoalDef != null
+            ? goalStatus?.Status switch
+            {
+                GoalStatus.TestReady => "Your test is ready. Take it from the goal page.",
+                GoalStatus.Passed => "You have passed this topic's test.",
+                _ => "Your test opens tomorrow."
+            }
+        : Learning != null
+            ? "They are all in your daily review now, served when they are about to slip."
+            : "Nothing is due and today's new words are learned. Learn a few extra, or come back tomorrow.";
+
+    private string TestGuardTitle => goalStatus?.Status switch
+    {
+        GoalStatus.Learning => "Learn the rest first.",
+        GoalStatus.TestTomorrow => "Your test opens tomorrow.",
+        _ => goalStatus?.Perfect == true ? "Perfect score already." : "Retake tomorrow."
+    };
+
+    private string TestGuardText => goalStatus?.Status switch
+    {
+        GoalStatus.Learning => "The test opens the day after everything in the topic is learned.",
+        GoalStatus.TestTomorrow => "Come back tomorrow, once it has had time to settle.",
+        _ => goalStatus?.Perfect == true ? "You got every question right." : "The words you missed are in your review."
+    };
 
     private async Task Speak(string text) => await JSRuntime.InvokeVoidAsync("speakMarathi", text);
 }

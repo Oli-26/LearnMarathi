@@ -1,0 +1,49 @@
+@page "/badges"
+@using LearnMarathi.Data
+@using LearnMarathi.Services
+@inject IBadgeService BadgeSvc
+
+<PageTitle>Badges · Learn Marathi</PageTitle>
+
+<div style="min-height:100vh;background:@Theme.Ink;color:@Theme.Cream;font-family:@Theme.Sans;padding:24px 0 32px;">
+
+    <PageHead Title="Badges" Marathi="पदके" Eyebrow="Progress" Glyph="trophy" BackUrl="/goals"
+              Blurb="@(loaded ? $"{earnedCount} of {LearnMarathi.Data.Badges.All.Length}" : "")" />
+
+    @if (loaded)
+    {
+        @foreach (var part in new[] { LearnMarathi.Data.Badges.Topics, LearnMarathi.Data.Badges.Milestones })
+        {
+            <div style="padding:26px 24px 0;">
+                <div class="eyebrow" style="margin-bottom:16px;">@part</div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px 10px;">
+                    @foreach (var b in LearnMarathi.Data.Badges.All.Where(b => b.Section == part))
+                    {
+                        var got = have.TryGetValue(b.Id, out var day);
+                        var perfect = have.ContainsKey(b.Id + ":perfect");
+                        <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;">
+                            <BadgeMedal Def="b" Earned="got" Perfect="perfect" Size="64" />
+                            <div style="font-size:12px;line-height:1.3;color:@(got ? Theme.Cream : Theme.Muted);">@b.Title</div>
+                            <div style="font-family:@Theme.Mono;font-size:9px;line-height:1.4;color:@(perfect ? Theme.Gold : Theme.MutedDk);">@(got ? (perfect ? "Perfect" : day) : b.Hint)</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+
+    <NavBar />
+</div>
+
+@code {
+    private Dictionary<string, string> have = new();
+    private bool loaded;
+    private int earnedCount;
+
+    protected override async Task OnInitializedAsync()
+    {
+        have = await BadgeSvc.GetEarnedAsync();
+        earnedCount = LearnMarathi.Data.Badges.All.Count(b => have.ContainsKey(b.Id));
+        loaded = true;
+    }
+}

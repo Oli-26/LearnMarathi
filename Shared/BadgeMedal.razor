@@ -1,0 +1,23 @@
+@* Round medallion: gold ring for a perfect score, cream for earned, dim when locked. *@
+@{
+    var color = Perfect ? Theme.Gold : Earned ? Theme.Cream : Theme.MutedDk;
+    var len = Def.Marathi?.Length ?? 0;
+    var font = Size * (len <= 3 ? 0.42 : len <= 5 ? 0.32 : 0.24);
+}
+<div style="width:@(Size)px;height:@(Size)px;border-radius:50%;box-sizing:border-box;border:@(Perfect ? 2 : 1.5)px solid @color;background:@(Perfect ? Theme.Gold + "22" : Theme.Ink2);display:flex;align-items:center;justify-content:center;flex-shrink:0;opacity:@(Earned ? "1" : "0.55");">
+    @if (Def.Marathi != null)
+    {
+        <span style="font-family:@Theme.Deva;font-size:@(font.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))px;line-height:1;color:@(Earned ? (Perfect ? Theme.Gold : Theme.Cream) : Theme.MutedDk);">@Def.Marathi</span>
+    }
+    else if (Def.Glyph != null)
+    {
+        <Icon Name="@Def.Glyph" Size="@((int)(Size * 0.42))" Color="@(Earned ? (Perfect ? Theme.Gold : Theme.Cream) : Theme.MutedDk)" />
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public LearnMarathi.Data.BadgeDef Def { get; set; } = default!;
+    [Parameter] public bool Earned { get; set; } = true;
+    [Parameter] public bool Perfect { get; set; }
+    [Parameter] public int Size { get; set; } = 64;
+}

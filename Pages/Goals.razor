@@ -1,0 +1,190 @@
+@page "/goals"
+@page "/goals/{Id}"
+@using LearnMarathi.Services
+@using LearnMarathi.Data
+@inject IGoalService GoalSvc
+@inject IReviewService ReviewService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Goals · Learn Marathi</PageTitle>
+
+<div style="min-height:100vh;background:@Theme.Ink;color:@Theme.Cream;font-family:@Theme.Sans;padding:24px 0 32px;">
+
+    @if (Detail is { } goal)
+    {
+        <PageHead Title="@goal.Title" Marathi="@goal.Marathi" Eyebrow="Goal" Glyph="target" BackUrl="/goals" Blurb="@goal.Blurb" />
+    }
+    else
+    {
+        <PageHead Title="Goals" Marathi="ध्येय" Eyebrow="Practice" Glyph="target" BackUrl="/"
+                  Blurb="Learn one topic at a time, then take a short test on it. The test opens the day after you have learned everything." />
+    }
+
+    @if (isLoading)
+    {
+        <div style="padding:24px;display:grid;gap:12px;"><div class="skeleton" style="height:84px;border-radius:18px;"></div><div class="skeleton" style="height:84px;border-radius:18px;"></div><div class="skeleton" style="height:84px;border-radius:18px;"></div></div>
+    }
+    else if (Detail is { } g && statuses.TryGetValue(g.Id, out var info))
+    {
+        var isActive = activeId == g.Id;
+        <div class="anim-fade-up" style="padding:24px 24px 0;">
+            <div style="display:flex;align-items:baseline;gap:10px;">
+                <span style="font-family:@Theme.Serif;font-size:56px;line-height:1;color:@Theme.Gold;">@info.Learned</span>
+                <span style="font-family:@Theme.Mono;font-size:14px;color:@Theme.Muted;">/ @info.Total learned</span>
+            </div>
+            <div style="height:4px;background:@(Theme.MutedDk + "40");border-radius:2px;margin-top:14px;overflow:hidden;">
+                <div class="progress-fill" style="height:100%;width:@Percent(info)%;background:@Theme.Gold;"></div>
+            </div>
+            <div style="font-size:13px;color:@Theme.Muted;margin-top:12px;line-height:1.6;">@StatusLine(info)</div>
+            @if (info.Best is { } best && info.Status != GoalStatus.Passed)
+            {
+                <div style="font-family:@Theme.Mono;font-size:11px;color:@Theme.Muted;margin-top:6px;">Best test: @best.Score / @best.Total</div>
+            }
+
+            @switch (info.Status)
+            {
+                case GoalStatus.Learning:
+                    <div @onclick="StartLearning" class="btn btn-gold" style="margin-top:20px;">
+                        Learn 5 new <Icon Name="arrow-right" Size="16" Color="@Theme.Ink" />
+                    </div>
+                    break;
+                case GoalStatus.TestTomorrow:
+                    <div aria-disabled="true" class="btn btn-ghost" style="margin-top:20px;opacity:0.5;cursor:default;">Test opens tomorrow</div>
+                    break;
+                case GoalStatus.TestReady when info.CanTestToday:
+                    <div @onclick='() => NavigationManager.NavigateTo($"/review?test={g.Id}")' class="btn btn-gold" style="margin-top:20px;">
+                        Take the test <Icon Name="arrow-right" Size="16" Color="@Theme.Ink" />
+                    </div>
+                    break;
+                case GoalStatus.TestReady:
+                    <div style="font-size:13px;color:@Theme.Cream;margin-top:14px;line-height:1.6;">Not passed yet. Retake tomorrow; the missed words are in your review.</div>
+                    <div aria-disabled="true" class="btn btn-ghost" style="margin-top:14px;opacity:0.5;cursor:default;">Retake tomorrow</div>
+                    break;
+                case GoalStatus.Passed:
+                    <div style="display:flex;align-items:center;gap:8px;margin-top:20px;font-size:13px;color:@Theme.Gold;">
+                        <Icon Name="check" Size="16" Color="@Theme.Gold" /> @(info.Perfect ? "Perfect score." : $"Passed with {info.Best!.Score}/{info.Best.Total}.")
+                    </div>
+                    <div @onclick='() => NavigationManager.NavigateTo("/goals")' class="btn btn-gold" style="margin-top:12px;">Choose next goal</div>
+                    @if (info.CanTestToday)
+                    {
+                        <div @onclick='() => NavigationManager.NavigateTo($"/review?test={g.Id}")' class="btn btn-ghost" style="margin-top:10px;">Retake for a perfect score</div>
+                    }
+                    break;
+            }
+            @if (!isActive)
+            {
+                <div @onclick="() => MakeActive(g.Id)" class="btn btn-ghost" style="margin-top:10px;">Make this my goal</div>
+            }
+        </div>
+
+        <div style="padding:30px 24px 0;">
+            <div class="eyebrow" style="margin-bottom:6px;">In this goal</div>
+            @foreach (var (c, i) in items.Select((c, i) => (c, i)))
+            {
+                var done = !unseen.Contains(c.Front);
+                <div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:@(i == items.Count - 1 ? "none" : "1px solid " + Theme.MutedDk + "40");opacity:@(done ? "1" : "0.55");">
+                    <div style="flex:1;min-width:0;">
+                        <div style="font-family:@Theme.Deva;font-size:20px;color:@Theme.Cream;line-height:1.3;">@c.Front</div>
+                        <div style="font-size:12px;color:@Theme.Muted;margin-top:2px;">@c.Back</div>
+                    </div>
+                    @if (done)
+                    {
+                        <Icon Name="check" Size="16" Color="@Theme.Gold" />
+                    }
+                </div>
+            }
+        </div>
+    }
+    else if (Id == null)
+    {
+        <div style="padding:24px 16px 0;display:grid;gap:12px;">
+            <BadgeStrip />
+            @foreach (var def in Ordered())
+            {
+                var si = statuses[def.Id];
+                var isActive = activeId == def.Id;
+                <div @onclick='() => NavigationManager.NavigateTo($"/goals/{def.Id}")' class="anim-fade-up"
+                     style="padding:16px 18px;background:@Theme.Ink2;border-radius:18px;border:1px solid @(isActive ? Theme.Gold : Theme.MutedDk + "30");cursor:pointer;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div style="flex:1;min-width:0;">
+                            <div style="font-family:@Theme.Serif;font-size:20px;color:@Theme.Cream;line-height:1.15;">@def.Title</div>
+                            <div style="font-family:@Theme.Deva;font-size:16px;color:@Theme.Gold;margin-top:3px;">@def.Marathi</div>
+                        </div>
+                        <span style="font-family:@Theme.Mono;font-size:10px;padding:4px 9px;border-radius:100px;white-space:nowrap;border:1px solid @(si.Status == GoalStatus.Learning ? Theme.MutedDk : Theme.Gold);background:@(si.Perfect ? Theme.Gold : "transparent");color:@(si.Perfect ? Theme.Ink : si.Status == GoalStatus.Learning ? Theme.Muted : Theme.Gold);">@Chip(si)</span>
+                    </div>
+                    <div style="height:3px;background:@(Theme.MutedDk + "40");border-radius:2px;margin-top:12px;overflow:hidden;">
+                        <div class="progress-fill" style="height:100%;width:@Percent(si)%;background:@Theme.Gold;"></div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div style="padding:40px 24px;text-align:center;font-size:13px;color:@Theme.Muted;">That goal does not exist.</div>
+    }
+
+    <NavBar />
+</div>
+
+@code {
+    [Parameter] public string? Id { get; set; }
+
+    private bool isLoading = true;
+    private string? activeId;
+    private string? loadedId = "\0";
+    private readonly Dictionary<string, GoalStatusInfo> statuses = new();
+    private List<ReviewCard> items = new();
+    private HashSet<string> unseen = new();
+
+    private GoalDef? Detail => Data.Goals.Find(Id);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (loadedId == Id) return;
+        loadedId = Id;
+        isLoading = true;
+        activeId = await GoalSvc.GetActiveAsync();
+        statuses.Clear();
+        foreach (var def in Data.Goals.All) statuses[def.Id] = await GoalSvc.GetStatusAsync(def.Id);
+        if (Detail is { } goal)
+        {
+            items = await ReviewService.GetGoalCardsAsync(goal.Id);
+            unseen = (await ReviewService.GetGoalBatchAsync(goal.Id, int.MaxValue)).Select(c => c.Front).ToHashSet();
+        }
+        isLoading = false;
+    }
+
+    private IEnumerable<GoalDef> Ordered() => Data.Goals.All.OrderBy(d => d.Id == activeId ? 0 : 1);
+
+    private static int Percent(GoalStatusInfo i) => i.Total == 0 ? 0 : i.Learned * 100 / i.Total;
+
+    private static string Chip(GoalStatusInfo i) => i.Status switch
+    {
+        GoalStatus.TestTomorrow => "Test tomorrow",
+        GoalStatus.TestReady => i.CanTestToday ? "Test ready" : "Retake tomorrow",
+        GoalStatus.Passed => i.Perfect ? "Perfect" : "Passed",
+        _ => $"{i.Learned} / {i.Total}"
+    };
+
+    private static string StatusLine(GoalStatusInfo i) => i.Status switch
+    {
+        GoalStatus.TestTomorrow => "Everything learned. Your test opens tomorrow.",
+        GoalStatus.TestReady => i.CanTestToday ? "Everything learned. Your test is ready." : "Everything learned.",
+        GoalStatus.Passed => "Everything learned.",
+        _ => $"{i.Total - i.Learned} left to learn before the test."
+    };
+
+    private async Task MakeActive(string goalId)
+    {
+        await GoalSvc.SetActiveAsync(goalId);
+        activeId = goalId;
+    }
+
+    private async Task StartLearning()
+    {
+        if (Detail is not { } goal) return;
+        await GoalSvc.SetActiveAsync(goal.Id);
+        NavigationManager.NavigateTo($"/review?goal={goal.Id}");
+    }
+}

@@ -1,4 +1,5 @@
 using LearnMarathi.Data;
+using LearnMarathi.Models;
 using Microsoft.JSInterop;
 
 namespace LearnMarathi.Services;
@@ -9,9 +10,15 @@ public record ReviewCard(string Deck, string DeckLabel, string Id, string Front,
 {
     /// <summary>Never studied; Review shows it as an introduction rather than a question.</summary>
     public bool IsNew { get; init; }
+
+    /// <summary>Quick check straight after an introduction; not spaced recall, so it skips the SRS.</summary>
+    public bool IsPractice { get; init; }
 }
 
 public enum Mastery { New, Learning, Known }
+
+/// <summary>What the learner picks when they want more new material than the daily allowance.</summary>
+public enum LearnKind { Words, Phrases }
 
 public record CardProgress(ReviewCard Card, Mastery Mastery, int Correct, int Wrong, bool Due);
 
@@ -26,6 +33,12 @@ public interface IReviewService
     Task<List<ReviewCard>> GetHardDrillAsync(int max);
     Task GraduateHardAsync();
     Task<List<CardProgress>> GetHardSuggestionsAsync();
+    Task<List<ReviewCard>> GetLearnBatchAsync(LearnKind kind, int count);
+    Task<int> GetLearnRemainingAsync(LearnKind kind);
+    Task<List<ReviewCard>> GetGoalCardsAsync(string goalId);
+    Task<List<ReviewCard>> GetGoalBatchAsync(string goalId, int count);
+    Task<(int Learned, int Total)> GetGoalProgressAsync(string goalId);
+    Task<List<ReviewCard>> GetGoalTestAsync(string goalId, int max = 15);
 }
 
 public class ReviewService : IReviewService
@@ -44,6 +57,8 @@ public class ReviewService : IReviewService
 
     private List<ReviewCard>? _cards;
     private List<ReviewCard> _newOrder = new();
+    private readonly Dictionary<LearnKind, List<ReviewCard>> _learnOrder = new();
+    private readonly Dictionary<string, List<ReviewCard>> _goalOrder = new();
 
     private const int NewPerDay = 5;
     private const string IntroKey = "lm_new_intro";
@@ -102,16 +117,19 @@ public class ReviewService : IReviewService
         cards.AddRange(words
             .Select(w => new ReviewCard("listen_words", "Listening", w.Id.ToString(), w.MarathiWord, w.EnglishTranslation, w.Pronunciation, $"words:{w.Category}")));
 
-        cards.AddRange((await _phrases.GetAllAsync())
+        var phrases = (await _phrases.GetAllAsync()).ToList();
+        cards.AddRange(phrases
             .Select(p => new ReviewCard("listen_phrases", "Phrases", p.Id.ToString(), p.MarathiPhrase, p.EnglishTranslation, p.Pronunciation, "phrases")));
 
         cards.AddRange((await _numbers.GetAllAsync()).Where(n => n.Verified)
             .Select(n => new ReviewCard("numbers", "Numbers", n.Value.ToString(), n.Marathi, n.Value.ToString(), n.Pronunciation, "numbers")));
 
-        cards.AddRange((await _verbs.GetAllAsync())
+        var verbs = (await _verbs.GetAllAsync()).ToList();
+        cards.AddRange(verbs
             .Select(v => new ReviewCard("verbs", "Verbs", v.Id.ToString(), v.Infinitive, v.EnglishTranslation, v.Pronunciation, $"verbs:{v.Category}")));
 
-        cards.AddRange((await _sentences.GetAllAsync())
+        var sentences = (await _sentences.GetAllAsync()).ToList();
+        cards.AddRange(sentences
             .Select(x => new ReviewCard("sentences", "Sentences", x.Id.ToString(), x.Marathi, x.English, x.Pronunciation, "sentences")));
 
         // Key words from Commute episodes; they enter Review only via "Add these words to Review".
@@ -121,12 +139,42 @@ public class ReviewService : IReviewService
             .Select(t => new ReviewCard("commute", "Commute", t.v.Marathi, t.v.Marathi, t.v.English, t.v.Roman, $"commute:{t.Topic}")));
 
         // New material arrives most-common-word first, with a verb or phrase mixed in now and then.
-        var newWords = byFrequency.Select(w => cards.First(c => c.Deck == "words" && c.Id == w.Id.ToString()));
+        var newWords = byFrequency.Select(w => cards.First(c => c.Deck == "words" && c.Id == w.Id.ToString())).ToList();
         var newOthers = Mix(cards.Where(c => c.Deck == "verbs"), cards.Where(c => c.Deck == "listen_phrases"), every: 2);
         _newOrder = Mix(newWords, newOthers, every: 3).ToList();
 
+        var newPhrases = phrases.OrderBy(p => p.Frequency).ThenBy(p => p.Id)
+            .Select(p => cards.First(c => c.Deck == "listen_phrases" && c.Id == p.Id.ToString()));
+        _learnOrder[LearnKind.Words] = Mix(newWords, cards.Where(c => c.Deck == "verbs"), every: 3).ToList();
+        _learnOrder[LearnKind.Phrases] = Mix(newPhrases, cards.Where(c => c.Deck == "sentences"), every: 2).ToList();
+
+        BuildGoalOrders(cards, words, phrases, verbs, sentences);
+
         _cards = cards;
         return cards;
+    }
+
+    /// <summary>Each goal's items in teaching order: sources as listed, then frequency (words, phrases) or id.</summary>
+    private void BuildGoalOrders(List<ReviewCard> cards, List<BasicWord> words, List<Phrase> phrases, List<Verb> verbs, List<SentenceDrill> sentences)
+    {
+        var byKey = cards.Where(c => c.Deck is "words" or "listen_phrases" or "verbs" or "sentences")
+            .ToDictionary(c => (c.Deck, c.Id));
+        // words.json repeats nearly every verb infinitive; the verb card is the one to teach.
+        var infinitives = verbs.Select(v => v.Infinitive).ToHashSet();
+
+        IEnumerable<ReviewCard> Of(Source s) => s.Deck switch
+        {
+            "words" => words.Where(w => w.Category == s.Category && !infinitives.Contains(w.MarathiWord))
+                            .OrderBy(w => w.Frequency).ThenBy(w => w.Id).Select(w => byKey[("words", w.Id.ToString())]),
+            "phrases" => phrases.Where(p => p.Category == s.Category)
+                                .OrderBy(p => p.Frequency).ThenBy(p => p.Id).Select(p => byKey[("listen_phrases", p.Id.ToString())]),
+            "verbs" => verbs.Where(v => v.Category == s.Category).OrderBy(v => v.Id).Select(v => byKey[("verbs", v.Id.ToString())]),
+            "sentences" => sentences.Where(x => x.Category == s.Category).OrderBy(x => x.Id).Select(x => byKey[("sentences", x.Id.ToString())]),
+            _ => Enumerable.Empty<ReviewCard>()
+        };
+
+        foreach (var goal in Goals.All)
+            _goalOrder[goal.Id] = goal.Sources.SelectMany(Of).DistinctBy(c => c.Front).ToList();
     }
 
     /// <summary>Cards seen at least once whose interval has elapsed. New cards are not "due".</summary>
@@ -205,19 +253,78 @@ public class ReviewService : IReviewService
             .ToList();
     }
 
-    /// <summary>Next unstudied cards in teaching order. A word met in any deck (e.g. Listening) is not new.</summary>
+    /// <summary>Next unstudied cards in teaching order.</summary>
     private async Task<List<ReviewCard>> NewCardsAsync(int count)
     {
         if (count <= 0) return new();
+        var seen = await SeenFrontsAsync();
+        return Unseen(_newOrder, seen, count);
+    }
+
+    /// <summary>Extra new cards on request; deliberately outside the daily allowance.</summary>
+    public async Task<List<ReviewCard>> GetLearnBatchAsync(LearnKind kind, int count)
+    {
+        var seen = await SeenFrontsAsync();
+        return Unseen(_learnOrder[kind], seen, count);
+    }
+
+    public async Task<int> GetLearnRemainingAsync(LearnKind kind) => (await GetLearnBatchAsync(kind, int.MaxValue)).Count;
+
+    public async Task<List<ReviewCard>> GetGoalCardsAsync(string goalId)
+    {
+        await SeenFrontsAsync();
+        return _goalOrder.TryGetValue(goalId, out var order) ? order : new();
+    }
+
+    public async Task<List<ReviewCard>> GetGoalBatchAsync(string goalId, int count)
+    {
+        var seen = await SeenFrontsAsync();
+        return Unseen(_goalOrder.GetValueOrDefault(goalId) ?? new(), seen, count);
+    }
+
+    public async Task<List<ReviewCard>> GetGoalTestAsync(string goalId, int max = 15)
+    {
+        var cards = await GetGoalCardsAsync(goalId);
+        if (cards.Count > max)
+        {
+            var weakness = new Dictionary<ReviewCard, (double Wrong, double Interval)>();
+            foreach (var group in cards.GroupBy(c => c.Deck))
+            {
+                var state = await _srs.GetAllAsync(group.Key);
+                foreach (var c in group)
+                {
+                    if (!state.TryGetValue(c.Id, out var s)) { weakness[c] = (0, 0); continue; }
+                    var tries = s.CorrectTotal + s.WrongTotal;
+                    weakness[c] = (tries == 0 ? 0 : (double)s.WrongTotal / tries, s.IntervalDays);
+                }
+            }
+            cards = cards.OrderByDescending(c => weakness[c].Wrong).ThenBy(c => weakness[c].Interval).Take(max).ToList();
+        }
+        return SpreadByGroup(cards);
+    }
+
+    public async Task<(int Learned, int Total)> GetGoalProgressAsync(string goalId)
+    {
+        var seen = await SeenFrontsAsync();
+        var order = _goalOrder.GetValueOrDefault(goalId) ?? new();
+        return (order.Count(c => seen.Contains(c.Front)), order.Count);
+    }
+
+    /// <summary>A word met in any deck (e.g. Listening) is not new. Also builds the teaching orders.</summary>
+    private async Task<HashSet<string>> SeenFrontsAsync()
+    {
         var cards = await GetAllCardsAsync();
-        var seenFronts = new HashSet<string>();
+        var seen = new HashSet<string>();
         foreach (var group in cards.GroupBy(c => c.Deck))
         {
             var state = await _srs.GetAllAsync(group.Key);
-            seenFronts.UnionWith(group.Where(c => state.TryGetValue(c.Id, out var s) && s.Reps > 0).Select(c => c.Front));
+            seen.UnionWith(group.Where(c => state.TryGetValue(c.Id, out var s) && s.Reps > 0).Select(c => c.Front));
         }
-        return _newOrder.Where(c => !seenFronts.Contains(c.Front)).Take(count).Select(c => c with { IsNew = true }).ToList();
+        return seen;
     }
+
+    private static List<ReviewCard> Unseen(IEnumerable<ReviewCard> order, HashSet<string> seen, int count) =>
+        order.Where(c => !seen.Contains(c.Front)).DistinctBy(c => c.Front).Take(count).Select(c => c with { IsNew = true }).ToList();
 
     private async Task<int> NewAllowanceAsync()
     {
