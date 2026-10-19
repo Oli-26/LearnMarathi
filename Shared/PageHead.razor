@@ -8,8 +8,8 @@
         <span @onclick="GoBack" style="cursor:pointer;display:inline-flex;">
             <Icon Name="arrow-left" Size="20" Color="@Theme.Cream" />
         </span>
-        <span style="font-family:@Theme.Serif;font-size:22px;color:@Theme.Cream;letter-spacing:-0.5px;">@Title</span>
-        <span style="font-family:@Theme.Deva;font-size:17px;color:@Theme.Gold;flex:1;">@Marathi</span>
+        <span style="font-family:@Theme.Serif;font-size:22px;color:@Theme.Cream;letter-spacing:-0.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;">@Title</span>
+        <span style="font-family:@Theme.Deva;font-size:17px;color:@Theme.Gold;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;">@Marathi</span>
         <Icon Name="@Glyph" Size="18" Color="@Theme.Gold" />
     </div>
 }

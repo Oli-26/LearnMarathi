@@ -1,0 +1,121 @@
+@page "/episode-words/{Id}"
+@using LearnMarathi.Data
+@using LearnMarathi.Models
+@using LearnMarathi.Services
+@inject IComprehensionService Comprehension
+@inject ICommuteRepository CommuteRepo
+@inject IAskService AskSvc
+@inject NavigationManager NavigationManager
+
+<PageTitle>Episode words · Learn Marathi</PageTitle>
+
+<div style="min-height:100vh;background:@Theme.Ink;color:@Theme.Cream;font-family:@Theme.Sans;padding:24px 0 32px;">
+
+    @if (episode != null)
+    {
+        <PageHead Title="@episode.Title" Marathi="@episode.MarathiTitle" Eyebrow="Words" Glyph="headphones" BackUrl="/commute"
+                  Blurb="How much of this episode you can already pick out, and what would close the gap." />
+    }
+    else
+    {
+        <PageHead Title="Episode words" Marathi="शब्द" Eyebrow="Words" Glyph="headphones" BackUrl="/commute" />
+    }
+
+    @if (info == null || episode == null)
+    {
+        <div style="padding:24px;display:grid;gap:12px;"><div class="skeleton" style="height:90px;border-radius:18px;"></div><div class="skeleton" style="height:52px;"></div></div>
+    }
+    else
+    {
+        var ready = info.Ready;
+        <div class="anim-fade-up" style="padding:24px 24px 0;">
+            <div style="display:flex;align-items:baseline;gap:10px;">
+                <span style="font-family:@Theme.Serif;font-size:56px;line-height:1;color:@(ready ? Theme.Gold : Theme.Cream);">@info.Percent%</span>
+                <span style="font-family:@Theme.Mono;font-size:14px;color:@Theme.Muted;">known</span>
+            </div>
+            <div style="height:4px;background:@(Theme.MutedDk + "40");border-radius:2px;margin-top:14px;overflow:hidden;">
+                <div class="progress-fill" style="height:100%;width:@info.Percent%;background:@Theme.Gold;"></div>
+            </div>
+            <div style="font-size:13px;color:@Theme.Muted;margin-top:12px;line-height:1.6;">
+                @info.Known of @info.Total different words.
+                @(ready ? "You know every word the app teaches here. The rest are names and new words, so add any you want to your Ask list." : $"{info.Learnable.Count} more the app can teach you.")
+            </div>
+        </div>
+
+        @if (info.Learnable.Count > 0)
+        {
+            <div style="padding:28px 24px 0;">
+                <div class="eyebrow" style="margin-bottom:6px;">The app can teach · @info.Learnable.Count</div>
+                @foreach (var (item, i) in info.Learnable.Select((x, i) => (x, i)))
+                {
+                    <div style="padding:12px 0;border-bottom:@(i == info.Learnable.Count - 1 ? "none" : "1px solid " + Theme.MutedDk + "40");">
+                        <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
+                            <span style="font-family:@Theme.Deva;font-size:20px;color:@Theme.Cream;line-height:1.3;">@item.Card.Front</span>
+                            <span style="font-size:12px;color:@Theme.Muted;">@item.Card.Back</span>
+                        </div>
+                        @if (item.Tokens.Any(t => t != item.Card.Front))
+                        {
+                            <div style="font-family:@Theme.Deva;font-size:12px;color:@Theme.MutedDk;margin-top:2px;">as in @string.Join(", ", item.Tokens)</div>
+                        }
+                    </div>
+                }
+                <div @onclick='() => NavigationManager.NavigateTo($"/review?episode={Id}")' class="btn btn-gold" style="margin-top:18px;">
+                    Learn @Math.Min(5, info.Learnable.Count) of these <Icon Name="arrow-right" Size="16" Color="@Theme.Ink" />
+                </div>
+            </div>
+        }
+
+        @if (info.NotInApp.Count > 0)
+        {
+            <div style="padding:30px 24px 0;">
+                <div class="eyebrow" style="margin-bottom:6px;">Not in the app yet · @info.NotInApp.Count</div>
+                @foreach (var (m, i) in info.NotInApp.Select((x, i) => (x, i)))
+                {
+                    var added = asked.Contains(m.Token);
+                    <div style="padding:14px 0;border-bottom:@(i == info.NotInApp.Count - 1 ? "none" : "1px solid " + Theme.MutedDk + "40");">
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <span style="flex:1;font-family:@Theme.Deva;font-size:22px;color:@Theme.Cream;line-height:1.3;">@m.Token</span>
+                            @if (added)
+                            {
+                                <span style="display:inline-flex;align-items:center;gap:6px;font-family:@Theme.Mono;font-size:10px;color:@Theme.Gold;"><Icon Name="check" Size="14" Color="@Theme.Gold" /> On Ask list</span>
+                            }
+                            else
+                            {
+                                <span @onclick="() => AddToAsk(m)" class="chip" style="white-space:nowrap;">Add to Ask list</span>
+                            }
+                        </div>
+                        <div style="font-family:@Theme.Deva;font-size:13px;color:@Theme.Muted;margin-top:6px;line-height:1.5;">@m.Line.Marathi</div>
+                        <div style="font-size:12px;color:@Theme.MutedDk;font-style:italic;margin-top:2px;">@m.Line.English</div>
+                    </div>
+                }
+            </div>
+        }
+    }
+
+    <NavBar />
+</div>
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+
+    private CommuteEpisode? episode;
+    private EpisodeComprehension? info;
+    private readonly HashSet<string> asked = new();
+    private string? loadedId;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (loadedId == Id) return;
+        loadedId = Id;
+        episode = (await CommuteRepo.GetAllAsync()).FirstOrDefault(e => e.Id == Id);
+        info = await Comprehension.GetAsync(Id);
+        asked.Clear();
+        foreach (var a in await AskSvc.GetAllAsync()) asked.Add(a.Marathi);
+    }
+
+    private async Task AddToAsk(MissingWord m)
+    {
+        await AskSvc.AddAsync("", m.Token, m.Line.English);
+        asked.Add(m.Token);
+    }
+}

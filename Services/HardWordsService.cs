@@ -11,6 +11,8 @@ public class CustomWord
     public string English { get; set; } = "";
     public string Roman { get; set; } = "";
     public DateTime AddedUtc { get; set; }
+    /// <summary>Who taught it, when it came from the Ask list.</summary>
+    public string? TaughtBy { get; set; }
 }
 
 /// <summary>
@@ -24,7 +26,7 @@ public interface IHardWordsService
     Task<bool> IsHardAsync(string marathi);
     Task SetAsync(string marathi, bool hard);
     Task<List<CustomWord>> GetCustomAsync();
-    Task AddCustomAsync(string marathi, string english, string roman);
+    Task AddCustomAsync(string marathi, string english, string roman, string? taughtBy = null);
     Task RemoveCustomAsync(string id);
     Task<HashSet<string>> GetDismissedAsync();
     Task DismissSuggestionAsync(string marathi);
@@ -61,7 +63,7 @@ public class HardWordsService : IHardWordsService
 
     public async Task<List<CustomWord>> GetCustomAsync() => _custom ??= await LoadAsync<List<CustomWord>>(CustomKey);
 
-    public async Task AddCustomAsync(string marathi, string english, string roman)
+    public async Task AddCustomAsync(string marathi, string english, string roman, string? taughtBy = null)
     {
         var list = await GetCustomAsync();
         marathi = marathi.Trim();
@@ -72,7 +74,8 @@ public class HardWordsService : IHardWordsService
             Marathi = marathi,
             English = english.Trim(),
             Roman = roman.Trim(),
-            AddedUtc = DateTime.UtcNow
+            AddedUtc = DateTime.UtcNow,
+            TaughtBy = string.IsNullOrWhiteSpace(taughtBy) ? null : taughtBy.Trim()
         });
         await SaveAsync(CustomKey, list);
         await SetAsync(marathi, true);

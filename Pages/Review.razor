@@ -1,10 +1,13 @@
 @page "/review"
 @using LearnMarathi.Services
 @using LearnMarathi.Data
+@using LearnMarathi.Models
 @inject IReviewService ReviewService
 @inject ISrsService Srs
 @inject IGoalService GoalSvc
 @inject IBadgeService BadgeSvc
+@inject IComprehensionService Comprehension
+@inject ICommuteRepository CommuteRepo
 @inject IStreakService Streak
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JSRuntime
@@ -22,6 +25,11 @@
     {
         <PageHead Title="Test" Marathi="परीक्षा" Eyebrow="@test.Title" Glyph="trophy" BackUrl="@($"/goals/{test.Id}")" Compact="@(queue.Count > 0 && !finished)"
                   Blurb="@($"No hints and no second tries. Pass mark is {GoalService.PassMark(TestTotal)} of {TestTotal}.")" />
+    }
+    else if (EpisodeDef is { } ep)
+    {
+        <PageHead Title="@ep.Title" Marathi="@ep.MarathiTitle" Eyebrow="Episode words" Glyph="headphones" BackUrl="@($"/episode-words/{ep.Id}")" Compact="@(queue.Count > 0 && !finished)"
+                  Blurb="Words from this episode you have not met yet, then a quick check. They join your daily review from tomorrow." />
     }
     else if (GoalDef is { } goal)
     {
@@ -106,7 +114,7 @@
             {
                 <div style="font-family:@Theme.Serif;font-size:@(quizzed > 0 ? "20px" : "46px");color:@(quizzed > 0 ? Theme.Cream : Theme.Gold);line-height:1;margin-top:@(quizzed > 0 ? "14px" : "0");">+@learned new</div>
             }
-            @if ((Learning != null || GoalDef != null) && learned > 0)
+            @if ((Learning != null || GoalDef != null || EpisodeDef != null) && learned > 0)
             {
                 <div style="font-size:13px;color:@Theme.Muted;margin-top:12px;">@score of @learned right first time</div>
             }
@@ -154,7 +162,7 @@
                             <StarButton Marathi="@current.Front" Size="22" />
                         </div>
                     </div>
-                    <div style="font-size:12px;color:@Theme.Muted;text-align:center;line-height:1.6;">@(Learning == null && GoalDef == null ? "You will be asked this one from tomorrow." : "A quick check after the new ones, then daily review from tomorrow.")</div>
+                    <div style="font-size:12px;color:@Theme.Muted;text-align:center;line-height:1.6;">@(Learning == null && GoalDef == null && EpisodeDef == null ? "You will be asked this one from tomorrow." : "A quick check after the new ones, then daily review from tomorrow.")</div>
                     <QuizNext Visible="true" Label="Got it" OnClick="LearnNew" />
                 }
                 else
@@ -287,6 +295,10 @@
     [Parameter, SupplyParameterFromQuery(Name = "learn")] public string? Learn { get; set; }
     [Parameter, SupplyParameterFromQuery(Name = "goal")] public string? Goal { get; set; }
     [Parameter, SupplyParameterFromQuery(Name = "test")] public string? Test { get; set; }
+    [Parameter, SupplyParameterFromQuery(Name = "episode")] public string? Episode { get; set; }
+    private CommuteEpisode? episodeDef;
+    private CommuteEpisode? EpisodeDef => Episode == null ? null : episodeDef;
+    private int episodeLeft;
     private string? loadedKey;
 
     private GoalDef? TestDef => Data.Goals.Find(Test);
@@ -306,7 +318,7 @@
     // Same component serves review, the hard drill, learn mode and goals, so reload whenever the query changes.
     protected override async Task OnParametersSetAsync()
     {
-        var key = $"{Hard}|{Learn}|{Goal}|{Test}";
+        var key = $"{Hard}|{Learn}|{Goal}|{Test}|{Episode}";
         if (loadedKey == key) return;
         loadedKey = key;
         await Reload();
@@ -328,6 +340,12 @@
             goalStatus = await GoalSvc.GetStatusAsync(test.Id);
             queue = goalStatus.CanTestToday ? await ReviewService.GetGoalTestAsync(test.Id) : new();
             testTotal = queue.Count;
+        }
+        else if (Episode != null)
+        {
+            episodeDef = (await CommuteRepo.GetAllAsync()).FirstOrDefault(e => e.Id == Episode);
+            var fresh = EpisodeDef == null ? new() : await Comprehension.GetLearnBatchAsync(Episode, LearnBatch);
+            queue = fresh.Concat(fresh.Select(c => c with { IsNew = false, IsPractice = true })).ToList();
         }
         else if (GoalDef is { } goal)
         {
@@ -442,7 +460,7 @@
         if (current == null) return;
         // Counts as a first correct rep, so the card falls due tomorrow as a normal question.
         await Srs.RecordAsync(current.Deck, current.Id, true);
-        if (Learning == null && GoalDef == null) await ReviewService.MarkIntroducedAsync();
+        if (Learning == null && GoalDef == null && EpisodeDef == null) await ReviewService.MarkIntroducedAsync();
         await Streak.TouchAsync();
         await Advance();
     }
@@ -535,6 +553,11 @@
     private async Task LoadNextStepsAsync()
     {
         if (TestDef != null) return;
+        if (EpisodeDef != null)
+        {
+            episodeLeft = (await Comprehension.GetAsync(EpisodeDef.Id))?.Learnable.Count ?? 0;
+            return;
+        }
         if (GoalDef is { } goal)
         {
             // Reading the status here stamps the completion day, so the test opens the day after the last item was learned.
@@ -564,6 +587,13 @@
             if (finished && testPassed) steps.Add(("Choose next goal", () => Go("/goals")));
             else if (finished) steps.Add(("Review missed words", () => Go("/review")));
             steps.Add(("Back to goal", () => Go($"/goals/{test.Id}")));
+            return steps;
+        }
+        if (EpisodeDef is { } ep)
+        {
+            if (episodeLeft > 0) steps.Add(($"Learn {LearnBatch} more", Reload));
+            steps.Add(("Back to episode words", () => Go($"/episode-words/{ep.Id}")));
+            steps.Add(("Back to lessons", () => Go("/")));
             return steps;
         }
         if (GoalDef is { } goal)
@@ -601,10 +631,11 @@
 
     private static string Noun(LearnKind kind) => kind == LearnKind.Words ? "word" : "phrase";
 
-    private string EmptyTitle => Hard ? "No hard words yet." : TestDef != null ? TestGuardTitle : GoalDef != null ? "Every item learned." : Learning is { } kind ? $"You have met every {Noun(kind)}." : "All done for today.";
+    private string EmptyTitle => Hard ? "No hard words yet." : TestDef != null ? TestGuardTitle : Episode != null ? "Nothing more to learn here." : GoalDef != null ? "Every item learned." : Learning is { } kind ? $"You have met every {Noun(kind)}." : "All done for today.";
 
     private string EmptyText => Hard
         ? "Tap the star on any word that keeps tripping you up, or add your own in My words."
+        : Episode != null ? "Every word of this episode that the app can teach is in your review. The rest are on the episode words page."
         : TestDef != null ? TestGuardText
         : GoalDef != null
             ? goalStatus?.Status switch

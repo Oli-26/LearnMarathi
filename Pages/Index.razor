@@ -124,6 +124,7 @@
                     <div @onclick='() => NavigationManager.NavigateTo("/commute")' style="flex:1;min-width:0;cursor:pointer;">
                         <div class="eyebrow">@(resumeAt > 0 ? "Continue listening" : "Next episode")</div>
                         <div style="font-family:@Theme.Serif;font-size:17px;color:@Theme.Cream;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@listenNext.Title</div>
+                        <div style="margin-top:5px;"><EpisodeKnown EpisodeId="@listenNext.Id" /></div>
                         @if (resumeAt > 0 && length > 0)
                         {
                             <div style="height:2px;background:var(--line);border-radius:2px;margin-top:8px;overflow:hidden;">

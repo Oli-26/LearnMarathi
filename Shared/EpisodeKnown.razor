@@ -1,0 +1,24 @@
+@using LearnMarathi.Services
+@inject IComprehensionService Comprehension
+@inject NavigationManager NavigationManager
+
+@if (info != null)
+{
+    var ready = info.Ready;
+    <span @onclick='() => NavigationManager.NavigateTo($"/episode-words/{EpisodeId}")' @onclick:stopPropagation="true"
+          style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-family:@Theme.Mono;font-size:10px;color:@(ready ? Theme.Gold : Theme.Muted);white-space:nowrap;">
+        <span style="width:30px;height:3px;border-radius:2px;background:@(Theme.MutedDk + "50");overflow:hidden;display:inline-block;">
+            <span style="display:block;height:100%;width:@info.Percent%;background:@(ready ? Theme.Gold : Theme.Muted);"></span>
+        </span>
+        @(ready ? (Short ? "Ready" : "Ready to follow") : $"{info.Percent}% known")
+    </span>
+}
+
+@code {
+    /// <summary>"Ready" instead of "Ready to follow", for tight rows.</summary>
+    [Parameter] public bool Short { get; set; }
+    [Parameter, EditorRequired] public string EpisodeId { get; set; } = "";
+    private EpisodeComprehension? info;
+
+    protected override async Task OnParametersSetAsync() => info = await Comprehension.GetAsync(EpisodeId);
+}

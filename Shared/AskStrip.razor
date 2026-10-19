@@ -1,0 +1,16 @@
+@using LearnMarathi.Services
+@inject IAskService AskSvc
+@inject NavigationManager NavigationManager
+
+<div @onclick='() => NavigationManager.NavigateTo("/ask")' class="card"
+     style="display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;">
+    <Icon Name="chat" Size="16" Color="@Theme.Gold" />
+    <span style="flex:1;font-size:13px;color:@Theme.Muted;">Ask list · @open open</span>
+    <Icon Name="chevron-right" Size="16" Color="@Theme.Muted" />
+</div>
+
+@code {
+    private int open;
+
+    protected override async Task OnInitializedAsync() => open = (await AskSvc.GetAllAsync()).Count(i => i.IsOpen);
+}

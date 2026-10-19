@@ -22,6 +22,8 @@ builder.Services.AddScoped<IStreakService, StreakService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<IGoalService, GoalService>();
 builder.Services.AddScoped<IBadgeService, BadgeService>();
+builder.Services.AddScoped<IComprehensionService, ComprehensionService>();
+builder.Services.AddScoped<IAskService, AskService>();
 builder.Services.AddScoped<CommutePlayer>();
 
 await builder.Build().RunAsync();

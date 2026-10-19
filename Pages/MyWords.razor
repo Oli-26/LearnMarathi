@@ -13,7 +13,7 @@
     <PageHead Title="My words" Marathi="माझे शब्द" Eyebrow="Progress" Glyph="book"
               Blurb="Every word, verb and phrase in the app, and how well each one has stuck. Star the ones that keep tripping you up." />
 
-    <div style="padding:18px 16px 0;"><BadgeStrip /></div>
+    <div style="padding:18px 16px 0;display:grid;gap:10px;"><AskStrip /><BadgeStrip /></div>
 
     @if (isLoading)
     {
@@ -173,7 +173,9 @@
     {
         var progress = await ReviewService.GetProgressAsync();
         var hard = await HardWords.GetAllAsync();
-        var customIds = (await HardWords.GetCustomAsync()).ToDictionary(w => w.Marathi, w => w.Id);
+        var customs = await HardWords.GetCustomAsync();
+        taughtBy = customs.Where(w => w.TaughtBy != null).ToDictionary(w => w.Marathi, w => w.TaughtBy!);
+        var customIds = customs.ToDictionary(w => w.Marathi, w => w.Id);
 
         var rows = BuildRows(progress, customIds);
         items = rows.Where(r => r.InVocab).Select(r => r.Row).ToList();
@@ -206,6 +208,8 @@
             })
             .ToList();
 
+    private Dictionary<string, string> taughtBy = new();
+
     private IEnumerable<WordRow> Visible => items
         .Where(i => masteryFilter == null || i.Mastery == masteryFilter)
         .Where(i => category == "All" || i.Category == category)
@@ -222,6 +226,10 @@
                 <span style="font-family:@Theme.Mono;font-size:11px;color:@Theme.Muted;font-style:italic;">@w.Pronunciation</span>
             </div>
             <div style="font-size:13px;color:@Theme.Muted;margin-top:2px;">@w.English</div>
+            @if (taughtBy.TryGetValue(w.Marathi, out var teacher))
+            {
+                <div style="font-family:@Theme.Mono;font-size:10px;color:@Theme.MutedDk;margin-top:3px;">from @teacher</div>
+            }
         </div>
         <div style="text-align:right;flex-shrink:0;">
             @if (w.Mastery != Mastery.New)

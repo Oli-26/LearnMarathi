@@ -1,0 +1,257 @@
+@page "/ask"
+@using LearnMarathi.Services
+@inject IAskService AskSvc
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Ask list · Learn Marathi</PageTitle>
+
+<div style="min-height:100vh;background:@Theme.Ink;color:@Theme.Cream;font-family:@Theme.Sans;padding:24px 0 32px;">
+
+    @if (handover && current != null)
+    {
+        <div style="padding:8px 24px 0;display:flex;align-items:center;justify-content:space-between;">
+            <span class="eyebrow">@(handoverIndex + 1) of @handoverQueue.Count</span>
+            <span @onclick="Done" class="chip">Done</span>
+        </div>
+
+        <div style="padding:28px 24px 0;">
+            @if (current.English.Length > 0)
+            {
+                <div class="eyebrow" style="color:@Theme.Gold;">How do you say</div>
+                <div style="font-family:@Theme.Serif;font-size:36px;line-height:1.15;color:@Theme.Cream;margin-top:12px;">@current.English</div>
+            }
+            else
+            {
+                <div class="eyebrow" style="color:@Theme.Gold;">What does this mean</div>
+                <div style="font-family:@Theme.Deva;font-size:44px;line-height:1.3;color:@Theme.Cream;margin-top:12px;">@current.Marathi</div>
+            }
+            @if (current.Context.Length > 0)
+            {
+                <div style="font-size:13px;color:@Theme.Muted;font-style:italic;margin-top:12px;line-height:1.6;">@current.Context</div>
+            }
+
+            @if (current.English.Length > 0)
+            {
+                <div style="display:flex;gap:10px;align-items:stretch;margin-top:26px;">
+                    <input lang="mr" @bind="marathiIn" @bind:event="oninput" placeholder="Marathi" autocomplete="off" autocapitalize="off"
+                           style="@InputStyle font-family:@Theme.Deva;font-size:24px;flex:1;min-width:0;" />
+                    @if (speechOk)
+                    {
+                        <span @onclick="ListenForMarathi" class="tap"
+                              style="width:56px;border-radius:14px;flex-shrink:0;background:@(listening ? Theme.Gold : Theme.Gold + "20");">
+                            <Icon Name="mic" Size="26" Color="@(listening ? Theme.Ink : Theme.Gold)" />
+                        </span>
+                    }
+                </div>
+                @if (heardMessage != null)
+                {
+                    <div style="font-size:12px;color:@Theme.Muted;margin-top:8px;">@heardMessage</div>
+                }
+            }
+            else
+            {
+                <input @bind="englishIn" @bind:event="oninput" placeholder="English meaning" autocomplete="off"
+                       style="@InputStyle font-size:20px;margin-top:26px;width:100%;" />
+            }
+            <input @bind="romanIn" @bind:event="oninput" placeholder="How it sounds (optional)" autocomplete="off" autocapitalize="off"
+                   style="@InputStyle font-family:@Theme.Mono;font-size:14px;margin-top:10px;width:100%;" />
+
+            <div class="eyebrow" style="margin-top:22px;">Who is teaching?</div>
+            <input @bind="teacher" @bind:event="oninput" placeholder="Name" autocomplete="off"
+                   style="@InputStyle font-size:16px;margin-top:8px;width:100%;" />
+            @if (teachers.Count > 0)
+            {
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                    @foreach (var t in teachers)
+                    {
+                        <span @onclick="() => teacher = t" class="chip @(teacher == t ? "is-active" : "")">@t</span>
+                    }
+                </div>
+            }
+
+            <div @onclick="Save" class="btn btn-gold" style="margin-top:26px;opacity:@(CanSave ? "1" : "0.4");" aria-disabled="@(!CanSave ? "true" : "false")">Save</div>
+            <div @onclick="Skip" class="btn btn-ghost" style="margin-top:10px;">Skip</div>
+        </div>
+    }
+    else
+    {
+        <PageHead Title="Ask list" Marathi="विचारायचे" Eyebrow="My words" Glyph="chat" BackUrl="/mywords"
+                  Blurb="Jot down what you wanted to say, then hand the phone to a Marathi speaker and let them teach you. Each answer joins your review." />
+
+        <div style="padding:22px 24px 0;display:flex;gap:10px;">
+            <input @bind="newText" @bind:event="oninput" @onkeydown="OnKey" placeholder="How do I say..." autocomplete="off"
+                   style="@InputStyle font-size:16px;flex:1;min-width:0;" />
+            <span @onclick="Add" class="btn btn-gold" style="padding:0 22px;flex-shrink:0;">Add</span>
+        </div>
+
+        @if (loaded)
+        {
+            var open = items.Where(i => i.IsOpen).ToList();
+            var answered = items.Where(i => !i.IsOpen).OrderByDescending(i => i.AnsweredOn).ToList();
+
+            <div style="padding:26px 24px 0;">
+                <div class="eyebrow" style="margin-bottom:6px;">Open · @open.Count</div>
+                @if (open.Count == 0)
+                {
+                    <div style="padding:18px 0;font-size:13px;color:@Theme.Muted;line-height:1.6;">Nothing waiting. Add something you wished you could say.</div>
+                }
+                @foreach (var (it, i) in open.Select((x, i) => (x, i)))
+                {
+                    <div style="display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:@(i == open.Count - 1 ? "none" : "1px solid " + Theme.MutedDk + "40");">
+                        <div style="flex:1;min-width:0;">
+                            @if (it.English.Length > 0)
+                            {
+                                <div style="font-family:@Theme.Serif;font-size:20px;color:@Theme.Cream;line-height:1.25;">@it.English</div>
+                            }
+                            else
+                            {
+                                <div style="font-family:@Theme.Deva;font-size:22px;color:@Theme.Cream;line-height:1.3;">@it.Marathi</div>
+                            }
+                            @if (it.Context.Length > 0)
+                            {
+                                <div style="font-size:12px;color:@Theme.Muted;font-style:italic;margin-top:4px;line-height:1.5;">@it.Context</div>
+                            }
+                        </div>
+                        <span @onclick="() => Remove(it)" style="display:inline-flex;padding:6px;cursor:pointer;" title="Remove">
+                            <Icon Name="trash" Size="17" Color="@Theme.MutedDk" />
+                        </span>
+                    </div>
+                }
+                @if (open.Count > 0)
+                {
+                    <div @onclick="StartHandover" class="btn btn-primary" style="margin-top:20px;">Hand the phone over</div>
+                }
+            </div>
+
+            @if (answered.Count > 0)
+            {
+                <div style="padding:30px 24px 0;">
+                    <div @onclick="() => showAnswered = !showAnswered" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+                        <span class="eyebrow">Answered · @answered.Count</span>
+                        <span style="display:inline-flex;transform:rotate(@(showAnswered ? 90 : 0)deg);"><Icon Name="chevron-right" Size="16" Color="@Theme.Muted" /></span>
+                    </div>
+                    @if (showAnswered)
+                    {
+                        @foreach (var (it, i) in answered.Select((x, i) => (x, i)))
+                        {
+                            <div style="padding:12px 0;border-bottom:@(i == answered.Count - 1 ? "none" : "1px solid " + Theme.MutedDk + "40");">
+                                <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
+                                    <span style="font-family:@Theme.Deva;font-size:20px;color:@Theme.Cream;">@it.Marathi</span>
+                                    <span style="font-size:13px;color:@Theme.Muted;">@it.English</span>
+                                </div>
+                                <div style="font-family:@Theme.Mono;font-size:10px;color:@Theme.MutedDk;margin-top:4px;">@(it.TaughtBy.Length > 0 ? $"from {it.TaughtBy} · " : "")@it.AnsweredOn?.ToString("yyyy-MM-dd")</div>
+                            </div>
+                        }
+                    }
+                </div>
+            }
+        }
+
+        <NavBar />
+    }
+</div>
+
+@code {
+    private const string InputStyle = "box-sizing:border-box;padding:14px 16px;border-radius:14px;border:1px solid #78706360;background:#1A1D24;color:#F5F0E6;outline:none;";
+
+    private List<AskItem> items = new();
+    private List<string> teachers = new();
+    private bool loaded, showAnswered, speechOk, listening;
+    private string newText = "";
+
+    private bool handover;
+    private List<AskItem> handoverQueue = new();
+    private int handoverIndex;
+    private string marathiIn = "", englishIn = "", romanIn = "", teacher = "";
+    private string? heardMessage;
+
+    private AskItem? current => handover && handoverIndex < handoverQueue.Count ? handoverQueue[handoverIndex] : null;
+    private bool CanSave => current != null && (current.English.Length > 0 ? marathiIn.Trim().Length > 0 : englishIn.Trim().Length > 0);
+
+    protected override async Task OnInitializedAsync()
+    {
+        items = await AskSvc.GetAllAsync();
+        teachers = await AskSvc.GetTeachersAsync();
+        loaded = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) speechOk = await JSRuntime.InvokeAsync<bool>("speechAvailable");
+    }
+
+    private async Task Add()
+    {
+        if (newText.Trim().Length == 0) return;
+        await AskSvc.AddAsync(newText);
+        newText = "";
+        items = await AskSvc.GetAllAsync();
+    }
+
+    private async Task OnKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await Add();
+    }
+
+    private async Task Remove(AskItem item)
+    {
+        await AskSvc.RemoveAsync(item.Id);
+        items = await AskSvc.GetAllAsync();
+    }
+
+    private void StartHandover()
+    {
+        handoverQueue = items.Where(i => i.IsOpen).ToList();
+        handoverIndex = 0;
+        handover = handoverQueue.Count > 0;
+        ResetFields();
+    }
+
+    private void ResetFields()
+    {
+        marathiIn = englishIn = romanIn = "";
+        heardMessage = null;
+        // The same person usually answers the whole batch.
+        if (teacher.Length == 0 && teachers.Count > 0) teacher = teachers[0];
+    }
+
+    private async Task Save()
+    {
+        if (current == null || !CanSave) return;
+        await AskSvc.AnswerAsync(current.Id, marathiIn, englishIn, romanIn, teacher);
+        teachers = await AskSvc.GetTeachersAsync();
+        await Next();
+    }
+
+    private async Task Skip() => await Next();
+
+    private async Task Next()
+    {
+        handoverIndex++;
+        ResetFields();
+        if (handoverIndex >= handoverQueue.Count) await Done();
+    }
+
+    private async Task Done()
+    {
+        handover = false;
+        items = await AskSvc.GetAllAsync();
+    }
+
+    private async Task ListenForMarathi()
+    {
+        if (listening) return;
+        listening = true;
+        heardMessage = null;
+        StateHasChanged();
+        var attempt = await JSRuntime.InvokeAsync<SpeechAttempt>("recogniseSpeech", "mr-IN");
+        listening = false;
+        if (!attempt.Ok || attempt.Matches.Count == 0)
+            heardMessage = (attempt.Ok ? "Didn't catch that" : attempt.Message) + ". Tap to try again.";
+        else
+        {
+            marathiIn = attempt.Matches[0];
+            heardMessage = attempt.Matches.Count > 1 ? "Also heard: " + string.Join(", ", attempt.Matches.Skip(1)) : null;
+        }
+    }
+}

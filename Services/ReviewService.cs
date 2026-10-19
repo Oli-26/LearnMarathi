@@ -39,6 +39,7 @@ public interface IReviewService
     Task<List<ReviewCard>> GetGoalBatchAsync(string goalId, int count);
     Task<(int Learned, int Total)> GetGoalProgressAsync(string goalId);
     Task<List<ReviewCard>> GetGoalTestAsync(string goalId, int max = 15);
+    Task<HashSet<string>> GetLearnedFrontsAsync();
 }
 
 public class ReviewService : IReviewService
@@ -91,7 +92,7 @@ public class ReviewService : IReviewService
     {
         // Custom words change at runtime, so they are appended fresh rather than cached.
         var custom = (await _hard.GetCustomAsync())
-            .Select(w => new ReviewCard(HardWordsService.CustomDeck, "My word", w.Id, w.Marathi, w.English, w.Roman, "custom"));
+            .Select(w => new ReviewCard(HardWordsService.CustomDeck, w.TaughtBy == null ? "My word" : $"From {w.TaughtBy}", w.Id, w.Marathi, w.English, w.Roman, "custom"));
         return (await BaseCardsAsync()).Concat(custom).ToList();
     }
 
@@ -308,6 +309,14 @@ public class ReviewService : IReviewService
         var seen = await SeenFrontsAsync();
         var order = _goalOrder.GetValueOrDefault(goalId) ?? new();
         return (order.Count(c => seen.Contains(c.Front)), order.Count);
+    }
+
+    /// <summary>Every front the learner has met in any deck, plus their own typed-in words.</summary>
+    public async Task<HashSet<string>> GetLearnedFrontsAsync()
+    {
+        var seen = await SeenFrontsAsync();
+        seen.UnionWith((await _hard.GetCustomAsync()).Select(w => w.Marathi));
+        return seen;
     }
 
     /// <summary>A word met in any deck (e.g. Listening) is not new. Also builds the teaching orders.</summary>
