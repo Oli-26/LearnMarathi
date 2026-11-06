@@ -1,0 +1,8 @@
+@inject NavigationManager NavigationManager
+
+<div @onclick='() => NavigationManager.NavigateTo("/reading")' class="card"
+     style="display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;">
+    <Icon Name="book" Size="16" Color="@Theme.Gold" />
+    <span style="flex:1;font-size:13px;color:@Theme.Muted;">Settings · reading, word colours, talk to answer</span>
+    <Icon Name="chevron-right" Size="16" Color="@Theme.Muted" />
+</div>

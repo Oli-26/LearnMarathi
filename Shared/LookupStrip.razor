@@ -1,0 +1,30 @@
+@* Home-screen nudge: words tapped for a meaning again and again, one tap from being learned. *@
+@using LearnMarathi.Services
+@inject IReviewService ReviewService
+@inject IGlossaryService Glossary
+@inject NavigationManager NavigationManager
+
+@if (words.Count > 0)
+{
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;">
+            <span class="eyebrow">Words you keep looking up</span>
+            <span style="font-family:@Theme.Mono;font-size:10px;color:@Theme.Muted;">@words.Count</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+            @foreach (var w in words.Take(6))
+            {
+                <span @onclick="() => Glossary.OpenAsync(w, counted: false)" class="chip" style="font-family:@Theme.Deva;font-size:16px;">@w</span>
+            }
+        </div>
+        <div @onclick='() => NavigationManager.NavigateTo("/review?lookups=true")' class="btn btn-ghost" style="margin-top:12px;min-height:44px;">
+            Learn @Math.Min(5, words.Count) of these
+        </div>
+    </div>
+}
+
+@code {
+    private List<string> words = new();
+
+    protected override async Task OnInitializedAsync() => words = await ReviewService.GetLookupWordsAsync();
+}

@@ -16,6 +16,7 @@ public class CommutePlayer : IDisposable
     private const string ListenedKey = "lm_commute_done";
     private const string PositionsKey = "lm_commute_pos";
     private const string BlindKey = "lm_commute_blind";
+    private const string TeachKey = "lm_commute_teach";
 
     private readonly IJSRuntime _js;
     private readonly ICommuteRepository _repo;
@@ -41,6 +42,12 @@ public class CommutePlayer : IDisposable
     /// <summary>Blind listening: the transcript stays hidden until the episode's questions are answered.</summary>
     public bool Blind { get; private set; }
 
+    /// <summary>How many times each slow-Marathi, English, Marathi cycle plays in the line-by-line section.</summary>
+    public int Repeat { get; private set; } = 1;
+
+    /// <summary>Playback speed for the Marathi in the line-by-line section only.</summary>
+    public double TeachRate { get; private set; } = 1;
+
     /// <summary>Set by the Commute page while its full player is on screen; hides the mini player.</summary>
     public bool FullPlayerVisible { get; set; }
 
@@ -61,6 +68,13 @@ public class CommutePlayer : IDisposable
         Listened = await LoadAsync<HashSet<string>>(ListenedKey);
         Positions = await LoadAsync<Dictionary<string, double>>(PositionsKey);
         Blind = await _js.InvokeAsync<string?>("lmStorageGet", BlindKey) == "1";
+        var teach = (await _js.InvokeAsync<string?>("lmStorageGet", TeachKey))?.Split('|');
+        if (teach?.Length == 2 && int.TryParse(teach[0], out var rep)
+            && double.TryParse(teach[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var tr))
+        {
+            Repeat = Math.Clamp(rep, 1, 3);
+            TeachRate = tr;
+        }
         foreach (var ep in Episodes)
         {
             var t = await _repo.GetTimingAsync(ep);
@@ -86,8 +100,9 @@ public class CommutePlayer : IDisposable
         var startAt = Positions.TryGetValue(ep.Id, out var saved) && saved < Timing.Duration - 15 ? saved : 0;
         Position = _lastSavedAt = startAt;
         _selfRef ??= DotNetObjectReference.Create(this);
-        await _js.InvokeVoidAsync("commuteLoad", ep.AudioUrl, ep.Title, _selfRef, startAt);
-        await _js.InvokeVoidAsync("commuteRate", Rate);
+        var segs = Timing.Segments.Select(g => new { t = g.T, phase = g.Phase, line = g.Line });
+        await _js.InvokeVoidAsync("commuteLoad", ep.AudioUrl, ep.Title, _selfRef, startAt, segs);
+        await ConfigureAsync();
         if (play) await PlayAsync();
         Notify();
     }
@@ -116,9 +131,32 @@ public class CommutePlayer : IDisposable
     public async Task ToggleRateAsync()
     {
         Rate = Rate < 1 ? 1 : 0.75;
-        await _js.InvokeVoidAsync("commuteRate", Rate);
+        await ConfigureAsync();
         Notify();
     }
+
+    public async Task SetRepeatAsync(int repeat)
+    {
+        Repeat = repeat;
+        await SaveTeachAsync();
+    }
+
+    public async Task SetTeachRateAsync(double rate)
+    {
+        TeachRate = rate;
+        await SaveTeachAsync();
+    }
+
+    private async Task SaveTeachAsync()
+    {
+        await _js.InvokeVoidAsync("lmStorageSet", TeachKey,
+            $"{Repeat}|{TeachRate.ToString(System.Globalization.CultureInfo.InvariantCulture)}");
+        await ConfigureAsync();
+        Notify();
+    }
+
+    private async Task ConfigureAsync() =>
+        await _js.InvokeVoidAsync("commuteConfigure", new { repeat = Repeat, teachRate = TeachRate, rate = Rate });
 
     public async Task ToggleBlindAsync()
     {

@@ -6,6 +6,7 @@
 @inject IHardWordsService HardWords
 @inject IGoalService GoalSvc
 @inject IBadgeService BadgeSvc
+@inject ISentenceService SentenceSvc
 @inject NavigationManager NavigationManager
 @inject CommutePlayer Player
 @implements IDisposable
@@ -65,20 +66,35 @@
                 <div @onclick='() => NavigationManager.NavigateTo("/review")' class="btn btn-gold" style="margin-top:18px;">
                     Start review <Icon Name="arrow-right" Size="16" Color="@Theme.Ink" />
                 </div>
+                @if (sentences.Total > 0)
+                {
+                    <div @onclick='() => NavigationManager.NavigateTo("/sentences")' style="margin-top:12px;display:flex;align-items:center;gap:10px;cursor:pointer;">
+                        <Icon Name="chat" Size="16" Color="@Theme.Gold" />
+                        <span style="flex:1;font-size:13px;color:@Theme.Muted;">Then sentences · @SentenceSummary</span>
+                        <Icon Name="chevron-right" Size="16" Color="@Theme.Muted" />
+                    </div>
+                }
             }
             else
             {
                 <div style="margin-top:18px;font-size:13px;color:@Theme.Muted;">All caught up for today. Nice work.</div>
+                @if (sentences.Total > 0)
+                {
+                    <div @onclick='() => NavigationManager.NavigateTo("/sentences")' class="btn btn-gold" style="margin-top:12px;">
+                        Practise sentences <Icon Name="arrow-right" Size="16" Color="@Theme.Ink" />
+                    </div>
+                    <div class="eyebrow" style="margin-top:8px;text-align:center;">@SentenceSummary</div>
+                }
                 @if (activeGoal == null && wordsLeft + phrasesLeft > 0)
                 {
                     <div style="display:flex;gap:10px;margin-top:12px;">
                         @if (wordsLeft > 0)
                         {
-                            <div @onclick='() => NavigationManager.NavigateTo("/review?learn=words")' class="btn btn-gold" style="flex:1;">New words</div>
+                            <div @onclick='() => NavigationManager.NavigateTo("/review?learn=words")' class="btn @(sentences.Total > 0 ? "btn-ghost" : "btn-gold")" style="flex:1;">New words</div>
                         }
                         @if (phrasesLeft > 0)
                         {
-                            <div @onclick='() => NavigationManager.NavigateTo("/review?learn=phrases")' class="btn @(wordsLeft > 0 ? "btn-ghost" : "btn-gold")" style="flex:1;">New phrases</div>
+                            <div @onclick='() => NavigationManager.NavigateTo("/review?learn=phrases")' class="btn @(wordsLeft > 0 || sentences.Total > 0 ? "btn-ghost" : "btn-gold")" style="flex:1;">New phrases</div>
                         }
                     </div>
                 }
@@ -111,6 +127,8 @@
                     <Icon Name="chevron-right" Size="16" Color="@Theme.Muted" />
                 </div>
             }
+
+            <LookupStrip />
 
             @if (listenNext != null)
             {
@@ -201,6 +219,9 @@
     private bool loaded;
     private GoalDef? activeGoal;
     private GoalStatusInfo? goalInfo;
+    private SentenceCounts sentences = new(0, 0);
+
+    private string SentenceSummary => sentences.Due > 0 ? $"{sentences.Due} due · {sentences.Ready} new" : $"{sentences.Ready} ready";
 
     private static string GoalStatusText(GoalStatusInfo i) => i.Status switch
     {
@@ -228,7 +249,6 @@
     {
         ["/commute"] = new[] { "commute" },
         ["/listening"] = new[] { "listen_words", "listen_phrases" },
-        ["/sentences"] = new[] { "sentences" },
         ["/characters"] = new[] { "characters" },
         ["/barakhadi"] = new[] { "barakhadi", "conjuncts" },
         ["/commonwords"] = new[] { "words" },
@@ -245,20 +265,21 @@
             new Lesson("02", "Goals",     "Topic by topic, then a test", "ध्येय",     "/goals",     false),
             new Lesson("03", "Commute",   "Guided audio for the train",  "प्रवास",    "/commute",   false),
             new Lesson("04", "Listening", "Sound first, no script",      "ऐकणे",     "/listening", false),
-            new Lesson("05", "Sentences", "Build it word by word",       "वाक्यरचना", "/sentences", false),
+            new Lesson("05", "Sentences", "Your words, in real sentences", "वाक्यरचना", "/sentences", false),
         }),
         new("Script", "reading", new[] {
             new Lesson("06", "Characters", "Devanagari foundations",     "अक्षरे",   "/characters", false),
             new Lesson("07", "Barakhadi",  "Vowel signs and conjuncts",  "बाराखडी",  "/barakhadi",  false),
+            new Lesson("08", "Stories",    "Short reads, tap any word",  "कथा",      "/stories",    false),
         }),
         new("Vocabulary", "words", new[] {
-            new Lesson("08", "Common Words", "By category, by frequency", "शब्द",   "/commonwords", false),
-            new Lesson("09", "Numbers",      "One to a hundred",          "अंक",    "/numbers",     false),
-            new Lesson("10", "Phrases",      "Everyday chunks",           "वाक्ये",  "/phrases",     false),
+            new Lesson("09", "Common Words", "By category, by frequency", "शब्द",   "/commonwords", false),
+            new Lesson("10", "Numbers",      "One to a hundred",          "अंक",    "/numbers",     false),
+            new Lesson("11", "Phrases",      "Everyday chunks",           "वाक्ये",  "/phrases",     false),
         }),
         new("Structure", "grammar", new[] {
-            new Lesson("11", "Verbs",   "Endings that agree with you", "क्रियापदे", "/verbs",   false),
-            new Lesson("12", "Grammar", "Patterns and tenses",         "व्याकरण",   "/grammar", false),
+            new Lesson("12", "Verbs",   "Endings that agree with you", "क्रियापदे", "/verbs",   false),
+            new Lesson("13", "Grammar", "Patterns and tenses",         "व्याकरण",   "/grammar", false),
         }),
     };
 
@@ -277,6 +298,7 @@
             today = await Review.GetTodayCountsAsync();
             wordsLeft = await Review.GetLearnRemainingAsync(LearnKind.Words);
             phrasesLeft = await Review.GetLearnRemainingAsync(LearnKind.Phrases);
+            sentences = await SentenceSvc.GetCountsAsync();
             if (Data.Goals.Find(await GoalSvc.GetActiveAsync()) is { } active)
             {
                 activeGoal = active;
@@ -294,6 +316,7 @@
                 var cards = progress.Where(p => kv.Value.Contains(p.Card.Deck)).ToList();
                 return (cards.Count(p => p.Mastery != Mastery.New), cards.Count(p => p.Mastery == Mastery.Known), cards.Count);
             });
+            lessonProgress["/sentences"] = await SentenceSvc.GetProgressAsync();
             StateHasChanged();
             await BadgeSvc.CheckAsync();
         }

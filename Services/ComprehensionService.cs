@@ -18,10 +18,20 @@ public record EpisodeComprehension(string EpisodeId, int Known, int Total, List<
     public bool Ready => Known > 0 && Learnable.Count == 0;
 }
 
+/// <summary>A word of a line the learner knows. Key is its base form, so घर and घरी count as one word.</summary>
+public record KnownWord(string Form, string Key, bool Hard, bool Recent, bool Function);
+
+/// <summary>
+/// A line's words against what the learner has met; names are in no list. Glue is unknown grammar words, kept apart from
+/// Unknown because no deck teaches आहे or हा on their own, so they must not make a sentence count as hard.
+/// </summary>
+public record LineWords(List<KnownWord> Known, List<string> Unknown, List<string> Glue);
+
 public interface IComprehensionService
 {
     Task<EpisodeComprehension?> GetAsync(string episodeId);
     Task<List<ReviewCard>> GetLearnBatchAsync(string episodeId, int count);
+    Task<List<LineWords>> ProfileLinesAsync(IReadOnlyList<string> lines, IEnumerable<string> recentFronts, IEnumerable<string> hardFronts);
 }
 
 public partial class ComprehensionService : IComprehensionService
@@ -35,17 +45,19 @@ public partial class ComprehensionService : IComprehensionService
     private readonly ICommuteRepository _commute;
     private readonly IVerbRepository _verbs;
     private readonly IReviewService _review;
+    private readonly IGlossaryService _glossary;
 
     private Dictionary<string, EpisodeComprehension> _cache = new();
     private int _version = -1;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private Lexicon? _known, _teachable;
 
-    public ComprehensionService(ICommuteRepository commute, IVerbRepository verbs, IReviewService review)
+    public ComprehensionService(ICommuteRepository commute, IVerbRepository verbs, IReviewService review, IGlossaryService glossary)
     {
         _commute = commute;
         _verbs = verbs;
         _review = review;
+        _glossary = glossary;
     }
 
     public async Task<EpisodeComprehension?> GetAsync(string episodeId)
@@ -57,14 +69,7 @@ public partial class ComprehensionService : IComprehensionService
 
     private async Task<EpisodeComprehension?> ComputeAsync(string episodeId)
     {
-        var learned = await _review.GetLearnedFrontsAsync();
-        // The learned set only grows, so its size is a cheap version stamp.
-        if (learned.Count != _version || _known == null)
-        {
-            _cache = new();
-            _version = learned.Count;
-            await BuildLexiconsAsync(learned);
-        }
+        await EnsureLexiconsAsync();
         if (_cache.TryGetValue(episodeId, out var hit)) return hit;
 
         var episode = (await _commute.GetAllAsync()).FirstOrDefault(e => e.Id == episodeId);
@@ -83,8 +88,9 @@ public partial class ComprehensionService : IComprehensionService
         var missing = new List<MissingWord>();
         foreach (var (token, line) in tokens)
         {
-            if (known.Find(token).Any()) { knownCount++; continue; }
-            var best = Best(teachable.Find(token));
+            var info = await _glossary.FindAsync(token);
+            if (Find(known, token, info).Any()) { knownCount++; continue; }
+            var best = Best(Find(teachable, token, info));
             if (best == null) { missing.Add(new MissingWord(token, line)); continue; }
             if (!learnable.TryGetValue(best.Front, out var item)) learnable[best.Front] = item = new LearnItem(best, new());
             item.Tokens.Add(token);
@@ -93,6 +99,74 @@ public partial class ComprehensionService : IComprehensionService
         var result = new EpisodeComprehension(episodeId, knownCount, tokens.Count, learnable.Values.ToList(), missing);
         _cache[episodeId] = result;
         return result;
+    }
+
+    public async Task<List<LineWords>> ProfileLinesAsync(IReadOnlyList<string> lines, IEnumerable<string> recentFronts, IEnumerable<string> hardFronts)
+    {
+        await _gate.WaitAsync();
+        try
+        {
+            await EnsureLexiconsAsync();
+            var recent = new Lexicon();
+            foreach (var front in recentFronts) foreach (var w in Words(front)) recent.Add(w, null);
+            var hard = await HardLexiconAsync(hardFronts);
+
+            var profiles = new List<LineWords>(lines.Count);
+            foreach (var line in lines)
+            {
+                var profile = new LineWords(new(), new(), new());
+                foreach (var token in Words(line).Distinct())
+                {
+                    var pos = await _glossary.PosAsync(token);
+                    if (pos == "name") continue;
+                    var info = await _glossary.FindAsync(token);
+                    var isFunction = IsFunctionWord(token, pos, info?.Base);
+                    // A starred word counts as known even if no deck has taught it: the learner chose it.
+                    var isHard = Find(hard, token, info).Any();
+                    if (!isHard && !Find(_known!, token, info).Any())
+                    {
+                        (isFunction ? profile.Glue : profile.Unknown).Add(token);
+                        continue;
+                    }
+                    profile.Known.Add(new KnownWord(token, info?.Base ?? token, isHard, Find(recent, token, info).Any(), isFunction));
+                }
+                profiles.Add(profile);
+            }
+            return profiles;
+        }
+        finally { _gate.Release(); }
+    }
+
+    /// <summary>Holds base forms too, so starring घरात also covers घरी. In a starred phrase, the मी and आहे are not what is hard.</summary>
+    private async Task<Lexicon> HardLexiconAsync(IEnumerable<string> fronts)
+    {
+        var hard = new Lexicon();
+        foreach (var front in fronts)
+        {
+            var words = Words(front);
+            foreach (var word in words)
+            {
+                var info = await _glossary.FindAsync(word);
+                if (words.Count > 1 && IsFunctionWord(word, await _glossary.PosAsync(word), info?.Base)) continue;
+                hard.Add(word, null);
+                if (info?.Base is { } baseForm) hard.Add(baseForm, null);
+            }
+        }
+        return hard;
+    }
+
+    // The glossary types आहे and होती as verbs, but forms of "to be" work as grammar like मी and का do.
+    private static bool IsFunctionWord(string word, string? pos, string? baseForm) =>
+        pos is "small" or "pronoun" || word == "असणे" || baseForm == "असणे";
+
+    private async Task EnsureLexiconsAsync()
+    {
+        var learned = await _review.GetLearnedFrontsAsync();
+        // The learned set only grows, so its size is a cheap version stamp.
+        if (learned.Count == _version && _known != null) return;
+        _cache = new();
+        _version = learned.Count;
+        await BuildLexiconsAsync(learned);
     }
 
     private async Task BuildLexiconsAsync(HashSet<string> learned)
@@ -112,6 +186,17 @@ public partial class ComprehensionService : IComprehensionService
 
     public async Task<List<ReviewCard>> GetLearnBatchAsync(string episodeId, int count) =>
         (await GetAsync(episodeId))?.Learnable.Take(count).Select(i => i.Card with { IsNew = true }).ToList() ?? new();
+
+    /// <summary>
+    /// A word the glossary knows matches only itself or its base form (घरात as घर, गेलो as जाणे). Guessing from
+    /// the spelling is kept for the rest, since it misreads whole words as endings (आणि as आणणे).
+    /// </summary>
+    private static IEnumerable<ReviewCard?> Find(Lexicon lexicon, string token, WordInfo? info)
+    {
+        if (info == null) return lexicon.Find(token);
+        var exact = lexicon.Exact(token);
+        return exact.Any() || info.Base == null ? exact : lexicon.Exact(info.Base);
+    }
 
     /// <summary>Plain teaching cards beat long phrases that merely contain the word.</summary>
     private static ReviewCard? Best(IEnumerable<ReviewCard?> cards) =>
@@ -142,6 +227,9 @@ public partial class ComprehensionService : IComprehensionService
             if (!map.TryGetValue(key, out var list)) map[key] = list = new();
             list.Add(card);
         }
+
+        public IEnumerable<ReviewCard?> Exact(string word) =>
+            _words.TryGetValue(word, out var hit) ? hit : Enumerable.Empty<ReviewCard?>();
 
         public IEnumerable<ReviewCard?> Find(string token)
         {

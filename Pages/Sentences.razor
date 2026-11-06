@@ -1,0 +1,386 @@
+@page "/sentences"
+@using LearnMarathi.Services
+@inject ISentenceService SentenceSvc
+@inject ISrsService Srs
+@inject IReviewService ReviewService
+@inject IStreakService Streak
+@inject IGlossaryService Glossary
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Sentences · Learn Marathi</PageTitle>
+
+<div style="min-height:100vh;background:@Theme.Ink;color:@Theme.Cream;font-family:@Theme.Sans;padding:24px 0 32px;">
+
+    <PageHead Title="Sentences" Marathi="वाक्यरचना" Eyebrow="Practice" Glyph="chat" Compact="@(queue.Count > 0 && !finished)"
+              Blurb="Sentences that mix the words you know, with your hard words first. Read them, then fill the gaps, listen, and build them yourself." />
+
+    @if (isLoading)
+    {
+        <div style="padding:24px;display:grid;gap:12px;"><div class="skeleton" style="height:120px;border-radius:18px;"></div><div class="skeleton" style="height:52px;"></div><div class="skeleton" style="height:52px;"></div></div>
+    }
+    else if (queue.Count == 0)
+    {
+        <div class="anim-fade-up" style="padding:40px 24px;text-align:center;">
+            <div style="margin-bottom:22px;"><WarliDancers /></div>
+            <div style="font-family:@Theme.Serif;font-size:26px;color:@Theme.Cream;">@(seenAny ? "All caught up." : "Learn a few more words first.")</div>
+            <div style="font-size:13px;color:@Theme.Muted;line-height:1.7;margin-top:12px;max-width:280px;margin-left:auto;margin-right:auto;">
+                @(seenAny ? "The ones you have met come back when they are about to slip. More unlock as you learn more words." : "Sentences appear here once you know most of the words in them.")
+            </div>
+            @StepButtons
+        </div>
+    }
+    else if (finished)
+    {
+        <div style="padding:40px 24px;text-align:center;">
+            <div class="sparks" style="width:220px;margin:0 auto;">
+                @for (var i = 0; i < 12; i++)
+                {
+                    <i style="left:@((i * 37) % 100)%;animation-delay:@((i % 4) * 0.12)s;"></i>
+                }
+            </div>
+            <div class="anim-pop" style="font-family:@Theme.Serif;font-size:46px;color:@Theme.Gold;line-height:1;">@score/@scored</div>
+            @if (queue.Count(c => c.IsNew) is > 0 and var newLines)
+            {
+                <div style="font-family:@Theme.Serif;font-size:20px;color:@Theme.Cream;line-height:1;margin-top:14px;">+@newLines new @(newLines == 1 ? "sentence" : "sentences")</div>
+            }
+            @{ var mine = queue.SelectMany(c => c.Words.Known).Where(w => w.Hard || !w.Function).DistinctBy(w => w.Key).ToList(); }
+            @if (mine.Count > 0)
+            {
+                <div style="font-size:13px;color:@Theme.Muted;margin-top:12px;">Used @mine.Count of your words@(mine.Any(w => w.Hard) ? $", {mine.Count(w => w.Hard)} hard" : "")</div>
+            }
+            <div class="eyebrow" style="margin-top:12px;">Session complete</div>
+            @StepButtons
+        </div>
+    }
+    else if (current != null)
+    {
+        var line = current.Line;
+        <div style="padding:22px 24px 24px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="eyebrow">@ModeLabel</span>
+                <span class="eyebrow">@(index + 1) / @total</span>
+            </div>
+            <div style="height:3px;background:@(Theme.MutedDk + "40");border-radius:2px;margin-top:10px;overflow:hidden;">
+                <div class="progress-fill" style="height:100%;width:@(total == 0 ? 0 : index * 100 / total)%;background:@Theme.Gold;"></div>
+            </div>
+
+            <div @key="index" class="anim-slide-in">
+                <div style="margin:20px 0;padding:24px 18px;background:@Theme.Ink2;border-radius:18px;border:1px solid @(Theme.MutedDk + "30");text-align:center;">
+                    @if (current.Task is SentenceTask.Gap or SentenceTask.Build)
+                    {
+                        <div style="font-family:@Theme.Serif;font-size:@(line.English.Length > 30 ? "21px" : "26px");color:@Theme.Cream;line-height:1.3;">@line.English</div>
+                    }
+
+                    @if (answered)
+                    {
+                        <div style="font-family:@Theme.Deva;font-size:@DevaSize;color:@Theme.Cream;line-height:1.5;margin-top:@(current.Task is SentenceTask.Gap or SentenceTask.Build ? "12px" : "0");"><TapWords Text="@line.Marathi" Context="@line.English" /></div>
+                        <div style="font-family:@Theme.Mono;font-size:11px;color:@Theme.Muted;font-style:italic;margin-top:10px;line-height:1.5;">@line.Roman</div>
+                        <div style="margin-top:6px;">
+                            <span @onclick="() => Speak(line.Marathi)" class="tap">
+                                <Icon Name="speaker" Size="18" Color="@Theme.Muted" />
+                            </span>
+                        </div>
+                    }
+                    else if (current.Task == SentenceTask.Read)
+                    {
+                        @* Reading support, not a giveaway: a word's meaning does not answer for the whole sentence. *@
+                        <div style="font-family:@Theme.Deva;font-size:@DevaSize;color:@Theme.Cream;line-height:1.5;"><TapWords Text="@line.Marathi" Context="@line.English" /></div>
+                    }
+                    else if (current.Task == SentenceTask.Listen)
+                    {
+                        <div @onclick="() => Speak(line.Marathi)"
+                             style="display:inline-flex;padding:22px;border-radius:50%;cursor:pointer;background:@(Theme.Gold + "20");">
+                            <Icon Name="speaker" Size="40" Color="@Theme.Gold" />
+                        </div>
+                    }
+                    else if (current.Task == SentenceTask.Gap)
+                    {
+                        <div style="font-family:@Theme.Deva;font-size:@DevaSize;color:@Theme.Cream;line-height:1.5;margin-top:12px;">
+                            @foreach (var (before, word, after) in GlossaryService.Split(line.Marathi))
+                            {
+                                @if (word == current.Blank)
+                                {
+                                    @before<span style="display:inline-block;width:72px;border-bottom:2px solid @Theme.Gold;margin:0 2px;">&nbsp;</span>@(after + " ")
+                                }
+                                else
+                                {
+                                    <TapWords Text="@(before + word + after)" Enabled="false" />
+                                }
+                            }
+                        </div>
+                    }
+                </div>
+
+                @if (current.Task == SentenceTask.Build)
+                {
+                    <div style="min-height:64px;padding:14px;border-radius:14px;background:@Theme.Ink2;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;
+                                border:1px solid @(answered ? (right ? Theme.Gold : nearly ? Theme.Muted : Theme.Error) : Theme.MutedDk + "40");">
+                        @if (placed.Count == 0)
+                        {
+                            <span class="eyebrow" style="align-self:center;">Tap words below</span>
+                        }
+                        @foreach (var token in placed.ToList())
+                        {
+                            <span @onclick="() => Unplace(token)"
+                                  style="padding:9px 13px;border-radius:100px;background:@(answered && !right ? Theme.MutedDk : Theme.Gold);color:@(answered && !right ? Theme.Cream : Theme.Ink);font-family:@Theme.Deva;font-size:18px;cursor:pointer;">@token</span>
+                        }
+                    </div>
+
+                    @if (!answered)
+                    {
+                        <div style="display:flex;flex-wrap:wrap;gap:9px;margin-top:18px;">
+                            @foreach (var token in bank.ToList())
+                            {
+                                <span @onclick="() => Place(token)"
+                                      style="padding:11px 15px;border-radius:100px;border:1px solid @(Theme.MutedDk + "60");background:@Theme.Ink2;color:@Theme.Cream;font-family:@Theme.Deva;font-size:18px;cursor:pointer;">@token</span>
+                            }
+                        </div>
+                        <div @onclick="Check" class="btn btn-primary" aria-disabled="@((placed.Count != line.Tokens.Count).ToString().ToLowerInvariant())" style="margin-top:24px;">Check</div>
+                    }
+                    else
+                    {
+                        <div class="eyebrow" style="margin-top:14px;text-align:center;color:@(right ? Theme.Gold : nearly ? Theme.Cream : Theme.ErrorText);">
+                            @(right ? "Correct" : nearly ? "Same words, different order" : "Not quite")
+                        </div>
+                        @if (nearly)
+                        {
+                            <div style="font-size:12px;color:@Theme.Muted;line-height:1.65;text-align:center;margin-top:8px;">Marathi word order is flexible, so yours may be fine too.</div>
+                            <div @onclick="OverrideOrder" class="btn btn-ghost" style="margin-top:12px;">Mine works too</div>
+                        }
+                    }
+                }
+                else
+                {
+                    <div style="display:grid;gap:10px;">
+                        @foreach (var opt in current.Options)
+                        {
+                            <div @onclick="() => Answer(opt)" class="option @OptionClass(opt)"
+                                 style="padding:14px;border-radius:14px;cursor:pointer;text-align:center;line-height:1.35;font-family:@(current.Task == SentenceTask.Gap ? Theme.Deva : Theme.Serif);font-size:@(current.Task == SentenceTask.Gap ? "21px" : "17px");">@opt</div>
+                        }
+                    </div>
+                }
+
+                @if (answered)
+                {
+                    @if (current.Words.Known.Any(w => w.Hard))
+                    {
+                        <div style="margin-top:18px;">
+                            <div class="eyebrow" style="color:@Theme.Gold;">★ Your hard words</div>
+                            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+                                @foreach (var word in current.Words.Known.Where(w => w.Hard))
+                                {
+                                    <span @onclick="() => Glossary.OpenAsync(word.Form, line.English, counted: false)" class="chip" style="font-family:@Theme.Deva;font-size:16px;border-color:@Theme.Gold;color:@Theme.Gold;">@word.Form</span>
+                                }
+                            </div>
+                        </div>
+                    }
+                    @if (current.Words.Unknown.Count + current.Words.Glue.Count > 0)
+                    {
+                        <div style="margin-top:18px;">
+                            <div class="eyebrow">New here · tap to look up</div>
+                            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+                                @foreach (var word in current.Words.Unknown.Concat(current.Words.Glue))
+                                {
+                                    <span @onclick="() => Glossary.OpenAsync(word, line.English)" class="chip" style="font-family:@Theme.Deva;font-size:16px;">@word</span>
+                                }
+                            </div>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(line.Note))
+                    {
+                        <div style="font-size:12px;color:@Theme.Muted;line-height:1.65;margin-top:16px;padding-top:12px;border-top:1px solid @(Theme.MutedDk + "40");">@line.Note</div>
+                    }
+                }
+                <QuizNext Visible="answered" Label="@(index + 1 >= total ? "Finish" : "Next")" OnClick="Advance" />
+            </div>
+        </div>
+    }
+
+    <NavBar />
+</div>
+
+@code {
+    private const int SessionCards = 12;
+
+    private List<SentenceCard> queue = new();
+    private SentenceCard? current;
+    private List<string> bank = new();
+    private List<string> placed = new();
+    private string chosen = "";
+    private int index;
+    private int total;
+    private int scored;
+    private int score;
+    private bool isLoading = true;
+    private bool finished;
+    private bool answered;
+    private bool right;
+    // Build with the right words in another order: recorded as wrong on Next, unless "Mine works too" overrules it.
+    private bool nearly;
+
+    private bool seenAny;
+    private SentenceCounts counts = new(0, 0);
+    private int vocabToday;
+    private int wordsLeft;
+
+    private string DevaSize => current!.Line.Marathi.Length > 28 ? "23px" : "28px";
+
+    private string ModeLabel => current?.Task switch
+    {
+        SentenceTask.Gap => "Fill the gap",
+        SentenceTask.Listen => "Listen · what was said?",
+        SentenceTask.Build => "Build it",
+        _ => "Read · what does it mean?"
+    };
+
+    private string AnswerText => current!.Task == SentenceTask.Gap ? current.Blank : current.Line.English;
+
+    protected override Task OnInitializedAsync() => Reload();
+
+    private async Task Reload()
+    {
+        isLoading = true;
+        finished = false;
+        index = 0;
+        score = 0;
+        queue = await SentenceSvc.GetSessionAsync(SessionCards);
+        total = scored = queue.Count;
+        if (total == 0)
+        {
+            seenAny = (await SentenceSvc.GetProgressAsync()).Seen > 0;
+            await LoadNextStepsAsync();
+        }
+        isLoading = false;
+        if (total > 0) await LoadCardAsync();
+    }
+
+    private async Task LoadCardAsync()
+    {
+        current = queue[index];
+        answered = false;
+        right = false;
+        nearly = false;
+        chosen = "";
+        placed = new();
+        bank = current.Task == SentenceTask.Build ? new(current.Options) : new();
+        if (current.Task == SentenceTask.Listen) await Speak(current.Line.Marathi);
+    }
+
+    private void Place(string token)
+    {
+        if (answered) return;
+        bank.Remove(token);
+        placed.Add(token);
+    }
+
+    private void Unplace(string token)
+    {
+        if (answered) return;
+        // Remove the last occurrence placed, so repeated tokens behave predictably.
+        placed.RemoveAt(placed.LastIndexOf(token));
+        bank.Add(token);
+    }
+
+    private async Task Check()
+    {
+        if (current == null || answered || placed.Count != current.Line.Tokens.Count) return;
+        var tokens = current.Line.Tokens;
+        var isRight = placed.SequenceEqual(tokens);
+        nearly = !isRight && placed.Order(StringComparer.Ordinal).SequenceEqual(tokens.Order(StringComparer.Ordinal));
+        await SettleAsync(isRight);
+    }
+
+    private async Task Answer(string opt)
+    {
+        if (answered || current == null) return;
+        chosen = opt;
+        await SettleAsync(opt == AnswerText);
+    }
+
+    private async Task SettleAsync(bool isRight)
+    {
+        answered = true;
+        right = isRight;
+        await JSRuntime.InvokeVoidAsync("lmHaptic", isRight ? "success" : "error");
+        if (!nearly) await RecordAsync(isRight);
+        await Streak.TouchAsync();
+        await Speak(current!.Line.Marathi);
+    }
+
+    private async Task OverrideOrder()
+    {
+        if (!nearly) return;
+        nearly = false;
+        right = true;
+        await RecordAsync(true);
+        await Advance();
+    }
+
+    private async Task Advance()
+    {
+        if (!answered) return;
+        if (nearly)
+        {
+            nearly = false;
+            await RecordAsync(false);
+        }
+        index++;
+        if (index >= total)
+        {
+            finished = true;
+            await LoadNextStepsAsync();
+            return;
+        }
+        await LoadCardAsync();
+    }
+
+    private async Task RecordAsync(bool isRight)
+    {
+        var card = current!;
+        if (isRight && !card.IsRetry) score++;
+        if (!card.IsPractice)
+        {
+            await Srs.RecordAsync(card.Line.Deck, card.Line.Id, isRight);
+            return;
+        }
+        if (isRight) return;
+        queue.Add(card with { IsRetry = true });
+        total++;
+    }
+
+    private string OptionClass(string opt)
+    {
+        if (!answered) return "";
+        if (opt == AnswerText) return "is-right";
+        return opt == chosen ? "is-wrong" : "";
+    }
+
+    private async Task LoadNextStepsAsync()
+    {
+        counts = await SentenceSvc.GetCountsAsync();
+        var (due, fresh) = await ReviewService.GetTodayCountsAsync();
+        vocabToday = due + fresh;
+        wordsLeft = await ReviewService.GetLearnRemainingAsync(LearnKind.Words);
+    }
+
+    private List<(string Label, Func<Task> Go)> NextSteps()
+    {
+        Task Go(string url) { NavigationManager.NavigateTo(url); return Task.CompletedTask; }
+        var steps = new List<(string, Func<Task>)>();
+        if (counts.Total > 0) steps.Add(("Keep going", Reload));
+        if (vocabToday > 0) steps.Add(("Daily review", () => Go("/review")));
+        if (wordsLeft > 0) steps.Add(("Learn new words", () => Go("/review?learn=words")));
+        steps.Add(("Back to lessons", () => Go("/")));
+        return steps;
+    }
+
+    private RenderFragment StepButtons => @<div style="display:grid;gap:10px;max-width:240px;margin:28px auto 0;">
+        @foreach (var (step, i) in NextSteps().Select((s, i) => (s, i)))
+        {
+            <div @onclick="step.Go" class="btn @(i == 0 ? "btn-primary" : "btn-ghost")">@step.Label</div>
+        }
+    </div>;
+
+    private async Task Speak(string text) => await JSRuntime.InvokeVoidAsync("speakMarathi", text);
+}

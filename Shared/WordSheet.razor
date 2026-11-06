@@ -1,0 +1,287 @@
+@* Bottom sheet for a tapped word: meaning, base form, other ways to say it, and a way to keep it. *@
+@using LearnMarathi.Services
+@implements IDisposable
+@inject IGlossaryService Glossary
+@inject IReviewService ReviewService
+@inject IHardWordsService HardWords
+@inject IAskService Ask
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+
+@if (tap != null)
+{
+    <div @onclick="Close" style="position:fixed;inset:0;z-index:950;background:rgba(0,0,0,.5);"></div>
+    <div class="sheet-up" style="position:fixed;left:0;right:0;bottom:0;z-index:951;max-width:480px;margin:0 auto;max-height:78vh;overflow-y:auto;background:@Theme.Ink2;border-top:1px solid @(Theme.Gold + "70");border-radius:22px 22px 0 0;padding:16px 22px calc(env(safe-area-inset-bottom, 0px) + 22px);box-shadow:0 -10px 30px rgba(0,0,0,.4);">
+        <div style="width:38px;height:4px;border-radius:2px;background:@(Theme.MutedDk + "80");margin:0 auto 10px;"></div>
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+            <div style="min-width:0;">
+                <div style="font-family:@Theme.Deva;font-size:40px;color:@Theme.Cream;line-height:1.35;overflow-wrap:anywhere;">@tap.Form</div>
+                @if (info != null)
+                {
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                        <span style="font-family:@Theme.Mono;font-size:12px;color:@Theme.Muted;font-style:italic;">@info.Roman</span>
+                        @if (info.Pos is { } pos && PosLabel(pos) is { } label)
+                        {
+                            <span style="font-family:@Theme.Mono;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:@PosColour(pos);">● @label</span>
+                        }
+                    </div>
+                }
+            </div>
+            <div style="display:flex;align-items:center;flex:0 0 auto;margin-right:-10px;">
+                <span @onclick="() => Speak(tap.Form)" class="tap"><Icon Name="speaker" Size="22" Color="@Theme.Cream" /></span>
+                <span @onclick="Close" class="tap"><Icon Name="x" Size="20" Color="@Theme.Muted" /></span>
+            </div>
+        </div>
+
+        @if (syllables.Count > 1)
+        {
+            <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 6px;margin-top:12px;">
+                @for (var i = 0; i < syllables.Count; i++)
+                {
+                    var (ak, roman) = syllables[i];
+                    @if (i > 0)
+                    {
+                        <span style="color:@Theme.MutedDk;padding-bottom:16px;">·</span>
+                    }
+                    <span style="display:inline-flex;flex-direction:column;align-items:center;">
+                        <span style="font-family:@Theme.Deva;font-size:22px;color:@Theme.Cream;line-height:1.4;">@ak</span>
+                        <span style="font-family:@Theme.Mono;font-size:11px;color:@Theme.Muted;">@roman</span>
+                    </span>
+                }
+            </div>
+        }
+
+        @if (info != null)
+        {
+            <div style="font-family:@Theme.Serif;font-size:24px;color:@Theme.Gold;margin-top:12px;line-height:1.25;">@info.English</div>
+            @if (info.Base != null || info.Note != null)
+            {
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:@Theme.Muted;">
+                    @if (info.Base != null)
+                    {
+                        <span>from</span>
+                        <span @onclick="() => Glossary.OpenAsync(info.Base, tap.Context, counted: false)" class="tapword"
+                              style="font-family:@Theme.Deva;font-size:18px;color:@Theme.Cream;">@info.Base</span>
+                        @if (info.BaseEnglish != null)
+                        {
+                            <span>(@info.BaseEnglish)</span>
+                        }
+                    }
+                    @if (info.Note != null)
+                    {
+                        <span style="font-family:@Theme.Mono;font-size:10px;letter-spacing:1px;padding:3px 8px;border:1px solid @(Theme.MutedDk + "80");border-radius:100px;">@info.Note</span>
+                    }
+                </div>
+            }
+        }
+        else if (loaded)
+        {
+            <div style="font-size:14px;color:@Theme.Muted;margin-top:12px;line-height:1.6;">No meaning in the app for this one yet.</div>
+        }
+
+        @if (loaded)
+        {
+            <div style="margin-top:18px;padding:12px 14px;border-radius:14px;background:@Theme.Ink;border:1px solid @(Theme.Gold + (appHook != null || ownHook != null ? "50" : "20"));">
+                @if (appHook != null)
+                {
+                    <div class="eyebrow" style="color:@Theme.Gold;">@(appHook.Kind == "sounds" ? "Sounds like" : "Memory hook")</div>
+                    <div style="font-size:14px;color:@Theme.Cream;line-height:1.55;margin-top:6px;">@appHook.Hook</div>
+                }
+                @if (editingHook)
+                {
+                    <textarea @bind="hookDraft" @bind:event="oninput" rows="2" placeholder="A picture or sound that helps you remember it"
+                              style="width:100%;box-sizing:border-box;margin-top:@(appHook != null ? "10px" : "0");padding:10px 12px;border-radius:10px;border:1px solid @(Theme.MutedDk + "80");background:@Theme.Ink2;color:@Theme.Cream;font:14px var(--sans);resize:none;"></textarea>
+                    <div style="display:flex;gap:8px;margin-top:8px;">
+                        <span @onclick="SaveHook" class="chip is-active">Save</span>
+                        <span @onclick="() => editingHook = false" class="chip">Cancel</span>
+                    </div>
+                }
+                else if (ownHook != null)
+                {
+                    <div @onclick="EditHook" style="cursor:pointer;margin-top:@(appHook != null ? "10px" : "0");">
+                        <div class="eyebrow">Your hook</div>
+                        <div style="font-size:14px;color:@Theme.Cream;line-height:1.55;margin-top:6px;">@ownHook</div>
+                    </div>
+                }
+                else
+                {
+                    <div @onclick="EditHook" style="cursor:pointer;font-size:13px;color:@Theme.Muted;margin-top:@(appHook != null ? "10px" : "0");display:flex;align-items:center;gap:6px;">
+                        <Icon Name="pencil" Size="14" Color="@Theme.Muted" /> Write your own hook
+                    </div>
+                }
+            </div>
+        }
+
+        @foreach (var group in synonyms)
+        {
+            <div style="margin-top:20px;">
+                <div class="eyebrow">Also said · @group.Meaning</div>
+                @foreach (var w in group.Words)
+                {
+                    var current = w.Forms.Contains(tap.Form);
+                    <div @onclick="() => Speak(w.Mr)" class="row" style="cursor:pointer;padding:10px 0;gap:12px;">
+                        <span style="font-family:@Theme.Deva;font-size:20px;color:@(current ? Theme.Gold : Theme.Cream);">@w.Mr</span>
+                        <span style="font-family:@Theme.Mono;font-size:11px;color:@Theme.Muted;font-style:italic;">@w.R</span>
+                        <span style="margin-left:auto;font-size:12px;color:@Theme.Muted;text-align:right;">@w.Note</span>
+                    </div>
+                }
+            </div>
+        }
+
+        <div style="margin-top:20px;">
+            @if (hasCard)
+            {
+                <div @onclick="ToggleHard" class="btn btn-ghost">
+                    <Icon Name="@(isHard ? "star-fill" : "star")" Size="18" Color="@(isHard ? Theme.Gold : Theme.Cream)" />
+                    @(isHard ? "In your hard words" : "Add to hard words")
+                </div>
+            }
+            else if (info != null)
+            {
+                <div @onclick="AddToMyWords" class="btn btn-ghost"><Icon Name="plus" Size="18" Color="@Theme.Cream" />Add to My words</div>
+            }
+            else if (loaded)
+            {
+                <div @onclick="AddToAsk" class="btn btn-ghost" aria-disabled="@(asked ? "true" : "false")">
+                    @(asked ? "On your Ask list" : "Add to Ask list")
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private WordTap? tap;
+    private WordInfo? info;
+    private List<SynonymGroup> synonyms = new();
+    private bool loaded;
+    private bool hasCard;
+    private bool isHard;
+    private bool asked;
+    private List<(string Text, string Roman)> syllables = new();
+    private AppHook? appHook;
+    private string? ownHook;
+    private string hookKey = "";
+    private bool editingHook;
+    private string hookDraft = "";
+
+    protected override void OnInitialized()
+    {
+        Glossary.Opened += OnOpened;
+        NavigationManager.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnOpened(WordTap t) => _ = InvokeAsync(async () =>
+    {
+        tap = t;
+        info = null;
+        synonyms = new();
+        loaded = false;
+        asked = false;
+        editingHook = false;
+        appHook = null;
+        ownHook = null;
+        syllables = Akshara.Breakdown(t.Form);
+        StateHasChanged();
+        await Speak(t.Form);
+        info = await Glossary.FindAsync(t.Form);
+        synonyms = await Glossary.SynonymsAsync(t.Form);
+        // A form that visibly carries its base word (सोमवारी, घरात) shares its hook; मला does not look like मी.
+        appHook = await Glossary.AppHookAsync(t.Form);
+        hookKey = t.Form;
+        if (appHook == null && info?.Base is { } baseForm && LooksLike(t.Form, baseForm) && await Glossary.AppHookAsync(baseForm) is { } baseHook)
+        {
+            appHook = baseHook;
+            hookKey = baseForm;
+        }
+        ownHook = await Glossary.OwnHookAsync(hookKey);
+        await RefreshCardAsync();
+        loaded = true;
+        StateHasChanged();
+    });
+
+    private async Task RefreshCardAsync()
+    {
+        if (tap == null) return;
+        hasCard = (await ReviewService.GetAllCardsAsync()).Any(c => c.Front == tap.Form);
+        isHard = await HardWords.IsHardAsync(tap.Form);
+    }
+
+    private async Task ToggleHard()
+    {
+        if (tap == null) return;
+        await HardWords.SetAsync(tap.Form, !isHard);
+        await RefreshCardAsync();
+    }
+
+    private async Task AddToMyWords()
+    {
+        if (tap == null || info == null) return;
+        await HardWords.AddCustomAsync(tap.Form, info.English, info.Roman);
+        await RefreshCardAsync();
+    }
+
+    private async Task AddToAsk()
+    {
+        if (tap == null || asked) return;
+        await Ask.AddAsync("", tap.Form, tap.Context ?? "");
+        asked = true;
+    }
+
+    private static bool LooksLike(string form, string baseForm)
+    {
+        var parts = Akshara.Split(baseForm);
+        var stem = parts.Count > 1 ? string.Concat(parts.Take(parts.Count - 1)) : baseForm;
+        return form.StartsWith(stem);
+    }
+
+    private void EditHook()
+    {
+        hookDraft = ownHook ?? "";
+        editingHook = true;
+    }
+
+    private async Task SaveHook()
+    {
+        await Glossary.SetOwnHookAsync(hookKey, hookDraft);
+        ownHook = await Glossary.OwnHookAsync(hookKey);
+        editingHook = false;
+    }
+
+    private static string? PosLabel(string pos) => pos switch
+    {
+        "verb" => "verb",
+        "noun" => "noun",
+        "pronoun" => "pronoun",
+        "describing" => "describing word",
+        "number" => "number",
+        "name" => "name",
+        "small" => "small word",
+        _ => null
+    };
+
+    private static string PosColour(string pos) => pos switch
+    {
+        "verb" => "var(--c-verb)",
+        "pronoun" => "var(--c-pronoun)",
+        "describing" => "var(--c-describing)",
+        "small" => "var(--c-small)",
+        _ => Theme.Muted
+    };
+
+    private void Close() => tap = null;
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(() =>
+    {
+        tap = null;
+        StateHasChanged();
+    });
+
+    private async Task Speak(string text) => await JSRuntime.InvokeVoidAsync("speakMarathi", text);
+
+    public void Dispose()
+    {
+        Glossary.Opened -= OnOpened;
+        NavigationManager.LocationChanged -= OnLocationChanged;
+    }
+}

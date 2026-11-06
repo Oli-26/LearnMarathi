@@ -218,11 +218,56 @@
     // the WebView lets it start the next track with no tap, which "Play all" needs with the screen locked.
     let commuteAudio = null;
 
-    function commuteLoad(src, title, dotnetRef, startAt) {
+    // Line-by-line settings. Handled here rather than in .NET so they stay precise with the screen off.
+    // segs: [{ t, phase, line }] from the episode's timing file.
+    const commuteCfg = { segs: [], repeat: 1, teachRate: 1, rate: 1 };
+    let commuteLoop = { line: -1, done: 0 };
+    let commutePrevSeg = -1;
+
+    function commuteSegAt(t) {
+        const segs = commuteCfg.segs;
+        let i = -1;
+        while (i + 1 < segs.length && segs[i + 1].t <= t) i++;
+        return i;
+    }
+
+    function commuteTick(a) {
+        const segs = commuteCfg.segs;
+        let i = commuteSegAt(a.currentTime);
+        const prev = commutePrevSeg;
+
+        // Leaving line L's "repeat" segment naturally: loop back to its slow segment until done.
+        if (prev >= 0 && i === prev + 1 && segs[prev].phase === 'repeat') {
+            const line = segs[prev].line;
+            if (commuteLoop.line !== line) commuteLoop = { line: line, done: 0 };
+            if (commuteLoop.done < commuteCfg.repeat - 1) {
+                commuteLoop.done++;
+                const slow = segs.findIndex(s => s.line === line && s.phase === 'slow');
+                if (slow >= 0) { a.currentTime = segs[slow].t; i = slow; }
+            }
+        }
+        if (i >= 0 && segs[i].phase === 'slow' && segs[i].line !== commuteLoop.line) commuteLoop = { line: segs[i].line, done: 0 };
+        commutePrevSeg = i;
+
+        // Only the Marathi of the line-by-line section takes the teaching speed; English stays natural.
+        const phase = i >= 0 ? segs[i].phase : '';
+        const want = phase === 'slow' || phase === 'repeat' ? commuteCfg.teachRate : commuteCfg.rate;
+        if (a.playbackRate !== want) a.playbackRate = a.defaultPlaybackRate = want;
+    }
+
+    function commuteConfigure(cfg) {
+        Object.assign(commuteCfg, cfg);
+        if (commuteAudio) commuteTick(commuteAudio);
+    }
+
+    function commuteLoad(src, title, dotnetRef, startAt, segs) {
         const a = commuteAudio || (commuteAudio = new Audio());
         a.pause();
         a.preload = 'auto';
-        a.ontimeupdate = () => dotnetRef.invokeMethodAsync('OnTime', a.currentTime);
+        commuteCfg.segs = segs || [];
+        commuteLoop = { line: -1, done: 0 };
+        commutePrevSeg = -1;
+        a.ontimeupdate = () => { commuteTick(a); dotnetRef.invokeMethodAsync('OnTime', a.currentTime); };
         a.onplay = () => dotnetRef.invokeMethodAsync('OnPlaying', true);
         a.onpause = () => dotnetRef.invokeMethodAsync('OnPlaying', false);
         a.onended = () => dotnetRef.invokeMethodAsync('OnEnded');
@@ -239,11 +284,17 @@
     }
 
     const commuteReady = () => commuteAudio && commuteAudio.getAttribute('src');
-    function commutePlay() { return commuteReady() ? commuteAudio.play().then(() => true).catch(() => false) : false; }
+    function commutePlay() {
+        if (!commuteReady()) return false;
+        const a = commuteAudio;
+        // A play() issued while the next track is still loading can be refused; try again once it can play.
+        return a.play().then(() => true).catch(() => new Promise(resolve => {
+            a.addEventListener('canplay', () => a.play().then(() => resolve(true)).catch(() => resolve(false)), { once: true });
+        }));
+    }
     function commutePause() { if (commuteReady()) commuteAudio.pause(); }
-    function commuteSeek(t) { if (commuteReady()) commuteAudio.currentTime = Math.max(0, t); }
-    function commuteSkip(delta) { if (commuteReady()) commuteAudio.currentTime = Math.max(0, commuteAudio.currentTime + delta); }
-    function commuteRate(r) { if (commuteAudio) commuteAudio.playbackRate = commuteAudio.defaultPlaybackRate = r; }
+    function commuteSeek(t) { if (commuteReady()) { commuteAudio.currentTime = Math.max(0, t); commutePrevSeg = -1; } }
+    function commuteSkip(delta) { if (commuteReady()) { commuteAudio.currentTime = Math.max(0, commuteAudio.currentTime + delta); commutePrevSeg = -1; } }
     function commuteUnload() {
         if (!commuteReady()) return;
         commuteAudio.pause();
@@ -292,6 +343,24 @@
         catch (e) { console.error('lmStorageRemove', e); return false; }
     }
 
+    // Reading options (Pages/Reading.razor): classes on <html> that app.css keys off, plus the voice speed.
+    // Applied here as well as on save so the first paint already uses them.
+    function lmApplyPrefs() {
+        let p = {};
+        try { p = JSON.parse(window.localStorage.getItem('lm_prefs') || '{}') || {}; } catch (e) { }
+        const c = document.documentElement.classList;
+        c.toggle('lm-spaced', !!p.Spaced);
+        c.toggle('lm-plain', !!p.PlainFont);
+        c.toggle('lm-bigger', !!p.Bigger);
+        c.toggle('lm-upright', !!p.Upright);
+        c.toggle('lm-nolines', !!p.HideLines);
+        c.toggle('lm-syllables', !!p.Syllables);
+        c.toggle('lm-colour-verbs', p.Colours === 1);
+        c.toggle('lm-colour-all', p.Colours === 2);
+        window.lmTtsRate = p.SlowVoice ? 0.65 : 0.9;
+    }
+    lmApplyPrefs();
+
     // Text-to-speech for Marathi/Hindi words and characters
     let cachedTtsVoice = null;
 
@@ -331,7 +400,7 @@
                 await native.speak({
                     text: text,
                     lang: 'mr-IN',
-                    rate: 0.9,
+                    rate: window.lmTtsRate || 0.9,
                     pitch: 1.0,
                     volume: 1.0,
                     category: 'ambient'
@@ -343,7 +412,7 @@
                     await native.speak({
                         text: text,
                         lang: 'hi-IN',
-                        rate: 0.9,
+                        rate: window.lmTtsRate || 0.9,
                         pitch: 1.0,
                         volume: 1.0
                     });
@@ -368,15 +437,25 @@
             } else {
                 utterance.lang = 'mr-IN';
             }
-            utterance.rate = 0.85;
+            utterance.rate = (window.lmTtsRate || 0.9) - 0.05;
             utterance.pitch = 1.0;
             utterance.volume = 1.0;
-            window.speechSynthesis.speak(utterance);
-            return true;
+            // Resolve when speaking ends, like the native plugin, so stories can read line after line.
+            return await new Promise(resolve => {
+                utterance.onend = () => resolve(true);
+                utterance.onerror = () => resolve(false);
+                window.speechSynthesis.speak(utterance);
+            });
         } catch (e) {
             console.error('speakMarathi failed:', e);
             return false;
         }
+    }
+
+    async function lmStopSpeaking() {
+        const native = getNativeTts();
+        if (native) await native.stop().catch(() => {});
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
     }
 
     async function stopVoiceRecording() {

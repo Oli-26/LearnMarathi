@@ -45,6 +45,14 @@
 /* Icon-only controls get a finger-sized hit area without changing their look. */
 .tap { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; cursor: pointer; }
 
+/* A word inside a Marathi sentence that opens the word sheet. The offset clears vowel signs below the line. */
+.tapword {
+    cursor: pointer; border-radius: 6px; -webkit-tap-highlight-color: transparent;
+    text-decoration: underline dotted rgba(181, 171, 151, 0.4); text-decoration-thickness: 1px; text-underline-offset: 0.34em;
+    transition: background-color 0.15s;
+}
+.tapword:active { background: rgba(232, 177, 79, 0.22); }
+
 /* ---------- Surfaces ---------- */
 
 .card { background: var(--ink-2); border: 1px solid var(--line); border-radius: 18px; }
@@ -66,6 +74,7 @@
 /* ---------- Motion ---------- */
 
 @keyframes slide-in { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.04); } 100% { transform: scale(1); } }
 @keyframes shake { 0%, 100% { transform: none; } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
@@ -77,6 +86,7 @@
    for position:fixed children (the pinned Next bar), which would then scroll with the page. */
 .anim-slide-in { animation: slide-in 0.32s var(--ease-out); }
 .anim-fade-up { animation: fade-up 0.4s var(--ease-out); }
+.sheet-up { animation: sheet-up 0.28s var(--ease-out); }
 .anim-pop { animation: pop 0.4s var(--ease-out); }
 .progress-fill { transition: width 0.4s var(--ease-out); }
 
@@ -117,3 +127,34 @@
 .boot-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); animation: breathe 1.2s infinite; }
 .boot-dots i:nth-child(2) { animation-delay: 0.2s; }
 .boot-dots i:nth-child(3) { animation-delay: 0.4s; }
+
+/* ---------- Reading options (Pages/Reading.razor; classes set on <html> by lmApplyPrefs) ---------- */
+
+/* Marathi text is found by its font: inline styles all name Tiro (Theme.Deva). */
+:root {
+    --c-verb: #F2A65A;
+    --c-pronoun: #7CB8F0;
+    --c-describing: #E89AC7;
+    --c-small: #8C8577;
+}
+
+html.lm-plain { --deva: Mukta, "Tiro Devanagari Marathi", sans-serif; }
+html.lm-plain [style*="Tiro Devanagari"] { font-family: Mukta, "Tiro Devanagari Marathi", sans-serif !important; }
+
+/* Extra space between syllables helps dyslexic readers (Zorzi et al. 2012); conjuncts stay whole. */
+html.lm-spaced [style*="Tiro Devanagari"] { letter-spacing: 0.14em; word-spacing: 0.2em; }
+
+/* Outermost Marathi element only, so nested ones are not enlarged twice. */
+html.lm-bigger [style*="Tiro Devanagari"]:not([style*="Tiro Devanagari"] *) { zoom: 1.18; }
+
+html.lm-upright [style*="italic"] { font-style: normal !important; }
+
+html.lm-nolines .tapword { text-decoration: none; }
+
+html.lm-syllables .ak:nth-child(even) { opacity: 0.62; }
+
+html.lm-colour-verbs .pos-verb,
+html.lm-colour-all .pos-verb { color: var(--c-verb); }
+html.lm-colour-all .pos-pronoun { color: var(--c-pronoun); }
+html.lm-colour-all .pos-describing { color: var(--c-describing); }
+html.lm-colour-all .pos-small { color: var(--c-small); }

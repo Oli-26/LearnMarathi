@@ -1,0 +1,23 @@
+@* Opens the word sheet on a word's other ways of saying it; renders nothing when the word has none. *@
+@using LearnMarathi.Services
+@inject IGlossaryService Glossary
+
+@if (count > 0)
+{
+    <span @onclick="Open" @onclick:stopPropagation="true" class="tap" title="Other ways to say it">
+        <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid @(Theme.MutedDk + "80");border-radius:100px;font-family:@Theme.Mono;font-size:10px;letter-spacing:1px;color:@Theme.Cream;text-transform:uppercase;">
+            <span style="font-size:14px;color:@Theme.Gold;">≈</span>Also said
+        </span>
+    </span>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Marathi { get; set; } = "";
+
+    private int count;
+
+    protected override async Task OnParametersSetAsync() =>
+        count = (await Glossary.SynonymsAsync(Marathi)).Sum(g => g.Words.Count);
+
+    private Task Open() => Glossary.OpenAsync(Marathi, counted: false);
+}

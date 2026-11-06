@@ -1,0 +1,236 @@
+@page "/stories"
+@page "/stories/{Id}"
+@using System.Text.Json
+@using LearnMarathi.Data
+@using LearnMarathi.Models
+@implements IDisposable
+@inject IStoryRepository Repo
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Stories · Learn Marathi</PageTitle>
+
+<div style="min-height:100vh;background:@Theme.Ink;color:@Theme.Cream;font-family:@Theme.Sans;padding:24px 0 32px;">
+    @if (story == null)
+    {
+        <PageHead Title="Stories" Marathi="कथा" Eyebrow="Reading" Glyph="book"
+                  Blurb="Short stories at your level. Tap any word for its meaning, and turn on the English only when you need it." />
+
+        @foreach (var level in stories.GroupBy(s => s.Level).OrderBy(g => g.Key))
+        {
+            <div style="padding:26px 24px 0;">
+                <div class="eyebrow">Level @level.Key · @LevelNote(level.Key)</div>
+                @foreach (var s in level)
+                {
+                    var done = read.ContainsKey(s.Id);
+                    <div @onclick='() => NavigationManager.NavigateTo($"/stories/{s.Id}")' class="row" style="cursor:pointer;">
+                        <div style="flex:1;min-width:0;">
+                            <div style="font-family:@Theme.Serif;font-size:19px;color:@Theme.Cream;">@s.Title</div>
+                            <div style="font-family:@Theme.Deva;font-size:16px;color:@Theme.Gold;margin-top:2px;">@s.MarathiTitle</div>
+                        </div>
+                        @if (done)
+                        {
+                            <span style="display:inline-flex;align-items:center;gap:5px;font-family:@Theme.Mono;font-size:10px;color:@Theme.Gold;"><Icon Name="check" Size="14" Color="@Theme.Gold" /> Read</span>
+                        }
+                        else
+                        {
+                            <span style="font-family:@Theme.Mono;font-size:10px;color:@Theme.Muted;">@s.Lines.Count lines</span>
+                        }
+                        <Icon Name="chevron-right" Size="16" Color="@Theme.Muted" />
+                    </div>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        <PageHead Title="Stories" Marathi="कथा" Glyph="book" Compact="true" BackUrl="/stories" />
+
+        <div style="padding:14px 24px 0;">
+            <div class="eyebrow">Level @story.Level</div>
+            <div style="font-family:@Theme.Serif;font-size:28px;color:@Theme.Cream;margin-top:6px;line-height:1.15;">@story.Title</div>
+            <div style="font-family:@Theme.Deva;font-size:20px;color:@Theme.Gold;margin-top:4px;">@story.MarathiTitle</div>
+        </div>
+
+        <div style="position:sticky;top:0;z-index:5;background:@Theme.Ink;padding:14px 24px 12px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span @onclick="ToggleReadAloud" class="chip @(reading ? "is-active" : "")" style="gap:6px;">
+                <Icon Name="@(reading ? "pause" : "speaker")" Size="14" Color="@(reading ? Theme.Ink : Theme.Cream)" /> @(reading ? "Stop" : "Read to me")
+            </span>
+            <span @onclick="() => showRoman = !showRoman" class="chip @(showRoman ? "is-active" : "")">Romanised</span>
+            <span @onclick="() => showEnglish = !showEnglish" class="chip @(showEnglish ? "is-active" : "")">English</span>
+        </div>
+
+        <div style="padding:6px 24px 0;">
+            @for (var i = 0; i < story.Lines.Count; i++)
+            {
+                var idx = i;
+                var line = story.Lines[i];
+                var active = activeLine == i;
+                var english = showEnglish || revealed.Contains(i);
+                <div id="story-line-@i" style="padding:14px 0 14px 14px;border-left:2px solid @(active ? Theme.Gold : "transparent");transition:border-color .3s;">
+                    <div style="font-family:@Theme.Deva;font-size:24px;line-height:1.75;color:@(active ? Theme.Gold : Theme.Cream);transition:color .3s;">
+                        <TapWords Text="@line.Marathi" Context="@line.English" />
+                    </div>
+                    @if (showRoman)
+                    {
+                        <div style="font-family:@Theme.Mono;font-size:12px;color:@Theme.Muted;font-style:italic;margin-top:2px;">@line.Roman</div>
+                    }
+                    <div style="display:flex;align-items:center;gap:4px;margin:2px 0 0 -12px;">
+                        <span @onclick="() => SpeakLine(idx)" class="tap" title="Hear this line"><Icon Name="speaker" Size="16" Color="@Theme.Muted" /></span>
+                        @if (english)
+                        {
+                            <span style="font-size:14px;color:@Theme.Muted;line-height:1.5;">@line.English</span>
+                        }
+                        else
+                        {
+                            <span @onclick="() => revealed.Add(idx)" style="cursor:pointer;font-family:@Theme.Mono;font-size:10px;letter-spacing:1.5px;color:@Theme.MutedDk;text-transform:uppercase;padding:8px 4px;">Show English</span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (story.Questions.Count > 0)
+        {
+            <div style="padding:26px 24px 0;">
+                <div class="eyebrow">Check yourself</div>
+                @for (var q = 0; q < story.Questions.Count; q++)
+                {
+                    var qi = q;
+                    var question = story.Questions[q];
+                    <div style="margin-top:14px;">
+                        <div style="font-size:14px;color:@Theme.Cream;line-height:1.5;">@question.Question</div>
+                        <div style="display:grid;gap:8px;margin-top:10px;">
+                            @for (var o = 0; o < question.Options.Count; o++)
+                            {
+                                var oi = o;
+                                var picked = answers.TryGetValue(qi, out var a) ? a : -1;
+                                var state = picked < 0 ? "" : oi == question.Answer ? "right" : oi == picked ? "wrong" : "";
+                                <div @onclick="() => AnswerQuestion(qi, oi)" class="option @(state == "right" ? "is-right" : state == "wrong" ? "is-wrong" : "")"
+                                     style="padding:12px 14px;border-radius:12px;text-align:left;font-size:13px;">@question.Options[o]</div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (story.Questions.Count > 0 && answers.Count == story.Questions.Count)
+        {
+            <div class="anim-fade-up" style="padding:28px 24px 0;text-align:center;">
+                <div style="font-family:@Theme.Serif;font-size:30px;color:@Theme.Gold;">@Score / @story.Questions.Count</div>
+                <div style="font-family:@Theme.Mono;font-size:10px;letter-spacing:2px;color:@Theme.Muted;text-transform:uppercase;margin-top:8px;">Story read</div>
+                @if (NextStory is { } next)
+                {
+                    <div @onclick='() => NavigationManager.NavigateTo($"/stories/{next.Id}")' class="btn btn-primary" style="margin:20px auto 0;max-width:260px;">
+                        Next: @next.Title <Icon Name="arrow-right" Size="16" Color="@Theme.Ink" />
+                    </div>
+                }
+                <div @onclick='() => NavigationManager.NavigateTo("/stories")' class="btn btn-ghost" style="margin:10px auto 0;max-width:260px;">All stories</div>
+            </div>
+        }
+    }
+
+    <NavBar />
+</div>
+
+@code {
+    [Parameter] public string? Id { get; set; }
+
+    private const string ReadKey = "lm_stories_read";
+
+    private List<Story> stories = new();
+    private Story? story;
+    private Dictionary<string, string> read = new();
+    private bool showRoman;
+    private bool showEnglish;
+    private readonly HashSet<int> revealed = new();
+    private readonly Dictionary<int, int> answers = new();
+    private int activeLine = -1;
+    private bool reading;
+    private int readRun;
+    private string? loadedId = "";
+
+    private int Score => story == null ? 0 : answers.Count(kv => story.Questions[kv.Key].Answer == kv.Value);
+
+    private Story? NextStory => story == null ? null
+        : stories.SkipWhile(s => s.Id != story.Id).Skip(1).FirstOrDefault(s => !read.ContainsKey(s.Id))
+          ?? stories.FirstOrDefault(s => !read.ContainsKey(s.Id) && s.Id != story.Id);
+
+    private static string LevelNote(int level) => level switch
+    {
+        1 => "short and simple",
+        2 => "a little longer, some past tense",
+        _ => "a proper story"
+    };
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (loadedId == Id) return;
+        loadedId = Id;
+        await StopReadingAsync();
+        stories = (await Repo.GetAllAsync()).OrderBy(s => s.Level).ToList();
+        var raw = await JSRuntime.InvokeAsync<string?>("lmStorageGet", ReadKey);
+        try { read = string.IsNullOrWhiteSpace(raw) ? new() : JsonSerializer.Deserialize<Dictionary<string, string>>(raw) ?? new(); }
+        catch (JsonException) { read = new(); }
+        story = Id == null ? null : stories.FirstOrDefault(s => s.Id == Id);
+        revealed.Clear();
+        answers.Clear();
+        activeLine = -1;
+        if (story != null) await JSRuntime.InvokeVoidAsync("window.scrollTo", 0, 0);
+    }
+
+    private async Task SpeakLine(int i)
+    {
+        if (story == null) return;
+        await StopReadingAsync();
+        await JSRuntime.InvokeAsync<bool>("speakMarathi", story.Lines[i].Marathi);
+    }
+
+    private async Task ToggleReadAloud()
+    {
+        if (reading) { await StopReadingAsync(); return; }
+        if (story == null) return;
+        reading = true;
+        var run = ++readRun;
+        var start = activeLine >= 0 ? activeLine : 0;
+        for (var i = start; i < story.Lines.Count; i++)
+        {
+            if (!reading || run != readRun) return;
+            activeLine = i;
+            StateHasChanged();
+            await JSRuntime.InvokeVoidAsync("lmScrollIntoView", $"story-line-{i}");
+            await JSRuntime.InvokeAsync<bool>("speakMarathi", story.Lines[i].Marathi);
+            await Task.Delay(400);
+        }
+        if (run != readRun) return;
+        reading = false;
+        activeLine = -1;
+        StateHasChanged();
+    }
+
+    private async Task StopReadingAsync()
+    {
+        if (!reading) return;
+        reading = false;
+        readRun++;
+        await JSRuntime.InvokeVoidAsync("lmStopSpeaking");
+    }
+
+    private async Task AnswerQuestion(int question, int option)
+    {
+        if (story == null || answers.ContainsKey(question)) return;
+        answers[question] = option;
+        await JSRuntime.InvokeVoidAsync("lmHaptic", option == story.Questions[question].Answer ? "success" : "error");
+        if (answers.Count < story.Questions.Count) return;
+        read[story.Id] = DateTime.Now.ToString("yyyy-MM-dd");
+        await JSRuntime.InvokeVoidAsync("lmStorageSet", ReadKey, JsonSerializer.Serialize(read));
+    }
+
+    public void Dispose()
+    {
+        if (!reading) return;
+        reading = false;
+        _ = JSRuntime.InvokeVoidAsync("lmStopSpeaking").AsTask();
+    }
+}

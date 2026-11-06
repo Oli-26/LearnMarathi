@@ -18,6 +18,11 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // Commute "Auto-next" starts the next episode from the ended event, not a tap;
+        // by default the WebView refuses that play() and the new episode sits paused.
+        WebView bridgeWebView = getBridge().getWebView();
+        if (bridgeWebView != null) bridgeWebView.getSettings().setMediaPlaybackRequiresUserGesture(false);
+
         // Registered after the bridge's own callback, so the dispatcher calls this one first.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override

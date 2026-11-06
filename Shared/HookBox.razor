@@ -1,0 +1,50 @@
+@* A word's memory hook (the app's and the learner's own); renders nothing when there is neither. *@
+@using LearnMarathi.Services
+@implements IDisposable
+@inject IGlossaryService Glossary
+
+@if (appHook != null || ownHook != null)
+{
+    <div @onclick="Edit" class="anim-fade-up" style="margin:0 0 16px;padding:12px 14px;border-radius:14px;background:@Theme.Ink2;border:1px solid @(Theme.Gold + "50");cursor:pointer;text-align:left;display:flex;gap:10px;align-items:flex-start;">
+        <div style="flex:1;min-width:0;">
+            @if (appHook != null)
+            {
+                <div class="eyebrow" style="color:@Theme.Gold;">@(appHook.Kind == "sounds" ? "Sounds like" : "Memory hook")</div>
+                <div style="font-size:14px;color:@Theme.Cream;line-height:1.55;margin-top:5px;">@appHook.Hook</div>
+            }
+            @if (ownHook != null)
+            {
+                <div class="eyebrow" style="margin-top:@(appHook != null ? "10px" : "0");">Your hook</div>
+                <div style="font-size:14px;color:@Theme.Cream;line-height:1.55;margin-top:5px;">@ownHook</div>
+            }
+        </div>
+        <Icon Name="pencil" Size="14" Color="@Theme.MutedDk" />
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Marathi { get; set; } = "";
+
+    private AppHook? appHook;
+    private string? ownHook;
+
+    protected override void OnInitialized() => Glossary.HooksChanged += OnChanged;
+
+    protected override async Task OnParametersSetAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        appHook = await Glossary.AppHookAsync(Marathi);
+        ownHook = await Glossary.OwnHookAsync(Marathi);
+    }
+
+    private Task Edit() => Glossary.OpenAsync(Marathi, counted: false);
+
+    private void OnChanged() => _ = InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    public void Dispose() => Glossary.HooksChanged -= OnChanged;
+}

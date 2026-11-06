@@ -6,6 +6,8 @@ namespace LearnMarathi.Data;
 public interface INumberRepository { Task<IEnumerable<MarathiNumber>> GetAllAsync(); }
 public interface IVerbRepository { Task<IEnumerable<Verb>> GetAllAsync(); }
 public interface ISentenceRepository { Task<IEnumerable<SentenceDrill>> GetAllAsync(); }
+public interface IStoryRepository { Task<IEnumerable<Story>> GetAllAsync(); }
+public interface ILineRepository { Task<IEnumerable<CommuteLine>> GetAllAsync(); }
 public interface ICommuteRepository
 {
     Task<IEnumerable<CommuteEpisode>> GetAllAsync();
@@ -51,6 +53,35 @@ public class SentenceRepository : ISentenceRepository
     {
         _cache ??= await _http.GetFromJsonAsync<List<SentenceDrill>>("data/sentences.json");
         return _cache ?? new List<SentenceDrill>();
+    }
+}
+
+public class StoryRepository : IStoryRepository
+{
+    private readonly HttpClient _http;
+    private List<Story>? _cache;
+
+    public StoryRepository(HttpClient http) { _http = http; }
+
+    public async Task<IEnumerable<Story>> GetAllAsync()
+    {
+        _cache ??= await _http.GetFromJsonAsync<List<Story>>("data/stories.json");
+        return _cache ?? new List<Story>();
+    }
+}
+
+/// <summary>Sentences for core words nothing else uses, so every one of them can turn up in Sentences mode.</summary>
+public class LineRepository : ILineRepository
+{
+    private readonly HttpClient _http;
+    private List<CommuteLine>? _cache;
+
+    public LineRepository(HttpClient http) { _http = http; }
+
+    public async Task<IEnumerable<CommuteLine>> GetAllAsync()
+    {
+        _cache ??= await _http.GetFromJsonAsync<List<CommuteLine>>("data/lines.json");
+        return _cache ?? new List<CommuteLine>();
     }
 }
 

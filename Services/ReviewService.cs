@@ -40,6 +40,9 @@ public interface IReviewService
     Task<(int Learned, int Total)> GetGoalProgressAsync(string goalId);
     Task<List<ReviewCard>> GetGoalTestAsync(string goalId, int max = 15);
     Task<HashSet<string>> GetLearnedFrontsAsync();
+    Task<HashSet<string>> GetRecentWordsAsync(TimeSpan window);
+    Task<List<string>> GetLookupWordsAsync();
+    Task<List<ReviewCard>> GetLookupBatchAsync(int count);
 }
 
 public class ReviewService : IReviewService
@@ -53,6 +56,7 @@ public class ReviewService : IReviewService
     private readonly ICommuteRepository _commute;
     private readonly IHardWordsService _hard;
     private readonly ISrsService _srs;
+    private readonly IGlossaryService _glossary;
 
     private readonly IJSRuntime _js;
 
@@ -74,6 +78,7 @@ public class ReviewService : IReviewService
         ICommuteRepository commute,
         IHardWordsService hard,
         ISrsService srs,
+        IGlossaryService glossary,
         IJSRuntime js)
     {
         _chars = chars;
@@ -85,6 +90,7 @@ public class ReviewService : IReviewService
         _commute = commute;
         _hard = hard;
         _srs = srs;
+        _glossary = glossary;
         _js = js;
     }
 
@@ -319,6 +325,42 @@ public class ReviewService : IReviewService
         return seen;
     }
 
+    /// <summary>Single words practised within the window. Phrases are left out: their आहे and मी would match every sentence.</summary>
+    public async Task<HashSet<string>> GetRecentWordsAsync(TimeSpan window)
+    {
+        var since = DateTime.UtcNow - window;
+        var recent = new HashSet<string>();
+        foreach (var group in (await GetAllCardsAsync()).GroupBy(c => c.Deck))
+        {
+            var state = await _srs.GetAllAsync(group.Key);
+            recent.UnionWith(group.Where(c => state.TryGetValue(c.Id, out var s) && s.LastSeenUtc >= since && GlossaryService.Split(c.Front).Count == 1)
+                                  .Select(c => c.Front));
+        }
+        return recent;
+    }
+
+    /// <summary>Words the learner keeps tapping for a meaning and has not studied yet.</summary>
+    public async Task<List<string>> GetLookupWordsAsync()
+    {
+        var seen = await SeenFrontsAsync();
+        return (await _glossary.GetFrequentLookupsAsync()).Where(f => !seen.Contains(f)).ToList();
+    }
+
+    /// <summary>Introductions for looked-up words; one that no deck teaches becomes the learner's own word.</summary>
+    public async Task<List<ReviewCard>> GetLookupBatchAsync(int count)
+    {
+        var forms = (await GetLookupWordsAsync()).Take(count).ToList();
+        var fronts = (await GetAllCardsAsync()).Select(c => c.Front).ToHashSet();
+        foreach (var form in forms.Where(f => !fronts.Contains(f)))
+            if (await _glossary.FindAsync(form) is { } info)
+                await _hard.AddCustomAsync(form, info.English, info.Roman);
+        var cards = await GetAllCardsAsync();
+        return forms.Select(f => cards.Where(c => c.Front == f).OrderBy(c => Array.IndexOf(DeckPreference, c.Deck) is var i && i >= 0 ? i : 99).FirstOrDefault())
+                    .OfType<ReviewCard>()
+                    .Select(c => c with { IsNew = true })
+                    .ToList();
+    }
+
     /// <summary>A word met in any deck (e.g. Listening) is not new. Also builds the teaching orders.</summary>
     private async Task<HashSet<string>> SeenFrontsAsync()
     {
@@ -395,7 +437,7 @@ public class ReviewService : IReviewService
     }
 
     // Three straight correct answers reach this interval (1 → 3 → 7.5 days).
-    private const double KnownIntervalDays = 7;
+    public const double KnownIntervalDays = 7;
 
     public async Task<List<CardProgress>> GetProgressAsync()
     {

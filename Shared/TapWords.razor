@@ -1,0 +1,47 @@
+@* Marathi text whose words open the word sheet when tapped. Context is the English of the whole line.
+   Words are split into syllables and tagged with their type so the Reading options can space, shade and colour them;
+   when not Enabled (e.g. before a question is answered) there is no tapping and no type colour, which would be a hint. *@
+@using LearnMarathi.Services
+@inject IGlossaryService Glossary
+
+@foreach (var (before, word, after) in GlossaryService.Split(Text))
+{
+    @before
+    @if (word.Length == 0)
+    {
+    }
+    else if (Enabled)
+    {
+        <span class="tapword @PosClass(word)" @onclick="() => Glossary.OpenAsync(word, Context)" @onclick:stopPropagation="true">@Syllables(word)</span>
+    }
+    else
+    {
+        <span>@Syllables(word)</span>
+    }
+    @(after + " ")
+}
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    [Parameter] public string? Context { get; set; }
+    [Parameter] public bool Enabled { get; set; } = true;
+
+    private Dictionary<string, string?> types = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!Enabled) return;
+        foreach (var (_, word, _) in GlossaryService.Split(Text))
+            if (word.Length > 0 && !types.ContainsKey(word)) types[word] = await Glossary.PosAsync(word);
+    }
+
+    private string PosClass(string word) => types.GetValueOrDefault(word) is { } pos ? $"pos-{pos}" : "";
+
+    private static RenderFragment Syllables(string word) => __builder =>
+    {
+        foreach (var ak in Akshara.Split(word))
+        {
+            <span class="ak">@ak</span>
+        }
+    };
+}

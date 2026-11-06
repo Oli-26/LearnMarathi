@@ -136,7 +136,7 @@
                         {
                             <div style="padding:12px 0;border-bottom:@(i == answered.Count - 1 ? "none" : "1px solid " + Theme.MutedDk + "40");">
                                 <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
-                                    <span style="font-family:@Theme.Deva;font-size:20px;color:@Theme.Cream;">@it.Marathi</span>
+                                    <span style="font-family:@Theme.Deva;font-size:20px;color:@Theme.Cream;"><TapWords Text="@it.Marathi" Context="@it.English" /></span>
                                     <span style="font-size:13px;color:@Theme.Muted;">@it.English</span>
                                 </div>
                                 <div style="font-family:@Theme.Mono;font-size:10px;color:@Theme.MutedDk;margin-top:4px;">@(it.TaughtBy.Length > 0 ? $"from {it.TaughtBy} · " : "")@it.AnsweredOn?.ToString("yyyy-MM-dd")</div>

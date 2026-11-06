@@ -5,6 +5,7 @@
 @inject IComprehensionService Comprehension
 @inject ICommuteRepository CommuteRepo
 @inject IAskService AskSvc
+@inject IGlossaryService Glossary
 @inject NavigationManager NavigationManager
 
 <PageTitle>Episode words · Learn Marathi</PageTitle>
@@ -38,7 +39,7 @@
             </div>
             <div style="font-size:13px;color:@Theme.Muted;margin-top:12px;line-height:1.6;">
                 @info.Known of @info.Total different words.
-                @(ready ? "You know every word the app teaches here. The rest are names and new words, so add any you want to your Ask list." : $"{info.Learnable.Count} more the app can teach you.")
+                @(ready ? "You know every word the app teaches here. The rest are names and words no lesson covers yet: tap one for its meaning." : $"{info.Learnable.Count} more the app can teach you.")
             </div>
         </div>
 
@@ -68,23 +69,30 @@
         @if (info.NotInApp.Count > 0)
         {
             <div style="padding:30px 24px 0;">
-                <div class="eyebrow" style="margin-bottom:6px;">Not in the app yet · @info.NotInApp.Count</div>
+                <div class="eyebrow" style="margin-bottom:6px;">In no lesson yet · @info.NotInApp.Count</div>
                 @foreach (var (m, i) in info.NotInApp.Select((x, i) => (x, i)))
                 {
                     var added = asked.Contains(m.Token);
+                    var meaning = meanings.GetValueOrDefault(m.Token);
                     <div style="padding:14px 0;border-bottom:@(i == info.NotInApp.Count - 1 ? "none" : "1px solid " + Theme.MutedDk + "40");">
                         <div style="display:flex;align-items:center;gap:10px;">
-                            <span style="flex:1;font-family:@Theme.Deva;font-size:22px;color:@Theme.Cream;line-height:1.3;">@m.Token</span>
-                            @if (added)
+                            <span style="flex:1;min-width:0;">
+                                <span style="font-family:@Theme.Deva;font-size:22px;color:@Theme.Cream;line-height:1.3;"><TapWords Text="@m.Token" Context="@m.Line.English" /></span>
+                                @if (meaning != null)
+                                {
+                                    <span style="font-size:13px;color:@Theme.Muted;margin-left:8px;">@meaning</span>
+                                }
+                            </span>
+                            @if (meaning == null && added)
                             {
                                 <span style="display:inline-flex;align-items:center;gap:6px;font-family:@Theme.Mono;font-size:10px;color:@Theme.Gold;"><Icon Name="check" Size="14" Color="@Theme.Gold" /> On Ask list</span>
                             }
-                            else
+                            else if (meaning == null)
                             {
                                 <span @onclick="() => AddToAsk(m)" class="chip" style="white-space:nowrap;">Add to Ask list</span>
                             }
                         </div>
-                        <div style="font-family:@Theme.Deva;font-size:13px;color:@Theme.Muted;margin-top:6px;line-height:1.5;">@m.Line.Marathi</div>
+                        <div style="font-family:@Theme.Deva;font-size:13px;color:@Theme.Muted;margin-top:6px;line-height:1.5;"><TapWords Text="@m.Line.Marathi" Context="@m.Line.English" /></div>
                         <div style="font-size:12px;color:@Theme.MutedDk;font-style:italic;margin-top:2px;">@m.Line.English</div>
                     </div>
                 }
@@ -101,6 +109,7 @@
     private CommuteEpisode? episode;
     private EpisodeComprehension? info;
     private readonly HashSet<string> asked = new();
+    private readonly Dictionary<string, string> meanings = new();
     private string? loadedId;
 
     protected override async Task OnParametersSetAsync()
@@ -111,6 +120,9 @@
         info = await Comprehension.GetAsync(Id);
         asked.Clear();
         foreach (var a in await AskSvc.GetAllAsync()) asked.Add(a.Marathi);
+        meanings.Clear();
+        foreach (var m in info?.NotInApp ?? new())
+            if (await Glossary.FindAsync(m.Token) is { } w) meanings[m.Token] = w.English;
     }
 
     private async Task AddToAsk(MissingWord m)

@@ -1,0 +1,1352 @@
+[
+ {
+  "meaning": "very, a lot",
+  "words": [
+   {
+    "mr": "खूप",
+    "r": "khoop",
+    "note": "everyday",
+    "forms": [
+     "खूप",
+     "खूपच"
+    ]
+   },
+   {
+    "mr": "फार",
+    "r": "phaar",
+    "note": "everyday, slightly formal",
+    "forms": [
+     "फार",
+     "फारच"
+    ]
+   },
+   {
+    "mr": "लय",
+    "r": "lay",
+    "note": "casual slang",
+    "forms": [
+     "लय",
+     "लई"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "thank you",
+  "words": [
+   {
+    "mr": "धन्यवाद",
+    "r": "dhanyavaad",
+    "note": "polite, everyday",
+    "forms": [
+     "धन्यवाद"
+    ]
+   },
+   {
+    "mr": "थँक यू",
+    "r": "thank you",
+    "note": "from English",
+    "forms": [
+     "थँक यू",
+     "थँक",
+     "थँक्यू"
+    ]
+   },
+   {
+    "mr": "थँक्स",
+    "r": "thanks",
+    "note": "from English, casual",
+    "forms": [
+     "थँक्स"
+    ]
+   },
+   {
+    "mr": "आभारी",
+    "r": "aabhaari",
+    "note": "formal; means 'grateful'",
+    "forms": [
+     "आभारी"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "sorry (apologising)",
+  "words": [
+   {
+    "mr": "माफ करा",
+    "r": "maaf karaa",
+    "note": "polite; also 'excuse me'",
+    "forms": [
+     "माफ करा",
+     "माफ",
+     "माफ कर"
+    ]
+   },
+   {
+    "mr": "सॉरी",
+    "r": "sorry",
+    "note": "from English, everyday",
+    "forms": [
+     "सॉरी"
+    ]
+   },
+   {
+    "mr": "क्षमा करा",
+    "r": "kshamaa karaa",
+    "note": "formal",
+    "forms": [
+     "क्षमा करा",
+     "क्षमा"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "okay, all right (agreeing)",
+  "words": [
+   {
+    "mr": "ठीक आहे",
+    "r": "theek aahe",
+    "note": "everyday; also 'I'm fine'",
+    "forms": [
+     "ठीक आहे",
+     "ठीक",
+     "ठीकाय"
+    ]
+   },
+   {
+    "mr": "बरं",
+    "r": "bara",
+    "note": "everyday; also 'good, well'",
+    "forms": [
+     "बरं"
+    ]
+   },
+   {
+    "mr": "चालेल",
+    "r": "chaalel",
+    "note": "everyday, 'that works'",
+    "forms": [
+     "चालेल"
+    ]
+   },
+   {
+    "mr": "ओके",
+    "r": "okay",
+    "note": "from English, everyday",
+    "forms": [
+     "ओके"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "fine, doing well (reply to 'how are you?')",
+  "words": [
+   {
+    "mr": "मजेत",
+    "r": "majet",
+    "note": "everyday, cheerful",
+    "forms": [
+     "मजेत"
+    ]
+   },
+   {
+    "mr": "बरा",
+    "r": "baraa",
+    "note": "everyday",
+    "forms": [
+     "बरा",
+     "बरी"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "want, need",
+  "words": [
+   {
+    "mr": "हवा",
+    "r": "havaa",
+    "note": "everyday; also means 'air'",
+    "forms": [
+     "हवा",
+     "हवी",
+     "हवे",
+     "हवं",
+     "हवंय",
+     "हवाय",
+     "हवीय"
+    ]
+   },
+   {
+    "mr": "पाहिजे",
+    "r": "paahije",
+    "note": "everyday; also 'should'",
+    "forms": [
+     "पाहिजे",
+     "पाहिजेत",
+     "पायजे"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "to see, look, watch",
+  "words": [
+   {
+    "mr": "बघणे",
+    "r": "baghne",
+    "note": "everyday, spoken",
+    "forms": [
+     "बघणे",
+     "बघ",
+     "बघा",
+     "बघतो",
+     "बघते",
+     "बघतात",
+     "बघत",
+     "बघू",
+     "बघूया",
+     "बघणार",
+     "बघायला",
+     "बघून",
+     "बघितलं",
+     "बघितले",
+     "बघितला",
+     "बघितली"
+    ]
+   },
+   {
+    "mr": "पाहणे",
+    "r": "paahne",
+    "note": "everyday, a bit formal",
+    "forms": [
+     "पाहणे",
+     "पाहा",
+     "पहा",
+     "पाहतो",
+     "पाहते",
+     "पाहतात",
+     "पाहत",
+     "पाहू",
+     "पाहणार",
+     "पाहायला",
+     "पाहून",
+     "पाहिलं",
+     "पाहिले",
+     "पाहिला",
+     "पाहिली"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "to understand, realise",
+  "words": [
+   {
+    "mr": "समजणे",
+    "r": "samajne",
+    "note": "everyday",
+    "forms": [
+     "समजणे",
+     "समजतं",
+     "समजत",
+     "समजते",
+     "समजलं",
+     "समजले",
+     "समजला",
+     "समजली",
+     "समजेल"
+    ]
+   },
+   {
+    "mr": "कळणे",
+    "r": "kalne",
+    "note": "everyday; also 'find out'",
+    "forms": [
+     "कळणे",
+     "कळतं",
+     "कळत",
+     "कळते",
+     "कळलं",
+     "कळले",
+     "कळला",
+     "कळली",
+     "कळेल"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "to reach, arrive",
+  "words": [
+   {
+    "mr": "पोहोचणे",
+    "r": "pohochne",
+    "note": "everyday",
+    "forms": [
+     "पोहोचणे",
+     "पोहोचतो",
+     "पोहोचते",
+     "पोहोचलो",
+     "पोहोचले",
+     "पोहोचला",
+     "पोहोचली",
+     "पोहोचलास",
+     "पोहोचलीस",
+     "पोहोचेन",
+     "पोहोचू",
+     "पोहोचशील",
+     "पोहोचेल",
+     "पोहोचायचं",
+     "पोहोचल्यावर"
+    ]
+   },
+   {
+    "mr": "पोचणे",
+    "r": "pochne",
+    "note": "casual, spoken",
+    "forms": [
+     "पोचणे",
+     "पोचतो",
+     "पोचते",
+     "पोचलो",
+     "पोचले",
+     "पोचला",
+     "पोचली",
+     "पोचलास",
+     "पोचलीस",
+     "पोचेन",
+     "पोचू",
+     "पोचशील",
+     "पोचेल",
+     "पोचल्यावर"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "to get tired",
+  "words": [
+   {
+    "mr": "दमणे",
+    "r": "damne",
+    "note": "everyday",
+    "forms": [
+     "दमणे",
+     "दमलो",
+     "दमले",
+     "दमला",
+     "दमली",
+     "दमलास",
+     "दमलीस",
+     "दमलेला",
+     "दमलेली"
+    ]
+   },
+   {
+    "mr": "थकणे",
+    "r": "thakne",
+    "note": "everyday",
+    "forms": [
+     "थकणे",
+     "थकलो",
+     "थकले",
+     "थकला",
+     "थकली",
+     "थकलास",
+     "थकलीस",
+     "थकलेला",
+     "थकलेली"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "nice, great (casual praise)",
+  "words": [
+   {
+    "mr": "छान",
+    "r": "chhaan",
+    "note": "everyday",
+    "forms": [
+     "छान"
+    ]
+   },
+   {
+    "mr": "मस्त",
+    "r": "mast",
+    "note": "casual",
+    "forms": [
+     "मस्त"
+    ]
+   },
+   {
+    "mr": "भारी",
+    "r": "bhaari",
+    "note": "casual slang; also 'heavy'",
+    "forms": [
+     "भारी"
+    ]
+   },
+   {
+    "mr": "झकास",
+    "r": "jhakaas",
+    "note": "casual slang",
+    "forms": [
+     "झकास"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "tasty, delicious",
+  "words": [
+   {
+    "mr": "चविष्ट",
+    "r": "chavishta",
+    "note": "everyday",
+    "forms": [
+     "चविष्ट"
+    ]
+   },
+   {
+    "mr": "टेस्टी",
+    "r": "tasty",
+    "note": "from English, casual",
+    "forms": [
+     "टेस्टी"
+    ]
+   },
+   {
+    "mr": "रुचकर",
+    "r": "ruchkar",
+    "note": "formal",
+    "forms": [
+     "रुचकर"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "small, little (in size)",
+  "words": [
+   {
+    "mr": "लहान",
+    "r": "lahaan",
+    "note": "everyday; also 'young'",
+    "forms": [
+     "लहान"
+    ]
+   },
+   {
+    "mr": "छोटा",
+    "r": "chhotaa",
+    "note": "everyday",
+    "forms": [
+     "छोटा",
+     "छोटी",
+     "छोटे",
+     "छोटं",
+     "छोट्या",
+     "छोटासा",
+     "छोटीशी"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "a little, a bit",
+  "words": [
+   {
+    "mr": "थोडा",
+    "r": "thodaa",
+    "note": "everyday",
+    "forms": [
+     "थोडा",
+     "थोडी",
+     "थोडे",
+     "थोडं",
+     "थोड्या",
+     "थोडासा",
+     "थोडीशी",
+     "थोडंसं"
+    ]
+   },
+   {
+    "mr": "जरा",
+    "r": "jaraa",
+    "note": "everyday, softens requests",
+    "forms": [
+     "जरा"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "quickly, hurry up",
+  "words": [
+   {
+    "mr": "लवकर",
+    "r": "lavkar",
+    "note": "everyday; also 'early'",
+    "forms": [
+     "लवकर"
+    ]
+   },
+   {
+    "mr": "पटकन",
+    "r": "patkan",
+    "note": "everyday",
+    "forms": [
+     "पटकन"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "slowly",
+  "words": [
+   {
+    "mr": "हळू",
+    "r": "haloo",
+    "note": "everyday; also 'softly'",
+    "forms": [
+     "हळू",
+     "हळूहळू"
+    ]
+   },
+   {
+    "mr": "सावकाश",
+    "r": "saavkaash",
+    "note": "everyday, 'take your time'",
+    "forms": [
+     "सावकाश"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "late",
+  "words": [
+   {
+    "mr": "उशिरा",
+    "r": "ushiraa",
+    "note": "everyday; उशीर: delay",
+    "forms": [
+     "उशिरा",
+     "उशीर"
+    ]
+   },
+   {
+    "mr": "लेट",
+    "r": "late",
+    "note": "from English, everyday",
+    "forms": [
+     "लेट"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "every day, daily",
+  "words": [
+   {
+    "mr": "रोज",
+    "r": "roj",
+    "note": "everyday",
+    "forms": [
+     "रोज",
+     "रोजच"
+    ]
+   },
+   {
+    "mr": "दररोज",
+    "r": "darroj",
+    "note": "a bit more formal",
+    "forms": [
+     "दररोज"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "when",
+  "words": [
+   {
+    "mr": "कधी",
+    "r": "kadhi",
+    "note": "everyday; also 'ever'",
+    "forms": [
+     "कधी"
+    ]
+   },
+   {
+    "mr": "केव्हा",
+    "r": "kevhaa",
+    "note": "a bit more formal",
+    "forms": [
+     "केव्हा"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "yes",
+  "words": [
+   {
+    "mr": "हो",
+    "r": "ho",
+    "note": "everyday; also 'become'",
+    "forms": [
+     "हो"
+    ]
+   },
+   {
+    "mr": "होय",
+    "r": "hoy",
+    "note": "emphatic, a bit formal",
+    "forms": [
+     "होय"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "please",
+  "words": [
+   {
+    "mr": "कृपया",
+    "r": "krupayaa",
+    "note": "formal; signs, requests",
+    "forms": [
+     "कृपया"
+    ]
+   },
+   {
+    "mr": "प्लीज",
+    "r": "please",
+    "note": "from English, everyday",
+    "forms": [
+     "प्लीज"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "hello (greeting)",
+  "words": [
+   {
+    "mr": "नमस्कार",
+    "r": "namaskaar",
+    "note": "everyday, polite",
+    "forms": [
+     "नमस्कार"
+    ]
+   },
+   {
+    "mr": "नमस्ते",
+    "r": "namaste",
+    "note": "everyday (also in Hindi)",
+    "forms": [
+     "नमस्ते"
+    ]
+   },
+   {
+    "mr": "हॅलो",
+    "r": "hello",
+    "note": "from English, esp. phone",
+    "forms": [
+     "हॅलो"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "good morning",
+  "words": [
+   {
+    "mr": "गुड मॉर्निंग",
+    "r": "good morning",
+    "note": "from English, most common",
+    "forms": [
+     "गुड मॉर्निंग",
+     "मॉर्निंग"
+    ]
+   },
+   {
+    "mr": "शुभ प्रभात",
+    "r": "shubh prabhaat",
+    "note": "formal, written",
+    "forms": [
+     "शुभ प्रभात",
+     "प्रभात"
+    ]
+   },
+   {
+    "mr": "सुप्रभात",
+    "r": "suprabhaat",
+    "note": "formal, written",
+    "forms": [
+     "सुप्रभात"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "door",
+  "words": [
+   {
+    "mr": "दार",
+    "r": "daar",
+    "note": "everyday",
+    "forms": [
+     "दार",
+     "दारं",
+     "दारात",
+     "दाराला",
+     "दाराजवळ",
+     "दारातून"
+    ]
+   },
+   {
+    "mr": "दरवाजा",
+    "r": "darvaajaa",
+    "note": "everyday",
+    "forms": [
+     "दरवाजा",
+     "दरवाजे",
+     "दरवाज्यात",
+     "दरवाज्याला",
+     "दरवाज्याजवळ",
+     "दरवाज्यातून"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "the local train (Mumbai commute)",
+  "words": [
+   {
+    "mr": "ट्रेन",
+    "r": "train",
+    "note": "from English, everyday",
+    "forms": [
+     "ट्रेन",
+     "ट्रेनने",
+     "ट्रेनमध्ये",
+     "ट्रेनला",
+     "ट्रेनच",
+     "ट्रेनची"
+    ]
+   },
+   {
+    "mr": "लोकल",
+    "r": "local",
+    "note": "Mumbai suburban train",
+    "forms": [
+     "लोकल",
+     "लोकलने",
+     "लोकलमध्ये",
+     "लोकलला",
+     "लोकलची"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "auto rickshaw",
+  "words": [
+   {
+    "mr": "रिक्षा",
+    "r": "rikshaa",
+    "note": "everyday",
+    "forms": [
+     "रिक्षा",
+     "रिक्षाने",
+     "रिक्षात"
+    ]
+   },
+   {
+    "mr": "ऑटो",
+    "r": "auto",
+    "note": "from English",
+    "forms": [
+     "ऑटो",
+     "ऑटोने",
+     "ऑटोत"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "railway station",
+  "words": [
+   {
+    "mr": "स्टेशन",
+    "r": "station",
+    "note": "from English, everyday",
+    "forms": [
+     "स्टेशन",
+     "स्टेशनला",
+     "स्टेशनवर",
+     "स्टेशनवरून",
+     "स्टेशनजवळ",
+     "स्टेशनजवळच",
+     "स्टेशनच्या",
+     "स्टेशनपासून",
+     "स्टेशनबाहेर",
+     "स्टेशनबाहेरून",
+     "स्टेशनपर्यंत"
+    ]
+   },
+   {
+    "mr": "स्थानक",
+    "r": "sthaanak",
+    "note": "formal; signs, announcements",
+    "forms": [
+     "स्थानक",
+     "स्थानकावर",
+     "स्थानकात",
+     "स्थानकाजवळ"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "platform (at the station)",
+  "words": [
+   {
+    "mr": "प्लॅटफॉर्म",
+    "r": "platform",
+    "note": "from English, everyday",
+    "forms": [
+     "प्लॅटफॉर्म",
+     "प्लॅटफॉर्मवर",
+     "प्लॅटफॉर्मवरून"
+    ]
+   },
+   {
+    "mr": "फलाट",
+    "r": "phalaat",
+    "note": "announcements, older speakers",
+    "forms": [
+     "फलाट",
+     "फलाटावर",
+     "फलाटावरून"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "fast (train)",
+  "words": [
+   {
+    "mr": "फास्ट",
+    "r": "fast",
+    "note": "from English, everyday",
+    "forms": [
+     "फास्ट"
+    ]
+   },
+   {
+    "mr": "जलद",
+    "r": "jalad",
+    "note": "formal, announcements",
+    "forms": [
+     "जलद"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "slow (train)",
+  "words": [
+   {
+    "mr": "स्लो",
+    "r": "slow",
+    "note": "from English, everyday",
+    "forms": [
+     "स्लो"
+    ]
+   },
+   {
+    "mr": "धीमी",
+    "r": "dheemi",
+    "note": "formal, announcements",
+    "forms": [
+     "धीमी",
+     "धीमा",
+     "धीम्या",
+     "धिमी",
+     "धिम्या"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "next (the next one)",
+  "words": [
+   {
+    "mr": "पुढचा",
+    "r": "pudhchaa",
+    "note": "everyday; also 'front'",
+    "forms": [
+     "पुढचा",
+     "पुढची",
+     "पुढचे",
+     "पुढचं",
+     "पुढच्या"
+    ]
+   },
+   {
+    "mr": "पुढील",
+    "r": "pudheel",
+    "note": "formal, announcements",
+    "forms": [
+     "पुढील"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "road",
+  "words": [
+   {
+    "mr": "रस्ता",
+    "r": "rastaa",
+    "note": "everyday",
+    "forms": [
+     "रस्ता",
+     "रस्ते",
+     "रस्त्याने",
+     "रस्त्यावर",
+     "रस्त्यावरून",
+     "रस्त्यावरच्या",
+     "रस्त्यात"
+    ]
+   },
+   {
+    "mr": "रोड",
+    "r": "road",
+    "note": "from English, in names",
+    "forms": [
+     "रोड"
+    ]
+   },
+   {
+    "mr": "मार्ग",
+    "r": "maarg",
+    "note": "formal, signs; also 'way'",
+    "forms": [
+     "मार्ग"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "far (how far is it?)",
+  "words": [
+   {
+    "mr": "लांब",
+    "r": "laamb",
+    "note": "everyday; also 'long'",
+    "forms": [
+     "लांब"
+    ]
+   },
+   {
+    "mr": "दूर",
+    "r": "dur",
+    "note": "everyday",
+    "forms": [
+     "दूर"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "time (do you have time?)",
+  "words": [
+   {
+    "mr": "वेळ",
+    "r": "vel",
+    "note": "everyday",
+    "forms": [
+     "वेळ",
+     "वेळेवर",
+     "वेळेत"
+    ]
+   },
+   {
+    "mr": "टाइम",
+    "r": "time",
+    "note": "from English, casual",
+    "forms": [
+     "टाइम",
+     "टाईम"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "boss, sir (at work)",
+  "words": [
+   {
+    "mr": "साहेब",
+    "r": "saaheb",
+    "note": "respectful; 'Mr' after names",
+    "forms": [
+     "साहेब",
+     "साहेबांना",
+     "साहेबांनी"
+    ]
+   },
+   {
+    "mr": "सर",
+    "r": "sir",
+    "note": "from English, office",
+    "forms": [
+     "सर",
+     "सरांना",
+     "सरांनी"
+    ]
+   },
+   {
+    "mr": "बॉस",
+    "r": "boss",
+    "note": "from English, casual",
+    "forms": [
+     "बॉस",
+     "बॉसला",
+     "बॉसने"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "leave, day off (from work)",
+  "words": [
+   {
+    "mr": "सुट्टी",
+    "r": "sutti",
+    "note": "everyday; also 'holiday'",
+    "forms": [
+     "सुट्टी",
+     "सुटी",
+     "सुट्टीत",
+     "सुट्टीला"
+    ]
+   },
+   {
+    "mr": "रजा",
+    "r": "rajaa",
+    "note": "formal, office",
+    "forms": [
+     "रजा"
+    ]
+   },
+   {
+    "mr": "लीव्ह",
+    "r": "leave",
+    "note": "from English, office",
+    "forms": [
+     "लीव्ह",
+     "लीव्हचा",
+     "लीव्हची"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "worry (noun)",
+  "words": [
+   {
+    "mr": "काळजी",
+    "r": "kaalji",
+    "note": "everyday; also 'care'",
+    "forms": [
+     "काळजी"
+    ]
+   },
+   {
+    "mr": "टेन्शन",
+    "r": "tension",
+    "note": "from English, casual",
+    "forms": [
+     "टेन्शन",
+     "टेन्शनच"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "father",
+  "words": [
+   {
+    "mr": "बाबा",
+    "r": "baabaa",
+    "note": "everyday",
+    "forms": [
+     "बाबा",
+     "बाबांना",
+     "बाबांचा",
+     "बाबांची",
+     "बाबांचे",
+     "बाबांनी",
+     "बाबांसोबत",
+     "बाबांबरोबर"
+    ]
+   },
+   {
+    "mr": "वडील",
+    "r": "vadeel",
+    "note": "respectful (talking about)",
+    "forms": [
+     "वडील",
+     "वडिलांना",
+     "वडिलांचा",
+     "वडिलांची",
+     "वडिलांचे",
+     "वडिलांनी"
+    ]
+   },
+   {
+    "mr": "पप्पा",
+    "r": "pappaa",
+    "note": "casual, urban families",
+    "forms": [
+     "पप्पा",
+     "पप्पांना",
+     "पप्पांनी"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "wedding, marriage",
+  "words": [
+   {
+    "mr": "लग्न",
+    "r": "lagna",
+    "note": "everyday",
+    "forms": [
+     "लग्न",
+     "लग्नाचा",
+     "लग्नाची",
+     "लग्नाचं",
+     "लग्नाला",
+     "लग्नात"
+    ]
+   },
+   {
+    "mr": "विवाह",
+    "r": "vivaah",
+    "note": "formal, written",
+    "forms": [
+     "विवाह"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "electricity, power (power cut)",
+  "words": [
+   {
+    "mr": "लाईट",
+    "r": "light",
+    "note": "from English; also 'a light'",
+    "forms": [
+     "लाईट",
+     "लाइट"
+    ]
+   },
+   {
+    "mr": "वीज",
+    "r": "veej",
+    "note": "standard; also 'lightning'",
+    "forms": [
+     "वीज",
+     "विजेचा",
+     "विजेची",
+     "विजेचे"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "also, too (me too)",
+  "words": [
+   {
+    "mr": "पण",
+    "r": "pan",
+    "note": "after a word; also 'but'",
+    "forms": [
+     "पण",
+     "सॅम्पल्सपण",
+     "मॅनेजरपण"
+    ]
+   },
+   {
+    "mr": "सुद्धा",
+    "r": "suddhaa",
+    "note": "everyday",
+    "forms": [
+     "सुद्धा"
+    ]
+   },
+   {
+    "mr": "देखील",
+    "r": "dekheel",
+    "note": "formal",
+    "forms": [
+     "देखील"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "so, that's why",
+  "words": [
+   {
+    "mr": "म्हणून",
+    "r": "mhanoon",
+    "note": "everyday",
+    "forms": [
+     "म्हणून"
+    ]
+   },
+   {
+    "mr": "त्यामुळे",
+    "r": "tyaamule",
+    "note": "everyday, 'because of that'",
+    "forms": [
+     "त्यामुळे"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "before, first, earlier",
+  "words": [
+   {
+    "mr": "आधी",
+    "r": "aadhi",
+    "note": "everyday",
+    "forms": [
+     "आधी",
+     "आधीच"
+    ]
+   },
+   {
+    "mr": "अगोदर",
+    "r": "agodar",
+    "note": "a bit more formal",
+    "forms": [
+     "अगोदर",
+     "अगोदरच"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "definitely, for sure",
+  "words": [
+   {
+    "mr": "नक्की",
+    "r": "nakki",
+    "note": "everyday; also 'exactly'",
+    "forms": [
+     "नक्की",
+     "नक्कीच"
+    ]
+   },
+   {
+    "mr": "जरूर",
+    "r": "jaroor",
+    "note": "polite, 'by all means'",
+    "forms": [
+     "जरूर"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "new",
+  "words": [
+   {
+    "mr": "नवीन",
+    "r": "naveen",
+    "note": "everyday, never changes",
+    "forms": [
+     "नवीन"
+    ]
+   },
+   {
+    "mr": "नवा",
+    "r": "navaa",
+    "note": "everyday, changes with gender",
+    "forms": [
+     "नवा",
+     "नवी",
+     "नवे",
+     "नवं",
+     "नव्या"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "office",
+  "words": [
+   {
+    "mr": "ऑफिस",
+    "r": "office",
+    "note": "from English, everyday",
+    "forms": [
+     "ऑफिस",
+     "ऑफिसला",
+     "ऑफिसमध्ये",
+     "ऑफिसमधून",
+     "ऑफिसकडे",
+     "ऑफिसात",
+     "ऑफिसचा"
+    ]
+   },
+   {
+    "mr": "कार्यालय",
+    "r": "kaaryaalay",
+    "note": "formal, signs",
+    "forms": [
+     "कार्यालय",
+     "कार्यालयात",
+     "कार्यालयाचा"
+    ]
+   }
+  ]
+ },
+ {
+  "meaning": "small change (money)",
+  "words": [
+   {
+    "mr": "सुट्टे",
+    "r": "sutte",
+    "note": "everyday",
+    "forms": [
+     "सुट्टे",
+     "सुटे"
+    ]
+   },
+   {
+    "mr": "चिल्लर",
+    "r": "chillar",
+    "note": "casual, coins; also 'petty'",
+    "forms": [
+     "चिल्लर"
+    ]
+   }
+  ]
+ }
+]

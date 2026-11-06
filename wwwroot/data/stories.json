@@ -1,0 +1,683 @@
+[
+ {
+  "id": "s1",
+  "title": "Oli's first day in Pune",
+  "marathiTitle": "पुण्यात पहिला दिवस",
+  "level": 1,
+  "lines": [
+   {
+    "marathi": "नमस्कार, मी ओली आहे.",
+    "roman": "namaskaar, mi Oli aahe.",
+    "english": "Hello, I'm Oli."
+   },
+   {
+    "marathi": "मी इंग्लंडचा आहे.",
+    "roman": "mi England-cha aahe.",
+    "english": "I'm from England."
+   },
+   {
+    "marathi": "आज पुण्यात माझा पहिला दिवस आहे.",
+    "roman": "aaj Punyaat maajhaa pahilaa divas aahe.",
+    "english": "Today is my first day in Pune."
+   },
+   {
+    "marathi": "शेजारच्या काकू खूप भरभर मराठी बोलतात.",
+    "roman": "shejaarchyaa kaaku khoop bharbhar maraathi boltaat.",
+    "english": "The aunty next door speaks Marathi very fast."
+   },
+   {
+    "marathi": "मला थोडं मराठी येतं.",
+    "roman": "malaa thoda maraathi yeta.",
+    "english": "I know a little Marathi."
+   },
+   {
+    "marathi": "काकू मला काहीतरी विचारतात.",
+    "roman": "kaaku malaa kaahitari vichaartaat.",
+    "english": "Aunty asks me something."
+   },
+   {
+    "marathi": "मला फक्त \"चहा\" कळलं.",
+    "roman": "malaa phakta \"chahaa\" kalla.",
+    "english": "All I understood was \"tea\"."
+   },
+   {
+    "marathi": "मी \"हो\" म्हणतो, आणि मला चहा मिळतो!",
+    "roman": "mi \"ho\" mhanto, aani malaa chahaa milto!",
+    "english": "I say \"yes\", and I get tea!"
+   }
+  ],
+  "questions": [
+   {
+    "question": "Where is Oli from?",
+    "options": [
+     "Pune",
+     "England",
+     "Mumbai"
+    ],
+    "answer": 1
+   },
+   {
+    "question": "How does the aunty next door speak Marathi?",
+    "options": [
+     "Very slowly",
+     "Very fast",
+     "Very quietly"
+    ],
+    "answer": 1
+   },
+   {
+    "question": "What did Oli understand?",
+    "options": [
+     "Everything she said",
+     "Only the word \"tea\"",
+     "Nothing at all"
+    ],
+    "answer": 1
+   }
+  ]
+ },
+ {
+  "id": "s2",
+  "title": "The forgotten coriander",
+  "marathiTitle": "विसरलेली कोथिंबीर",
+  "level": 1,
+  "lines": [
+   {
+    "marathi": "आज मी बाजारात जातो.",
+    "roman": "aaj mi baajaaraat jaato.",
+    "english": "Today I'm going to the market."
+   },
+   {
+    "marathi": "आजी म्हणते, \"टोमॅटो, कांदे आणि कोथिंबीर आण.\"",
+    "roman": "aaji mhante, \"tomato, kaande aani kothimbeer aan.\"",
+    "english": "Aaji says, \"Bring tomatoes, onions and coriander.\""
+   },
+   {
+    "marathi": "मी विचारतो, \"काका, टोमॅटो कसे दिले?\"",
+    "roman": "mi vichaarto, \"kaakaa, tomato kase dile?\"",
+    "english": "I ask, \"Uncle, how much are the tomatoes?\""
+   },
+   {
+    "marathi": "\"चाळीस रुपये किलो, दादा.\"",
+    "roman": "\"chaalees rupaye kilo, daadaa.\"",
+    "english": "\"Forty rupees a kilo, brother.\""
+   },
+   {
+    "marathi": "मी टोमॅटो आणि कांदे घेतो.",
+    "roman": "mi tomato aani kaande gheto.",
+    "english": "I buy tomatoes and onions."
+   },
+   {
+    "marathi": "घरी आजी विचारते, \"कोथिंबीर कुठे आहे?\"",
+    "roman": "ghari aaji vichaarte, \"kothimbeer kuthe aahe?\"",
+    "english": "At home, Aaji asks, \"Where is the coriander?\""
+   },
+   {
+    "marathi": "बापरे, मी कोथिंबीर विसरलो!",
+    "roman": "baapre, mi kothimbeer visarlo!",
+    "english": "Oh no, I forgot the coriander!"
+   },
+   {
+    "marathi": "पण काकांनी पिशवीत फुकट कोथिंबीर टाकली!",
+    "roman": "pan kaakaanni pishvit phukat kothimbeer taakli!",
+    "english": "But Uncle put some free coriander in the bag!"
+   }
+  ],
+  "questions": [
+   {
+    "question": "What does Aaji ask Oli to bring?",
+    "options": [
+     "Potatoes, onions and chillies",
+     "Tomatoes, onions and coriander",
+     "Tomatoes and fish"
+    ],
+    "answer": 1
+   },
+   {
+    "question": "How much are the tomatoes?",
+    "options": [
+     "Forty rupees a kilo",
+     "Fourteen rupees a kilo",
+     "Fifty rupees a kilo"
+    ],
+    "answer": 0
+   },
+   {
+    "question": "Why is there coriander at home after all?",
+    "options": [
+     "Aaji bought it herself",
+     "Uncle put some in the bag for free",
+     "Oli went back to the market"
+    ],
+    "answer": 1
+   }
+  ]
+ },
+ {
+  "id": "s3",
+  "title": "Aaji's poha",
+  "marathiTitle": "आजीचे पोहे",
+  "level": 1,
+  "lines": [
+   {
+    "marathi": "रविवारी सकाळी आजी पोहे करते.",
+    "roman": "ravivaari sakaali aaji pohe karte.",
+    "english": "On Sunday morning, Aaji makes poha."
+   },
+   {
+    "marathi": "आधी ती कांदा आणि मिरची चिरते.",
+    "roman": "aadhi ti kaandaa aani mirchi chirte.",
+    "english": "First she chops an onion and a chilli."
+   },
+   {
+    "marathi": "मग ती हळद आणि पोहे टाकते.",
+    "roman": "mag ti halad aani pohe taakte.",
+    "english": "Then she adds turmeric and the poha."
+   },
+   {
+    "marathi": "शेवटी ती वरून कोथिंबीर टाकते.",
+    "roman": "shevati ti varoon kothimbeer taakte.",
+    "english": "Last of all, she puts coriander on top."
+   },
+   {
+    "marathi": "घरात छान वास येतो.",
+    "roman": "gharaat chhaan vaas yeto.",
+    "english": "The house smells lovely."
+   },
+   {
+    "marathi": "मी विचारतो, \"आजी, मी मदत करू का?\"",
+    "roman": "mi vichaarto, \"aaji, mi madat karu kaa?\"",
+    "english": "I ask, \"Aaji, shall I help?\""
+   },
+   {
+    "marathi": "आजी म्हणते, \"नको, तू फक्त खा!\"",
+    "roman": "aaji mhante, \"nako, tu phakta khaa!\"",
+    "english": "Aaji says, \"No, you just eat!\""
+   },
+   {
+    "marathi": "मग मी दोन प्लेट पोहे खातो!",
+    "roman": "mag mi don plate pohe khaato!",
+    "english": "So I eat two plates of poha!"
+   }
+  ],
+  "questions": [
+   {
+    "question": "When does Aaji make poha?",
+    "options": [
+     "On Sunday morning",
+     "On Monday evening",
+     "On Saturday night"
+    ],
+    "answer": 0
+   },
+   {
+    "question": "What does Aaji put on top at the end?",
+    "options": [
+     "Sugar",
+     "Coriander",
+     "Chilli"
+    ],
+    "answer": 1
+   },
+   {
+    "question": "What does Aaji tell Oli to do?",
+    "options": [
+     "Chop the onion",
+     "Wash the plates",
+     "Just eat"
+    ],
+    "answer": 2
+   }
+  ]
+ },
+ {
+  "id": "s4",
+  "title": "The lost umbrella",
+  "marathiTitle": "हरवलेली छत्री",
+  "level": 2,
+  "lines": [
+   {
+    "marathi": "सकाळपासून मुसळधार पाऊस पडत होता.",
+    "roman": "sakaalpaasoon musaldhaar paaoos padat hotaa.",
+    "english": "It had been pouring since the morning."
+   },
+   {
+    "marathi": "मी नवीन छत्री घेऊन ऑफिसला गेलो.",
+    "roman": "mi naveen chhatri gheoon office-laa gelo.",
+    "english": "I went to the office with my new umbrella."
+   },
+   {
+    "marathi": "ट्रेनमध्ये खूप गर्दी होती, म्हणून मी छत्री खाली ठेवली.",
+    "roman": "train-madhye khoop gardi hoti, mhanoon mi chhatri khaali thevli.",
+    "english": "The train was very crowded, so I put the umbrella down."
+   },
+   {
+    "marathi": "माझं स्टेशन आलं आणि मी घाईघाईत उतरलो.",
+    "roman": "maajha station aala aani mi ghaaighaait utarlo.",
+    "english": "My station came, and I got off in a hurry."
+   },
+   {
+    "marathi": "पण माझी छत्री ट्रेनमध्ये राहिली!",
+    "roman": "pan maajhi chhatri train-madhye raahili!",
+    "english": "But my umbrella got left on the train!"
+   },
+   {
+    "marathi": "संध्याकाळी घरी पोहोचलो, तेव्हा मी चिंब भिजलो होतो.",
+    "roman": "sandhyaakaali ghari pohochlo, tevhaa mi chimb bhijlo hoto.",
+    "english": "By the time I got home in the evening, I was soaked through."
+   },
+   {
+    "marathi": "आजीने विचारलं, \"अरे, छत्री कुठे आहे?\"",
+    "roman": "aajine vichaarla, \"are, chhatri kuthe aahe?\"",
+    "english": "Aaji asked, \"Hey, where's the umbrella?\""
+   },
+   {
+    "marathi": "मी सांगितलं, \"ट्रेनमध्ये राहिली.\"",
+    "roman": "mi saangitla, \"train-madhye raahili.\"",
+    "english": "I said, \"It got left on the train.\""
+   },
+   {
+    "marathi": "आजी हसत आत गेली आणि दुसरी छत्री घेऊन आली.",
+    "roman": "aaji hasat aat geli aani dusri chhatri gheoon aali.",
+    "english": "Aaji went inside laughing and came back with another umbrella."
+   },
+   {
+    "marathi": "\"ही या महिन्यातली तिसरी छत्री आहे!\"",
+    "roman": "\"hi yaa mahinyaatli tisri chhatri aahe!\"",
+    "english": "\"This is the third umbrella this month!\""
+   }
+  ],
+  "questions": [
+   {
+    "question": "Why did Oli put his umbrella down?",
+    "options": [
+     "The train was very crowded",
+     "The umbrella was wet",
+     "He wanted to read"
+    ],
+    "answer": 0
+   },
+   {
+    "question": "Where did the umbrella get left?",
+    "options": [
+     "At the office",
+     "On the train",
+     "At home"
+    ],
+    "answer": 1
+   },
+   {
+    "question": "What did Aaji bring Oli?",
+    "options": [
+     "A towel",
+     "Hot tea",
+     "Another umbrella"
+    ],
+    "answer": 2
+   }
+  ]
+ },
+ {
+  "id": "s5",
+  "title": "The cat who stole the fish",
+  "marathiTitle": "मासा पळवणारी मांजर",
+  "level": 2,
+  "lines": [
+   {
+    "marathi": "आजी बाजारात गेली आणि दोन मोठे मासे घेऊन आली.",
+    "roman": "aaji baajaaraat geli aani don mothe maase gheoon aali.",
+    "english": "Aaji went to the market and came back with two big fish."
+   },
+   {
+    "marathi": "तिने मासे टेबलावर ठेवले.",
+    "roman": "tine maase table-var thevle.",
+    "english": "She put the fish on the table."
+   },
+   {
+    "marathi": "तेवढ्यात तिचा फोन वाजला आणि ती फोन घ्यायला गेली.",
+    "roman": "tevdhyaat tichaa phone vaajlaa aani ti phone ghyaaylaa geli.",
+    "english": "Just then her phone rang, and she went to answer it."
+   },
+   {
+    "marathi": "मग एक मांजर आली.",
+    "roman": "mag ek maanjar aali.",
+    "english": "Then a cat came along."
+   },
+   {
+    "marathi": "मांजरीने एक मासा पळवला!",
+    "roman": "maanjarine ek maasaa palavlaa!",
+    "english": "The cat ran off with a fish!"
+   },
+   {
+    "marathi": "आजी लगेच आली, पण मांजर गेली होती.",
+    "roman": "aaji lagech aali, pan maanjar geli hoti.",
+    "english": "Aaji came straight back, but the cat had gone."
+   },
+   {
+    "marathi": "संध्याकाळी ती मांजर परत आली.",
+    "roman": "sandhyaakaali ti maanjar parat aali.",
+    "english": "In the evening, that cat came back."
+   },
+   {
+    "marathi": "तिच्याबरोबर तीन लहान पिल्लं होती.",
+    "roman": "tichyaabarobar teen lahaan pilla hoti.",
+    "english": "She had three little kittens with her."
+   },
+   {
+    "marathi": "मग आजीने त्यांना दुसरा मासा पण दिला.",
+    "roman": "mag aajine tyaannaa dusraa maasaa pan dilaa.",
+    "english": "So Aaji gave them the other fish too."
+   },
+   {
+    "marathi": "त्या रात्री आम्ही फक्त वरण-भात खाल्ला!",
+    "roman": "tyaa raatri aamhi phakta varan-bhaat khaallaa!",
+    "english": "That night we had just dal and rice!"
+   }
+  ],
+  "questions": [
+   {
+    "question": "Where did Aaji put the fish?",
+    "options": [
+     "In the fridge",
+     "On the table",
+     "By the window"
+    ],
+    "answer": 1
+   },
+   {
+    "question": "Who was with the cat in the evening?",
+    "options": [
+     "Three little kittens",
+     "Another big cat",
+     "A dog"
+    ],
+    "answer": 0
+   },
+   {
+    "question": "What did the family eat that night?",
+    "options": [
+     "Fish curry",
+     "Poha",
+     "Just dal and rice"
+    ],
+    "answer": 2
+   }
+  ]
+ },
+ {
+  "id": "s6",
+  "title": "A rickshaw ride",
+  "marathiTitle": "रिक्षाचा प्रवास",
+  "level": 2,
+  "lines": [
+   {
+    "marathi": "काल मला बाणेरहून डेक्कनला जायचं होतं.",
+    "roman": "kaal malaa Baanerhoon Deccan-laa jaaycha hota.",
+    "english": "Yesterday I had to go from Baner to Deccan."
+   },
+   {
+    "marathi": "मी एक रिक्षा थांबवली.",
+    "roman": "mi ek rickshaw thaambavli.",
+    "english": "I stopped a rickshaw."
+   },
+   {
+    "marathi": "मी विचारलं, \"काका, डेक्कनला येणार का?\"",
+    "roman": "mi vichaarla, \"kaakaa, Deccan-laa yenaar kaa?\"",
+    "english": "I asked, \"Uncle, will you go to Deccan?\""
+   },
+   {
+    "marathi": "काका म्हणाले, \"हो, बसा.\"",
+    "roman": "kaakaa mhanaale, \"ho, basaa.\"",
+    "english": "Uncle said, \"Yes, get in.\""
+   },
+   {
+    "marathi": "सिग्नलवर काकांनी विचारलं, \"तुम्ही कुठले?\"",
+    "roman": "signal-var kaakaanni vichaarla, \"tumhi kuthle?\"",
+    "english": "At the signal, Uncle asked, \"Where are you from?\""
+   },
+   {
+    "marathi": "मी म्हणालो, \"मी इंग्लंडचा आहे, पण आता पुण्यात राहतो.\"",
+    "roman": "mi mhanaalo, \"mi England-cha aahe, pan aataa Punyaat raahto.\"",
+    "english": "I said, \"I'm from England, but I live in Pune now.\""
+   },
+   {
+    "marathi": "काका म्हणाले, \"वा! तुमचं मराठी छान आहे.\"",
+    "roman": "kaakaa mhanaale, \"vaa! tumcha maraathi chhaan aahe.\"",
+    "english": "Uncle said, \"Wow! Your Marathi is good.\""
+   },
+   {
+    "marathi": "डेक्कनला मीटरवर एकशे वीस रुपये झाले.",
+    "roman": "Deccan-laa meter-var ekshe vees rupaye jhaale.",
+    "english": "At Deccan, the meter showed a hundred and twenty rupees."
+   },
+   {
+    "marathi": "मी एकशे वीस रुपये दिले, पण काकांनी वीस रुपये परत दिले.",
+    "roman": "mi ekshe vees rupaye dile, pan kaakaanni vees rupaye parat dile.",
+    "english": "I paid a hundred and twenty rupees, but Uncle gave me twenty rupees back."
+   },
+   {
+    "marathi": "ते हसत म्हणाले, \"मराठीसाठी डिस्काउंट!\"",
+    "roman": "te hasat mhanaale, \"maraathisaathi discount!\"",
+    "english": "He said with a smile, \"A discount for the Marathi!\""
+   }
+  ],
+  "questions": [
+   {
+    "question": "Where was Oli going?",
+    "options": [
+     "Baner",
+     "Deccan",
+     "The station"
+    ],
+    "answer": 1
+   },
+   {
+    "question": "What did the driver ask at the signal?",
+    "options": [
+     "Where Oli was from",
+     "Where Oli worked",
+     "How much money Oli had"
+    ],
+    "answer": 0
+   },
+   {
+    "question": "How much did Oli pay in the end?",
+    "options": [
+     "A hundred and twenty rupees",
+     "A hundred rupees",
+     "Twenty rupees"
+    ],
+    "answer": 1
+   }
+  ]
+ },
+ {
+  "id": "s7",
+  "title": "A call home to England",
+  "marathiTitle": "इंग्लंडला फोन",
+  "level": 3,
+  "lines": [
+   {
+    "marathi": "रविवारी संध्याकाळी मी इंग्लंडला घरी फोन केला.",
+    "roman": "ravivaari sandhyaakaali mi England-laa ghari phone kelaa.",
+    "english": "On Sunday evening I phoned home to England."
+   },
+   {
+    "marathi": "इथे रात्र झाली होती, पण तिथे अजून दुपार होती.",
+    "roman": "ithe raatra jhaali hoti, pan tithe ajoon dupaar hoti.",
+    "english": "Here night had fallen, but there it was still afternoon."
+   },
+   {
+    "marathi": "आईचा पहिला प्रश्न होता, \"जेवलास का?\"",
+    "roman": "aaichaa pahilaa prashna hotaa, \"jevlaas kaa?\"",
+    "english": "Mum's first question was, \"Have you eaten?\""
+   },
+   {
+    "marathi": "\"हो, आज आजीने पुरणपोळी केली.\"",
+    "roman": "\"ho, aaj aajine puranpoli keli.\"",
+    "english": "\"Yes, Aaji made puran poli today.\""
+   },
+   {
+    "marathi": "पुरणपोळी म्हणजे काय, ते बाबांना माहीत नव्हतं.",
+    "roman": "puranpoli mhanje kaay, te baabaannaa maaheet navhta.",
+    "english": "Dad didn't know what puran poli was."
+   },
+   {
+    "marathi": "मी सांगितलं, \"ती एक गोड पोळी असते.\"",
+    "roman": "mi saangitla, \"ti ek god poli aste.\"",
+    "english": "I told him, \"It's a sweet flatbread.\""
+   },
+   {
+    "marathi": "बाबा म्हणाले, \"मग इंग्लंडला पण पाठवशील का?\"",
+    "roman": "baabaa mhanaale, \"mag England-laa pan paathavshil kaa?\"",
+    "english": "Dad said, \"Then will you send some to England too?\""
+   },
+   {
+    "marathi": "तेवढ्यात आजोबांनी फोन घेतला.",
+    "roman": "tevdhyaat aajobaanni phone ghetlaa.",
+    "english": "Just then Aajoba took the phone."
+   },
+   {
+    "marathi": "आजोबांना इंग्रजी येत नाही, आणि बाबांना मराठी येत नाही.",
+    "roman": "aajobaannaa ingraji yet naahi, aani baabaannaa maraathi yet naahi.",
+    "english": "Aajoba doesn't speak English, and Dad doesn't speak Marathi."
+   },
+   {
+    "marathi": "पण दोघांनाही क्रिकेट खूप आवडतं.",
+    "roman": "pan doghaannaahi cricket khoop aavadta.",
+    "english": "But they both love cricket."
+   },
+   {
+    "marathi": "मग ते अर्धा तास क्रिकेटबद्दल बोलले.",
+    "roman": "mag te ardhaa taas cricket-baddal bolle.",
+    "english": "So they talked about cricket for half an hour."
+   },
+   {
+    "marathi": "ते काय बोलले, ते मला अजूनही कळलं नाही!",
+    "roman": "te kaay bolle, te malaa ajoonhi kalla naahi!",
+    "english": "I still haven't worked out what they said!"
+   }
+  ],
+  "questions": [
+   {
+    "question": "What time of day was it in England during the call?",
+    "options": [
+     "Morning",
+     "Afternoon",
+     "Night"
+    ],
+    "answer": 1
+   },
+   {
+    "question": "What was Mum's first question?",
+    "options": [
+     "\"Have you eaten?\"",
+     "\"Is it raining?\"",
+     "\"When are you coming home?\""
+    ],
+    "answer": 0
+   },
+   {
+    "question": "What did Aajoba and Dad talk about?",
+    "options": [
+     "Food",
+     "The weather",
+     "Cricket"
+    ],
+    "answer": 2
+   }
+  ]
+ },
+ {
+  "id": "s8",
+  "title": "Ganpati at home",
+  "marathiTitle": "घरचा गणपती",
+  "level": 3,
+  "lines": [
+   {
+    "marathi": "आज आमच्या घरी गणपती आले.",
+    "roman": "aaj aamchyaa ghari Ganpati aale.",
+    "english": "Today Ganpati came to our home."
+   },
+   {
+    "marathi": "सकाळी आजोबा आणि मी मूर्ती घेऊन आलो.",
+    "roman": "sakaali aajobaa aani mi moorti gheoon aalo.",
+    "english": "In the morning, Aajoba and I brought the idol home."
+   },
+   {
+    "marathi": "मूर्ती लहान होती, पण खूप छान होती.",
+    "roman": "moorti lahaan hoti, pan khoop chhaan hoti.",
+    "english": "The idol was small, but really lovely."
+   },
+   {
+    "marathi": "मग आम्ही घरात मस्त सजावट केली.",
+    "roman": "mag aamhi gharaat mast sajaavat keli.",
+    "english": "Then we put up lovely decorations in the house."
+   },
+   {
+    "marathi": "मी फुलांच्या माळा आणि दिवे लावले.",
+    "roman": "mi phulaanchyaa maalaa aani dive laavle.",
+    "english": "I put up the flower garlands and the lights."
+   },
+   {
+    "marathi": "आजीने एकवीस उकडीचे मोदक केले.",
+    "roman": "aajine ekvees ukdiche modak kele.",
+    "english": "Aaji made twenty-one steamed modaks."
+   },
+   {
+    "marathi": "संध्याकाळी सगळे आरतीला आले.",
+    "roman": "sandhyaakaali sagle aartila aale.",
+    "english": "In the evening, everyone came for the aarti."
+   },
+   {
+    "marathi": "मला आरती येत नव्हती, म्हणून मी फक्त टाळ्या वाजवल्या.",
+    "roman": "malaa aarti yet navhti, mhanoon mi phakta taalyaa vaajavlyaa.",
+    "english": "I didn't know the aarti, so I just clapped."
+   },
+   {
+    "marathi": "मग मी पाच मोदक खाल्ले!",
+    "roman": "mag mi paach modak khaalle!",
+    "english": "Then I ate five modaks!"
+   },
+   {
+    "marathi": "आजी हसत म्हणाली, \"गणपतीला मोदक आवडतात, आणि तुला पण!\"",
+    "roman": "aaji hasat mhanaali, \"Ganpatila modak aavadtaat, aani tulaa pan!\"",
+    "english": "Aaji laughed and said, \"Ganpati loves modaks, and so do you!\""
+   },
+   {
+    "marathi": "पुढच्या गणपतीला मी पण आरती म्हणणार!",
+    "roman": "pudhchyaa Ganpatila mi pan aarti mhannaar!",
+    "english": "Next Ganpati, I'm going to sing the aarti too!"
+   }
+  ],
+  "questions": [
+   {
+    "question": "Who brought the idol home?",
+    "options": [
+     "Aaji and Oli",
+     "Aajoba and Oli",
+     "The neighbours"
+    ],
+    "answer": 1
+   },
+   {
+    "question": "How many modaks did Aaji make?",
+    "options": [
+     "Five",
+     "Eleven",
+     "Twenty-one"
+    ],
+    "answer": 2
+   },
+   {
+    "question": "What did Oli do during the aarti?",
+    "options": [
+     "He sang loudly",
+     "He just clapped",
+     "He ate modaks"
+    ],
+    "answer": 1
+   }
+  ]
+ }
+]

@@ -8,6 +8,7 @@
 @inject IJSRuntime JSRuntime
 @inject ISrsService Srs
 @inject IStreakService Streak
+@inject IPrefsService Prefs
 
 <PageTitle>Characters · Learn Marathi</PageTitle>
 
@@ -622,6 +623,7 @@
 
         if (!isCorrect) return;
         var answeredQuestion = currentQuestion;
+        if ((await Prefs.GetAsync()).NoAutoAdvance) return;
         await Task.Delay(QuizNext.AutoAdvanceMs);
         if (currentQuestion == answeredQuestion && answerSelected) await GenerateNewQuestion();
     }

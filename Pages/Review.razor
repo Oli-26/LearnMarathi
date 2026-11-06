@@ -11,6 +11,8 @@
 @inject IStreakService Streak
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JSRuntime
+@inject IPrefsService Prefs
+@inject ISentenceService SentenceSvc
 
 <PageTitle>Review · Learn Marathi</PageTitle>
 
@@ -30,6 +32,11 @@
     {
         <PageHead Title="@ep.Title" Marathi="@ep.MarathiTitle" Eyebrow="Episode words" Glyph="headphones" BackUrl="@($"/episode-words/{ep.Id}")" Compact="@(queue.Count > 0 && !finished)"
                   Blurb="Words from this episode you have not met yet, then a quick check. They join your daily review from tomorrow." />
+    }
+    else if (Lookups)
+    {
+        <PageHead Title="Looked-up words" Marathi="नवीन शब्द" Eyebrow="Learn" Glyph="sparkle" BackUrl="/" Compact="@(queue.Count > 0 && !finished)"
+                  Blurb="Words you keep tapping for a meaning, then a quick check. They join your daily review from tomorrow." />
     }
     else if (GoalDef is { } goal)
     {
@@ -114,7 +121,7 @@
             {
                 <div style="font-family:@Theme.Serif;font-size:@(quizzed > 0 ? "20px" : "46px");color:@(quizzed > 0 ? Theme.Cream : Theme.Gold);line-height:1;margin-top:@(quizzed > 0 ? "14px" : "0");">+@learned new</div>
             }
-            @if ((Learning != null || GoalDef != null || EpisodeDef != null) && learned > 0)
+            @if (IsLearnSession && learned > 0)
             {
                 <div style="font-size:13px;color:@Theme.Muted;margin-top:12px;">@score of @learned right first time</div>
             }
@@ -129,6 +136,10 @@
                      class="btn btn-primary" style="margin:28px auto 0;max-width:240px;">
                     Drill again
                 </div>
+                @if (sentencesReady > 0)
+                {
+                    <div @onclick='() => NavigationManager.NavigateTo("/sentences")' class="btn btn-ghost" style="margin:10px auto 0;max-width:240px;">@SentenceLabel</div>
+                }
             }
             else
             {
@@ -152,7 +163,7 @@
                 @if (current.IsNew)
                 {
                     <div style="margin:20px 0;padding:24px 18px;background:@Theme.Ink2;border-radius:18px;border:1px solid @(Theme.Gold + "60");text-align:center;">
-                        <div style="font-family:@Theme.Deva;font-size:@(current.Front.Length > 12 ? "30px" : "52px");color:@Theme.Cream;line-height:1.3;">@current.Front</div>
+                        <div style="font-family:@Theme.Deva;font-size:@(current.Front.Length > 12 ? "30px" : "52px");color:@Theme.Cream;line-height:1.3;"><TapWords Text="@current.Front" Context="@current.Back" Enabled="@IsPhrase(current)" /></div>
                         <div style="font-family:@Theme.Mono;font-size:12px;color:@Theme.Muted;font-style:italic;margin-top:8px;">@current.Pronunciation</div>
                         <div style="font-family:@Theme.Serif;font-size:26px;color:@Theme.Gold;margin-top:18px;line-height:1.2;">@current.Back</div>
                         <div style="margin-top:14px;display:flex;justify-content:center;align-items:center;gap:18px;">
@@ -160,9 +171,14 @@
                                 <Icon Name="speaker" Size="22" Color="@Theme.Cream" />
                             </span>
                             <StarButton Marathi="@current.Front" Size="22" />
+                            @if (!IsPhrase(current))
+                            {
+                                <SynonymButton Marathi="@current.Front" />
+                            }
                         </div>
                     </div>
-                    <div style="font-size:12px;color:@Theme.Muted;text-align:center;line-height:1.6;">@(Learning == null && GoalDef == null && EpisodeDef == null ? "You will be asked this one from tomorrow." : "A quick check after the new ones, then daily review from tomorrow.")</div>
+                    <HookBox Marathi="@current.Front" />
+                    <div style="font-size:12px;color:@Theme.Muted;text-align:center;line-height:1.6;">@(!IsLearnSession ? "You will be asked this one from tomorrow." : "A quick check after the new ones, then daily review from tomorrow.")</div>
                     <QuizNext Visible="true" Label="Got it" OnClick="LearnNew" />
                 }
                 else
@@ -183,7 +199,7 @@
                             }
                             @if (mode is not (ReviewMode.Produce or ReviewMode.Say) || answered)
                             {
-                                <div style="font-family:@Theme.Deva;font-size:@(current.Front.Length > 12 ? "26px" : "46px");color:@Theme.Cream;line-height:1.3;margin-top:@(mode is ReviewMode.Produce or ReviewMode.Say ? "12px" : "0");">@current.Front</div>
+                                <div style="font-family:@Theme.Deva;font-size:@(current.Front.Length > 12 ? "26px" : "46px");color:@Theme.Cream;line-height:1.3;margin-top:@(mode is ReviewMode.Produce or ReviewMode.Say ? "12px" : "0");"><TapWords Text="@current.Front" Context="@current.Back" Enabled="@(answered && IsPhrase(current))" /></div>
                             }
                             @if (answered)
                             {
@@ -196,10 +212,19 @@
                                 @if (answered)
                                 {
                                     <StarButton Marathi="@current.Front" />
+                                    @if (!IsPhrase(current))
+                                    {
+                                        <SynonymButton Marathi="@current.Front" />
+                                    }
                                 }
                             </div>
                         }
                     </div>
+
+                    @if (AnsweredWrong)
+                    {
+                        <HookBox Marathi="@current.Front" />
+                    }
 
                     @if (mode == ReviewMode.Say)
                     {
@@ -264,6 +289,9 @@
     private string? sayMessage;
     private List<string> heard = new();
     private ReviewMode mode;
+    private bool talk;
+    // Silence or a mishear gets one automatic retry before waiting for a tap, so the mic never loops on its own.
+    private int autoRetries;
 
     private List<ReviewCard> queue = new();
     private List<ReviewCard> allCards = new();
@@ -296,6 +324,9 @@
     [Parameter, SupplyParameterFromQuery(Name = "goal")] public string? Goal { get; set; }
     [Parameter, SupplyParameterFromQuery(Name = "test")] public string? Test { get; set; }
     [Parameter, SupplyParameterFromQuery(Name = "episode")] public string? Episode { get; set; }
+    [Parameter, SupplyParameterFromQuery(Name = "lookups")] public bool Lookups { get; set; }
+    private int lookupsLeft;
+    private int sentencesReady;
     private CommuteEpisode? episodeDef;
     private CommuteEpisode? EpisodeDef => Episode == null ? null : episodeDef;
     private int episodeLeft;
@@ -313,12 +344,17 @@
 
     private GoalDef? GoalDef => Data.Goals.Find(Goal);
 
+    /// <summary>Introductions plus a quick check, outside the daily allowance.</summary>
+    private bool IsLearnSession => Learning != null || GoalDef != null || EpisodeDef != null || Lookups;
+
+    private static bool IsPhrase(ReviewCard card) => GlossaryService.Split(card.Front).Count > 1;
+
     private LearnKind? Learning => Learn switch { "words" => LearnKind.Words, "phrases" => LearnKind.Phrases, _ => null };
 
     // Same component serves review, the hard drill, learn mode and goals, so reload whenever the query changes.
     protected override async Task OnParametersSetAsync()
     {
-        var key = $"{Hard}|{Learn}|{Goal}|{Test}|{Episode}";
+        var key = $"{Hard}|{Learn}|{Goal}|{Test}|{Episode}|{Lookups}";
         if (loadedKey == key) return;
         loadedKey = key;
         await Reload();
@@ -333,6 +369,7 @@
         missed.Clear();
         allCards = await ReviewService.GetAllCardsAsync();
         speechOk = await JSRuntime.InvokeAsync<bool>("speechAvailable");
+        talk = speechOk && (await Prefs.GetAsync()).TalkToAnswer;
         await ReviewService.GraduateHardAsync();
         if (Hard) queue = await ReviewService.GetHardDrillAsync(SessionSize);
         else if (TestDef is { } test)
@@ -345,6 +382,11 @@
         {
             episodeDef = (await CommuteRepo.GetAllAsync()).FirstOrDefault(e => e.Id == Episode);
             var fresh = EpisodeDef == null ? new() : await Comprehension.GetLearnBatchAsync(Episode, LearnBatch);
+            queue = fresh.Concat(fresh.Select(c => c with { IsNew = false, IsPractice = true })).ToList();
+        }
+        else if (Lookups)
+        {
+            var fresh = await ReviewService.GetLookupBatchAsync(LearnBatch);
             queue = fresh.Concat(fresh.Select(c => c with { IsNew = false, IsPractice = true })).ToList();
         }
         else if (GoalDef is { } goal)
@@ -386,6 +428,20 @@
 
         BuildOptions();
         if (mode == ReviewMode.Listen) await Speak(current.Front);
+        if (mode == ReviewMode.Say && talk)
+        {
+            autoRetries = 1;
+            _ = InvokeAsync(() => AutoListenAsync(index));
+        }
+    }
+
+    private async Task AutoListenAsync(int forIndex)
+    {
+        // A beat after the card appears, so the mic does not catch the end of the previous answer being read out.
+        await Task.Delay(500);
+        if (index == forIndex && mode == ReviewMode.Say && !answered && !listening) await ListenForAnswer();
+        // Started from code, not a tap, so nothing else re-renders once it has moved on.
+        StateHasChanged();
     }
 
     private void BuildOptions()
@@ -418,12 +474,20 @@
         if (!attempt.Ok || attempt.Matches.Count == 0)
         {
             sayMessage = (attempt.Ok ? "Didn't catch that" : attempt.Message) + ". Tap to try again.";
+            if (talk && autoRetries-- > 0)
+            {
+                sayMessage = "Didn't catch that. Listening again…";
+                _ = InvokeAsync(() => AutoListenAsync(index));
+            }
+            StateHasChanged();
             return;
         }
 
         heard = attempt.Matches;
         answered = true;
         sayCorrect = SpeechMatch.IsMatch(current.Front, heard);
+        // Shown now rather than when this whole method ends, which for a right answer is after moving on.
+        StateHasChanged();
         await JSRuntime.InvokeVoidAsync("lmHaptic", sayCorrect ? "success" : "error");
         await Streak.TouchAsync();
         await Speak(current.Front);
@@ -436,6 +500,7 @@
         }
         await RecordAsync(true);
         var answeredIndex = index;
+        if ((await Prefs.GetAsync()).NoAutoAdvance) return;
         await Task.Delay(QuizNext.AutoAdvanceMs);
         if (index == answeredIndex && answered) await Advance();
     }
@@ -460,7 +525,7 @@
         if (current == null) return;
         // Counts as a first correct rep, so the card falls due tomorrow as a normal question.
         await Srs.RecordAsync(current.Deck, current.Id, true);
-        if (Learning == null && GoalDef == null && EpisodeDef == null) await ReviewService.MarkIntroducedAsync();
+        if (!IsLearnSession) await ReviewService.MarkIntroducedAsync();
         await Streak.TouchAsync();
         await Advance();
     }
@@ -468,12 +533,15 @@
     private ReviewMode PickMode(ReviewCard card)
     {
         if (card.Deck.StartsWith("listen_")) return ReviewMode.Listen;
+        if (talk && TestDef == null && SayDecks.Contains(card.Deck)) return ReviewMode.Say;
         var roll = rng.NextDouble();
         if (roll < 0.45) return ReviewMode.Recognise;
         if (roll < 0.7) return ReviewMode.Produce;
         if (roll < 0.85) return ReviewMode.Listen;
         return speechOk && TestDef == null && SayDecks.Contains(card.Deck) ? ReviewMode.Say : ReviewMode.Recognise;
     }
+
+    private bool AnsweredWrong => answered && current != null && (mode == ReviewMode.Say ? !sayCorrect : chosen != OptionText(current));
 
     private string OptionText(ReviewCard card) => mode == ReviewMode.Produce ? card.Front : card.Back;
 
@@ -505,6 +573,7 @@
 
         if (!correct) return;
         var answeredIndex = index;
+        if ((await Prefs.GetAsync()).NoAutoAdvance) return;
         await Task.Delay(QuizNext.AutoAdvanceMs);
         if (index == answeredIndex && answered) await Advance();
     }
@@ -558,6 +627,12 @@
             episodeLeft = (await Comprehension.GetAsync(EpisodeDef.Id))?.Learnable.Count ?? 0;
             return;
         }
+        if (Lookups)
+        {
+            lookupsLeft = (await ReviewService.GetLookupWordsAsync()).Count;
+            return;
+        }
+        sentencesReady = (await SentenceSvc.GetCountsAsync()).Total;
         if (GoalDef is { } goal)
         {
             // Reading the status here stamps the completion day, so the test opens the day after the last item was learned.
@@ -596,9 +671,16 @@
             steps.Add(("Back to lessons", () => Go("/")));
             return steps;
         }
+        if (Lookups)
+        {
+            if (lookupsLeft > 0) steps.Add(($"Learn {Math.Min(LearnBatch, lookupsLeft)} more", Reload));
+            steps.Add(("Back to lessons", () => Go("/")));
+            return steps;
+        }
         if (GoalDef is { } goal)
         {
             if (goalLeft > 0) steps.Add(($"Learn {LearnBatch} more", Reload));
+            if (sentencesReady > 0) steps.Add((SentenceLabel, () => Go("/sentences")));
             steps.Add(("Back to goal", () => Go($"/goals/{goal.Id}")));
             steps.Add(("Back to lessons", () => Go("/")));
             return steps;
@@ -609,6 +691,7 @@
             else if (goalStatus.Status == GoalStatus.TestReady && goalStatus.CanTestToday) steps.Add(($"Take the {activeGoal.Title} test", () => Go($"/review?test={activeGoal.Id}")));
         }
         if (Learning == null && leftToday > 0) steps.Add(("Keep reviewing", Reload));
+        if (sentencesReady > 0) steps.Add((SentenceLabel, () => Go("/sentences")));
         // The kind being learned goes first, so "more of the same" is one tap.
         foreach (var kind in Enum.GetValues<LearnKind>().OrderBy(k => k == Learning ? 0 : 1))
         {
@@ -631,10 +714,13 @@
 
     private static string Noun(LearnKind kind) => kind == LearnKind.Words ? "word" : "phrase";
 
-    private string EmptyTitle => Hard ? "No hard words yet." : TestDef != null ? TestGuardTitle : Episode != null ? "Nothing more to learn here." : GoalDef != null ? "Every item learned." : Learning is { } kind ? $"You have met every {Noun(kind)}." : "All done for today.";
+    private string SentenceLabel => finished ? "Use them in sentences" : "Practise sentences";
+
+    private string EmptyTitle => Hard ? "No hard words yet." : Lookups ? "Nothing looked up often yet." : TestDef != null ? TestGuardTitle : Episode != null ? "Nothing more to learn here." : GoalDef != null ? "Every item learned." : Learning is { } kind ? $"You have met every {Noun(kind)}." : "All done for today.";
 
     private string EmptyText => Hard
         ? "Tap the star on any word that keeps tripping you up, or add your own in My words."
+        : Lookups ? $"Tap a word in any sentence to see its meaning. One you look up {GlossaryService.LookupThreshold} times lands here."
         : Episode != null ? "Every word of this episode that the app can teach is in your review. The rest are on the episode words page."
         : TestDef != null ? TestGuardText
         : GoalDef != null

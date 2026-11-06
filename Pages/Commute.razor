@@ -116,6 +116,20 @@
                 <span @onclick="Player.ToggleBlindAsync" class="chip @(Player.Blind ? "is-active" : "")">Blind</span>
             </div>
 
+            @* Line-by-line practice: how often each Marathi, English, Marathi cycle repeats, and how slow the Marathi is. *@
+            <div style="display:flex;align-items:center;gap:8px;padding:8px 24px 4px;overflow-x:auto;">
+                <span class="eyebrow" style="flex:0 0 auto;margin-right:2px;">Repeat</span>
+                @foreach (var n in new[] { 1, 2, 3 })
+                {
+                    <span @onclick="() => Player.SetRepeatAsync(n)" class="chip @(Player.Repeat == n ? "is-active" : "")" style="font-family:@Theme.Mono;min-width:40px;justify-content:center;">×@n</span>
+                }
+                <span class="eyebrow" style="flex:0 0 auto;margin:0 2px 0 10px;">Marathi</span>
+                @foreach (var (r, label) in new[] { (1.0, "1×"), (0.75, ".75×"), (0.5, ".5×") })
+                {
+                    <span @onclick="() => Player.SetTeachRateAsync(r)" class="chip @(Player.TeachRate == r ? "is-active" : "")" style="font-family:@Theme.Mono;min-width:44px;justify-content:center;">@label</span>
+                }
+            </div>
+
             @if (BlindHidden)
             {
                 @QuestionsView
@@ -138,7 +152,7 @@
                 @foreach (var v in episode.Vocab)
                 {
                     <div @onclick="() => Speak(v.Marathi)" class="row" style="align-items:baseline;gap:10px;cursor:pointer;flex-wrap:wrap;padding:10px 0;">
-                        <span style="font-family:@Theme.Deva;font-size:19px;color:@Theme.Cream;">@v.Marathi</span>
+                        <span style="font-family:@Theme.Deva;font-size:19px;color:@Theme.Cream;"><TapWords Text="@v.Marathi" Context="@v.English" /></span>
                         <span style="font-family:@Theme.Mono;font-size:11px;color:@Theme.Muted;font-style:italic;">@v.Roman</span>
                         <span style="font-size:13px;color:@Theme.Muted;margin-left:auto;">@v.English</span>
                         <StarButton Marathi="@v.Marathi" Size="16" />
@@ -242,7 +256,7 @@
                 <div id="line-@i" @onclick="() => JumpToLine(idx)"
                      style="padding:12px 0 12px 14px;border-left:2px solid @(active ? Theme.Gold : "transparent");cursor:pointer;opacity:@(current < 0 || active ? "1" : "0.6");transition:opacity .3s, border-color .3s;">
                     <div style="font-family:@Theme.Mono;font-size:9px;letter-spacing:1.5px;color:@Theme.Muted;text-transform:uppercase;">@SpeakerName(line.Speaker)</div>
-                    <div style="font-family:@Theme.Deva;font-size:20px;color:@(active ? Theme.Gold : Theme.Cream);line-height:1.5;margin-top:2px;transition:color .3s;">@line.Marathi</div>
+                    <div style="font-family:@Theme.Deva;font-size:20px;color:@(active ? Theme.Gold : Theme.Cream);line-height:1.5;margin-top:2px;transition:color .3s;"><TapWords Text="@line.Marathi" Context="@line.English" /></div>
                     @if (showRoman)
                     {
                         <div style="font-family:@Theme.Mono;font-size:11px;color:@Theme.Muted;font-style:italic;margin-top:2px;">@line.Roman</div>

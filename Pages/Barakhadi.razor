@@ -7,6 +7,7 @@
 @inject ISrsService Srs
 @inject IStreakService Streak
 @inject IJSRuntime JSRuntime
+@inject IPrefsService Prefs
 
 <PageTitle>Barakhadi · Learn Marathi</PageTitle>
 
@@ -249,6 +250,7 @@
 
         if (!correct) return;
         var answeredItem = current;
+        if ((await Prefs.GetAsync()).NoAutoAdvance) return;
         await Task.Delay(QuizNext.AutoAdvanceMs);
         if (current == answeredItem && answered) await NextQuestion();
     }

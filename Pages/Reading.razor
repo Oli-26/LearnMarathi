@@ -1,0 +1,115 @@
+@page "/reading"
+@page "/settings"
+@using LearnMarathi.Services
+@inject IPrefsService PrefsSvc
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Settings · Learn Marathi</PageTitle>
+
+<div style="min-height:100vh;background:@Theme.Ink;color:@Theme.Cream;font-family:@Theme.Sans;padding:24px 0 32px;">
+    <PageHead Title="Settings" Marathi="पर्याय" Eyebrow="My words" Glyph="book" BackUrl="/mywords"
+              Blurb="Make Marathi easier to read, and quizzes easier to answer. Reading changes show straight away in the sentence below and across the app." />
+
+    @if (prefs != null)
+    {
+        <div style="position:sticky;top:0;z-index:5;background:@Theme.Ink;padding:16px 24px 14px;border-bottom:1px solid var(--line);">
+            <div class="card" style="padding:16px 18px;">
+                <div style="font-family:@Theme.Deva;font-size:24px;line-height:1.6;color:@Theme.Cream;"><TapWords Text="@Sample" Context="@SampleEnglish" /></div>
+                <div style="font-family:@Theme.Mono;font-size:11px;color:@Theme.Muted;font-style:italic;margin-top:4px;">malaa daadar te thaane mahinyaachaa pass havaa aahe</div>
+                <div style="font-size:13px;color:@Theme.Muted;margin-top:6px;">@SampleEnglish</div>
+            </div>
+        </div>
+
+        <div style="padding:8px 24px 0;">
+            <div class="eyebrow" style="margin-top:18px;">Word colours</div>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+                @foreach (var (level, label) in new[] { (WordColours.Off, "Off"), (WordColours.Verbs, "Verbs"), (WordColours.All, "All types") })
+                {
+                    <span @onclick="() => Set(p => p.Colours = level)" class="chip @(prefs.Colours == level ? "is-active" : "")">@label</span>
+                }
+            </div>
+            <div style="font-size:13px;color:@Theme.Muted;line-height:1.6;margin-top:10px;">
+                Colours show once you can tap a word, so never before you answer.
+                @if (prefs.Colours != WordColours.Off)
+                {
+                    <span>The verb nearly always comes last in Marathi.</span>
+                }
+            </div>
+            @if (prefs.Colours != WordColours.Off)
+            {
+                <div style="display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:13px;">
+                    <span style="color:var(--c-verb);">● verbs</span>
+                    @if (prefs.Colours == WordColours.All)
+                    {
+                        <span style="color:var(--c-pronoun);">● I, you, my…</span>
+                        <span style="color:var(--c-describing);">● describing</span>
+                        <span style="color:var(--c-small);">● small words</span>
+                        <span style="color:@Theme.Cream;">● things, people, places</span>
+                    }
+                </div>
+            }
+
+            <div class="eyebrow" style="margin-top:28px;">Marathi letters</div>
+            @Toggle("Space out syllables", "Gaps between syllables make each one easier to pick out.", prefs.Spaced, p => p.Spaced = !p.Spaced)
+            @Toggle("Shade every other syllable", "Alternate syllables are a little dimmer, so you can see where each starts.", prefs.Syllables, p => p.Syllables = !p.Syllables)
+            @Toggle("Plainer letters", "Swaps the curly Marathi font for a simpler one.", prefs.PlainFont, p => p.PlainFont = !p.PlainFont)
+            @Toggle("Bigger Marathi", "Marathi text a size up.", prefs.Bigger, p => p.Bigger = !p.Bigger)
+
+            <div class="eyebrow" style="margin-top:28px;">Easier on the eyes</div>
+            @Toggle("No slanted text", "Romanised words stand upright instead of in italics.", prefs.Upright, p => p.Upright = !p.Upright)
+            @Toggle("Hide tap underlines", "Words stay tappable without the dotted lines.", prefs.HideLines, p => p.HideLines = !p.HideLines)
+
+            <div class="eyebrow" style="margin-top:28px;">Quizzes</div>
+            @Toggle("Talk to answer", "Words you can say are asked out loud, and the mic starts by itself. \"Can't speak now\" switches a question back to tapping.", prefs.TalkToAnswer, p => p.TalkToAnswer = !p.TalkToAnswer)
+            @if (!speechOk)
+            {
+                <div style="font-size:12px;color:@Theme.ErrorText;line-height:1.5;margin:-4px 0 6px;">Speech recognition isn't available here, so quizzes stay on tapping.</div>
+            }
+
+            <div class="eyebrow" style="margin-top:28px;">Pace</div>
+            @Toggle("Slower voice", "Marathi is spoken more slowly everywhere.", prefs.SlowVoice, p => p.SlowVoice = !p.SlowVoice)
+            <div @onclick="HearSample" class="btn btn-ghost" style="min-height:42px;font-size:13px;margin:2px 0 6px;">
+                <Icon Name="speaker" Size="16" Color="@Theme.Cream" /> Hear the sentence
+            </div>
+            @Toggle("Wait for me", "After a right answer, stay until you tap Next instead of moving on.", prefs.NoAutoAdvance, p => p.NoAutoAdvance = !p.NoAutoAdvance)
+        </div>
+    }
+
+    <NavBar />
+</div>
+
+@code {
+    private const string Sample = "मला दादर ते ठाणे महिन्याचा पास हवा आहे.";
+    private const string SampleEnglish = "I'd like a monthly pass from Dadar to Thane.";
+
+    private ReadingPrefs? prefs;
+    private bool speechOk = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        prefs = await PrefsSvc.GetAsync();
+        speechOk = await JSRuntime.InvokeAsync<bool>("speechAvailable");
+    }
+
+    private async Task Set(Action<ReadingPrefs> change)
+    {
+        if (prefs == null) return;
+        change(prefs);
+        await PrefsSvc.SaveAsync(prefs);
+    }
+
+    private async Task HearSample() => await JSRuntime.InvokeVoidAsync("speakMarathi", Sample);
+
+    private RenderFragment Toggle(string label, string help, bool on, Action<ReadingPrefs> flip) => __builder =>
+    {
+        <div @onclick="() => Set(flip)" class="row" style="cursor:pointer;align-items:flex-start;" role="switch" aria-checked="@(on ? "true" : "false")">
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:15px;color:@Theme.Cream;">@label</div>
+                <div style="font-size:12px;color:@Theme.Muted;line-height:1.5;margin-top:3px;">@help</div>
+            </div>
+            <span style="flex:0 0 auto;width:44px;height:26px;border-radius:13px;margin-top:2px;position:relative;transition:background-color .2s;background:@(on ? Theme.Gold : Theme.MutedDk + "70");">
+                <span style="position:absolute;top:3px;left:@(on ? "21px" : "3px");width:20px;height:20px;border-radius:50%;background:@(on ? Theme.Ink : Theme.Cream);transition:left .2s;"></span>
+            </span>
+        </div>
+    };
+}
