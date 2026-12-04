@@ -4,10 +4,10 @@
 @using LearnMarathi.Services
 @using Microsoft.JSInterop
 @inject IBasicWordRepository Repository
-@inject NavigationManager NavigationManager
 @inject IJSRuntime JSRuntime
 @inject ISrsService Srs
 @inject IStreakService Streak
+@inject IPrefsService Prefs
 
 <PageTitle>Common Words · Learn Marathi</PageTitle>
 
@@ -16,7 +16,7 @@
     {
         @* ---------- QUIZ VIEW ---------- *@
         <div style="padding:4px 20px 0;display:flex;align-items:center;justify-content:space-between;gap:14px;">
-            <span @onclick="CloseQuiz" style="cursor:pointer;display:inline-flex;">
+            <span @onclick="CloseQuiz" class="tap back" title="Close quiz">
                 <Icon Name="x" Size="20" Color="@Theme.Cream" />
             </span>
             <div style="flex:1;height:3px;background:@(Theme.MutedDk + "60");border-radius:2px;position:relative;">
@@ -103,18 +103,7 @@
     else
     {
         @* ---------- LIST VIEW ---------- *@
-        <div style="padding:4px 20px 0;display:flex;align-items:center;justify-content:space-between;">
-            <span @onclick='() => NavigateToPage("/")' style="cursor:pointer;display:inline-flex;">
-                <Icon Name="arrow-left" Size="20" Color="@Theme.Cream" />
-            </span>
-            <span style="font-family:@Theme.Mono;font-size:10px;letter-spacing:2px;color:@Theme.Muted;text-transform:uppercase;">Lesson 02</span>
-            <Icon Name="target" Size="20" Color="@Theme.Gold" />
-        </div>
-
-        <div style="padding:18px 24px 6px;">
-            <div style="font-family:@Theme.Serif;font-size:36px;line-height:1;color:@Theme.Cream;letter-spacing:-1px;">Common Words</div>
-            <div style="font-family:@Theme.Deva;font-size:24px;color:@Theme.Gold;margin-top:6px;">शब्दसंग्रह</div>
-        </div>
+        <PageHead Title="Common Words" Marathi="शब्दसंग्रह" Eyebrow="Words" Glyph="book" />
 
         @if (!string.IsNullOrEmpty(errorMessage))
         {
@@ -142,42 +131,36 @@
                 </button>
             </div>
 
-            @* Category chips *@
-            <div style="display:flex;gap:8px;padding:18px 24px;overflow-x:auto;">
-                @{ var allCats = new[] { "All" }.Concat(categories).ToArray(); }
-                @foreach (var c in allCats)
-                {
-                    var active = selectedCategory == c;
-                    var cap = c;
-                    <span @onclick="() => FilterByCategory(cap)"
-                          class="chip @(active ? "is-active" : "")">@c</span>
-                }
+            <div style="padding-top:14px;">
+                <TopicPicker Options="TopicOptions" Selected="@selectedCategory" SelectedChanged="FilterByCategory" />
+            </div>
+            <div style="padding:8px 24px 0;">
+                <input class="field" type="search" placeholder="Search words" value="@search" @oninput="Search" />
             </div>
 
-            @* Word list *@
+            @* Word list. Tap a row to hear it. *@
             <div style="padding:8px 24px;">
-                @{ int idx = 0; }
-                @foreach (var word in filteredWords.OrderBy(w => w.Frequency).ThenBy(w => w.Id))
+                @if (!Listed.Any())
                 {
-                    idx++;
-                    var w = word;
-                    <div style="padding:18px 0;display:flex;gap:14px;align-items:flex-start;border-top:1px solid @(Theme.MutedDk + "40");">
-                        <span style="font-family:@Theme.Mono;font-size:10px;color:@Theme.Gold;margin-top:8px;min-width:22px;">@idx.ToString("D2")</span>
+                    <div style="padding:30px 0;text-align:center;font-size:13px;color:@Theme.Muted;">No words match.</div>
+                }
+                @foreach (var w in Listed.Take(shown))
+                {
+                    <div @key="w.Id" @onclick="() => SpeakText(w.MarathiWord)" style="padding:12px 0;display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);cursor:pointer;">
                         <div style="flex:1;min-width:0;">
                             <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
-                                <span style="font-family:@Theme.Deva;font-size:32px;color:@Theme.Cream;">@w.MarathiWord</span>
-                                <span style="font-family:@Theme.Mono;font-size:11px;color:@Theme.Muted;font-style:italic;">@w.Pronunciation</span>
-                                <SynonymButton Marathi="@w.MarathiWord" />
+                                <span style="font-family:@Theme.Deva;font-size:28px;line-height:1.5;color:@Theme.Cream;">@w.MarathiWord</span>
+                                <span style="font-family:@Theme.Mono;font-size:13px;color:@Theme.Muted;">@w.Pronunciation</span>
                             </div>
-                            <div style="font-family:@Theme.Serif;font-size:18px;color:@Theme.Gold;margin-top:4px;letter-spacing:-0.2px;">@w.EnglishTranslation</div>
-                            <div style="font-family:@Theme.Mono;font-size:9px;color:@Theme.MutedDk;letter-spacing:1.5px;text-transform:uppercase;margin-top:8px;">— @w.Category · tier @w.Frequency</div>
+                            <div style="font-family:@Theme.Serif;font-size:18px;color:@Theme.Gold;">@w.EnglishTranslation</div>
+                            <SynonymButton Marathi="@w.MarathiWord" />
                         </div>
-                        <span @onclick="() => SpeakText(w.MarathiWord)"
-                              style="width:36px;height:36px;border-radius:50%;border:1px solid @Theme.Gold;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;">
-                            <Icon Name="speaker" Size="14" Color="@Theme.Gold" />
+                        <span class="tap" title="Hear it" style="width:44px;height:44px;border-radius:50%;border:1px solid @Theme.Gold;flex-shrink:0;">
+                            <Icon Name="speaker" Size="16" Color="@Theme.Gold" />
                         </span>
                     </div>
                 }
+                <ShowMore Shown="@Math.Min(shown, Listed.Count())" Total="Listed.Count()" OnClick="() => shown += ShowMore.PageSize" />
             </div>
         }
     }
@@ -218,6 +201,8 @@
     private int correctAnswers = 0;
     private int wrongAnswers = 0;
     private bool answerSelected = false;
+    // Set by replaying an answered question: moving on by itself would talk over it.
+    private bool stayOnCard;
     private bool isCorrect = false;
     private string selectedAnswer = "";
     private Random random = new Random();
@@ -264,13 +249,34 @@
         }
     }
 
+    private string search = "";
+    private int shown = ShowMore.PageSize;
+
+    private List<TopicPicker.Option> TopicOptions => categories
+        .Select(c => new TopicPicker.Option(c, c, $"{words.Count(w => w.Category == c)}"))
+        .Prepend(new TopicPicker.Option("All", "All", $"{words.Count()}"))
+        .ToList();
+
+    // Search narrows the list only; the quizzes still use the whole topic.
+    private IEnumerable<BasicWord> Listed => filteredWords
+        .Where(w => search.Length == 0
+            || w.MarathiWord.Contains(search, StringComparison.OrdinalIgnoreCase)
+            || w.EnglishTranslation.Contains(search, StringComparison.OrdinalIgnoreCase)
+            || w.Pronunciation.Contains(search, StringComparison.OrdinalIgnoreCase))
+        .OrderBy(w => w.Frequency).ThenBy(w => w.Id);
+
+    private void Search(ChangeEventArgs e)
+    {
+        search = (e.Value?.ToString() ?? "").Trim();
+        shown = ShowMore.PageSize;
+    }
+
     private void FilterByCategory(string category)
     {
+        shown = ShowMore.PageSize;
         selectedCategory = category;
         filteredWords = category == "All" ? words : words.Where(w => w.Category == category);
     }
-
-    private void NavigateToPage(string url) => NavigationManager.NavigateTo(url);
 
     private async Task SpeakText(string text)
     {
@@ -309,6 +315,7 @@
         if (!words.Any()) return;
 
         answerSelected = false;
+        stayOnCard = false;
         isCorrect = false;
         selectedAnswer = "";
 
@@ -352,7 +359,8 @@
                 Options = allOptions.OrderBy(x => random.Next()).ToList(),
                 AudioWord = correctWord.MarathiWord
             };
-            await JSRuntime.InvokeVoidAsync("speakMarathi", correctWord.MarathiWord);
+            StateHasChanged();
+            _ = JSRuntime.InvokeVoidAsync("speakMarathi", correctWord.MarathiWord).AsTask();
         }
         else if (askMarathiToEnglish)
         {
@@ -389,21 +397,25 @@
         answerSelected = true;
         selectedAnswer = answer;
         isCorrect = answer == currentQuestion.CorrectAnswer;
-        await JSRuntime.InvokeVoidAsync("lmHaptic", isCorrect ? "success" : "error");
+        var correct = isCorrect;
+        var answeredId = currentCorrectId;
+        var answeredQuestion = currentQuestion;
+        await JSRuntime.InvokeVoidAsync("lmHaptic", correct ? "success" : "error");
 
-        if (isCorrect) correctAnswers++; else wrongAnswers++;
+        if (correct) correctAnswers++; else wrongAnswers++;
 
-        await Srs.RecordAsync(SrsDeckWords, currentCorrectId.ToString(), isCorrect);
+        await Srs.RecordAsync(SrsDeckWords, answeredId.ToString(), correct);
         await Streak.TouchAsync();
 
-        if (!isCorrect) return;
-        var answeredQuestion = currentQuestion;
+        if (!correct) return;
+        if ((await Prefs.GetAsync()).NoAutoAdvance) return;
         await Task.Delay(QuizNext.AutoAdvanceMs);
-        if (currentQuestion == answeredQuestion && answerSelected) await GenerateNewQuestion();
+        if (currentQuestion == answeredQuestion && answerSelected && !stayOnCard) await GenerateNewQuestion();
     }
 
     private async Task ReplayAudio()
     {
+        stayOnCard = answerSelected;
         if (currentQuestion?.AudioWord != null)
             await JSRuntime.InvokeVoidAsync("speakMarathi", currentQuestion.AudioWord);
     }

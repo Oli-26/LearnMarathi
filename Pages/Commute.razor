@@ -5,6 +5,7 @@
 @inject CommutePlayer Player
 @inject ISrsService Srs
 @inject IJSRuntime JSRuntime
+@inject NavigationManager NavigationManager
 
 <PageTitle>Commute · Learn Marathi</PageTitle>
 
@@ -37,6 +38,36 @@
             <div @onclick="PlayAll" class="btn btn-primary" style="margin:18px 24px 0;">
                 <Icon Name="play" Size="16" Color="@Theme.Ink" /> Play all unheard
             </div>
+
+            @if (Player.Mixes.Count > 0)
+            {
+                <div style="padding:26px 24px 0;">
+                    <div class="eyebrow" style="margin-bottom:6px;">Recall mixes</div>
+                    <div style="font-size:12px;color:@Theme.Muted;line-height:1.6;margin-bottom:4px;">
+                        Hear English, say it in Marathi in the pause, then check. Lines from several episodes, shuffled. For after you have listened to them.
+                    </div>
+                    @foreach (var mix in Player.Mixes)
+                    {
+                        var nowPlaying = Player.Episode?.Id == mix.Id;
+                        <div @onclick="() => Open(mix)" class="row" style="cursor:pointer;">
+                            <div style="width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid @(nowPlaying ? Theme.Gold : Theme.MutedDk + "80");">
+                                <Icon Name="@(nowPlaying && Player.Playing ? "pause" : "play")" Size="14" Color="@(nowPlaying ? Theme.Gold : Theme.Cream)" />
+                            </div>
+                            <div style="flex:1;min-width:0;font-family:@Theme.Serif;font-size:19px;color:@(nowPlaying ? Theme.Gold : Theme.Cream);line-height:1.2;">@mix.Title</div>
+                            <div style="flex-shrink:0;font-family:@Theme.Mono;font-size:10px;color:@Theme.Muted;">
+                                @if (Player.Positions.TryGetValue(CommutePlayer.PositionKey(mix.Id, true), out var mixAt))
+                                {
+                                    <span style="color:@Theme.Gold;">Resume @FormatTime(mixAt)</span>
+                                }
+                                else
+                                {
+                                    <span>@FormatTime(Player.RecallDurations.GetValueOrDefault(mix.Id))</span>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
 
             @foreach (var group in Player.Episodes.GroupBy(e => e.Topic))
             {
@@ -82,6 +113,19 @@
             <div style="font-family:@Theme.Deva;font-size:18px;color:@Theme.Gold;margin-top:4px;">@episode.MarathiTitle</div>
         </div>
 
+        @if (!episode.IsMix && Player.RecallDurations.ContainsKey(episode.Id))
+        {
+            <div style="display:flex;gap:8px;padding:14px 24px 0;">
+                <span @onclick="() => SetMode(false)" class="chip @(!Player.Recall ? "is-active" : "")">Listen</span>
+                <span @onclick="() => SetMode(true)" class="chip @(Player.Recall ? "is-active" : "")">Recall</span>
+            </div>
+            <div style="font-size:12px;color:@Theme.Muted;line-height:1.6;padding:8px 24px 0;">
+                @(Player.Recall
+                    ? "Hear English, say it in Marathi in the pause, then check."
+                    : "Recall asks you to say these lines from the English.") Best a day or more after first listening.
+            </div>
+        }
+
         @if (Player.Timing == null)
         {
             <div style="margin:24px;font-size:13px;color:@Theme.Muted;">Audio for this episode has not been built yet.</div>
@@ -109,6 +153,12 @@
                 </div>
             </div>
 
+            if (Player.Recall)
+            {
+                @RecallView
+            }
+            else
+            {
             <div style="display:flex;gap:8px;padding:14px 24px 4px;">
                 <span @onclick="() => showRoman = !showRoman" class="chip @(showRoman ? "is-active" : "")">Romanised</span>
                 <span @onclick="() => showEnglish = !showEnglish" class="chip @(showEnglish ? "is-active" : "")">English</span>
@@ -129,6 +179,15 @@
                     <span @onclick="() => Player.SetTeachRateAsync(r)" class="chip @(Player.TeachRate == r ? "is-active" : "")" style="font-family:@Theme.Mono;min-width:44px;justify-content:center;">@label</span>
                 }
             </div>
+
+            @if (episode.Speakers.Count == 2)
+            {
+                <div @onclick='() => NavigationManager.NavigateTo($"/roleplay/{episode.Id}?from=commute")' class="card" style="margin:12px 24px 0;padding:12px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;">
+                    <Icon Name="mic" Size="16" Color="@Theme.Gold" />
+                    <span style="flex:1;font-size:13px;color:@Theme.Muted;">Take a part · say it yourself</span>
+                    <Icon Name="chevron-right" Size="16" Color="@Theme.Muted" />
+                </div>
+            }
 
             @if (BlindHidden)
             {
@@ -163,6 +222,7 @@
                     @(vocabAdded ? "Added to Review" : "Add these words to Review")
                 </div>
             </div>
+            }
         }
     }
 
@@ -184,6 +244,7 @@
     private bool revealed;
     private Dictionary<int, int> answers = new();
     private string? answersFor;
+    private bool showAllAnswers;
 
     protected override async Task OnInitializedAsync()
     {
@@ -200,9 +261,18 @@
 
     private async Task Open(CommuteEpisode ep)
     {
-        await Player.OpenAsync(ep);
+        // Tapping the track that is already loaded returns to it in whichever mode it is in.
+        await Player.OpenAsync(ep, recall: Player.Episode?.Id == ep.Id && Player.Recall);
         SetPlayerVisible(true);
         await JSRuntime.InvokeVoidAsync("window.scrollTo", 0, 0);
+    }
+
+    private async Task SetMode(bool recall)
+    {
+        if (episode == null || Player.Recall == recall) return;
+        scrolledToLine = -1;
+        showAllAnswers = false;
+        await Player.OpenAsync(episode, recall: recall);
     }
 
     private async Task PlayAll()
@@ -224,6 +294,7 @@
             vocabAdded = false;
             revealed = false;
             scrolledToLine = -1;
+            showAllAnswers = false;
         }
     }
 
@@ -269,6 +340,50 @@
             }
         </div>
     };
+
+    // Recall prompts. The Marathi stays covered until the audio has reached its answer.
+    private RenderFragment RecallView => __builder =>
+    {
+        var timing = Player.Timing!;
+        var current = Player.CurrentLine;
+        <div style="display:flex;gap:8px;padding:14px 24px 4px;">
+            <span @onclick="() => showRoman = !showRoman" class="chip @(showRoman ? "is-active" : "")">Romanised</span>
+            <span @onclick="() => showAllAnswers = !showAllAnswers" class="chip @(showAllAnswers ? "is-active" : "")">Show all Marathi</span>
+        </div>
+        <div style="padding:6px 24px 8px;">
+            @for (var i = 0; i < timing.Lines.Count; i++)
+            {
+                var idx = i;
+                var line = timing.Lines[i];
+                var active = current == i;
+                var answered = showAllAnswers || timing.Segments.Any(s => s.Line == idx && s.Phase == "answer" && s.T <= Player.Position);
+                <div id="line-@i" @onclick="() => JumpToPrompt(idx)"
+                     style="padding:12px 0 12px 14px;border-left:2px solid @(active ? Theme.Gold : "transparent");cursor:pointer;opacity:@(current < 0 || active ? "1" : "0.6");transition:opacity .3s, border-color .3s;">
+                    <div style="font-size:14px;color:@Theme.Cream;line-height:1.5;">@line.English</div>
+                    @if (line.Hint.Length > 0)
+                    {
+                        <div style="font-size:12px;color:@Theme.Muted;margin-top:2px;">@line.Hint</div>
+                    }
+                    @if (answered)
+                    {
+                        <div style="font-family:@Theme.Deva;font-size:20px;color:@(active ? Theme.Gold : Theme.Cream);line-height:1.5;margin-top:4px;"><TapWords Text="@line.Marathi" Context="@line.English" /></div>
+                        @if (showRoman)
+                        {
+                            <div style="font-family:@Theme.Mono;font-size:11px;color:@Theme.Muted;font-style:italic;margin-top:2px;">@line.Roman</div>
+                        }
+                    }
+                </div>
+            }
+        </div>
+    };
+
+    private async Task JumpToPrompt(int line)
+    {
+        var seg = Player.Timing?.Segments.FirstOrDefault(s => s.Line == line && s.Phase == "ask");
+        if (seg == null) return;
+        await Player.SeekAsync(seg.T);
+        if (!Player.Playing) await Player.PlayAsync();
+    }
 
     private RenderFragment QuestionsView => __builder =>
     {
@@ -341,6 +456,7 @@
         "Food" => "Shops and food",
         "Town" => "Around town",
         "Stories" => "Stories",
+        "Mix" => "Recall mix",
         _ => topic
     };
 

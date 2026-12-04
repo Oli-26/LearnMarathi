@@ -3,6 +3,7 @@
 @using LearnMarathi.Models
 @using LearnMarathi.Services
 @inject IVerbRepository Repository
+@inject IVerbTenseRepository TenseRepository
 @inject ISrsService Srs
 @inject IStreakService Streak
 @inject IJSRuntime JSRuntime
@@ -11,8 +12,8 @@
 
 <div style="min-height:100vh;background:@Theme.Ink;color:@Theme.Cream;font-family:@Theme.Sans;padding:24px 0 32px;">
 
-    <PageHead Title="Verbs" Marathi="क्रियापदे" Eyebrow="Lesson 06" Glyph="refresh" Compact="@(tab == "Drill")"
-              Blurb="The verb ending changes with who is speaking — and with their gender. This is the habit English never trains." />
+    <PageHead Title="Verbs" Marathi="क्रियापदे" Eyebrow="Grammar" Glyph="refresh" Compact="@(tab == "Drill")"
+              Blurb="The verb ending changes with who is speaking, and with their gender. This is the habit English never trains." />
 
     @if (isLoading)
     {
@@ -29,19 +30,25 @@
             }
         </div>
 
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 24px;">
+            <span class="eyebrow" style="margin-right:2px;">Tense</span>
+            @foreach (var t in Enum.GetValues<VerbTense>())
+            {
+                <span @onclick="() => SwitchTense(t)" class="chip @(tense == t ? "is-active" : "")">@t</span>
+            }
+        </div>
+
         @if (tab == "Table")
         {
-            <div style="display:flex;gap:8px;padding:12px 24px;overflow-x:auto;">
-                @foreach (var v in verbs)
-                {
-                    var active = selected?.Id == v.Id;
-                    <span @onclick="() => selected = v"
-                          class="chip @(active ? "is-active" : "")">@v.Infinitive</span>
-                }
+            <div style="padding:6px 0;">
+                <TopicPicker Label="Verb" Marathi="true" Selected="@(selected?.Id.ToString() ?? "")"
+                             Options="@verbs.Select(v => new TopicPicker.Option(v.Id.ToString(), v.Infinitive, v.EnglishTranslation)).ToList()"
+                             SelectedChanged="@(id => selected = verbs.First(v => v.Id.ToString() == id))" />
             </div>
 
             @if (selected != null)
             {
+                var forms = tenses.GetValueOrDefault(selected.Infinitive);
                 <div style="padding:10px 24px 24px;">
                     <div style="padding:18px;background:@Theme.Ink2;border-radius:16px;border:1px solid @(Theme.MutedDk + "30");">
                         <div style="display:flex;align-items:baseline;justify-content:space-between;">
@@ -53,22 +60,55 @@
                         </div>
 
                         <div style="margin-top:18px;padding-top:16px;border-top:1px solid @(Theme.MutedDk + "40");">
-                            <div style="font-family:@Theme.Mono;font-size:10px;letter-spacing:2px;color:@Theme.Muted;text-transform:uppercase;margin-bottom:12px;">Present habitual</div>
-                            @foreach (var p in Persons)
+                            <div style="font-family:@Theme.Mono;font-size:10px;letter-spacing:2px;color:@Theme.Muted;text-transform:uppercase;margin-bottom:12px;">@TableTitle(forms)</div>
+
+                            @if (tense == VerbTense.Present)
                             {
-                                var spoken = $"{p.Subject} {Conjugate(selected, p)}";
-                                <div @onclick="() => Speak(spoken)"
-                                     style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid @(Theme.MutedDk + "22");cursor:pointer;">
-                                    <div style="width:96px;font-family:@Theme.Mono;font-size:10px;letter-spacing:1px;color:@Theme.Muted;text-transform:uppercase;">@p.Label</div>
-                                    <div style="font-family:@Theme.Deva;font-size:19px;color:@Theme.Cream;flex:1;">@p.Subject @Conjugate(selected, p)</div>
-                                    <div style="font-family:@Theme.Mono;font-size:11px;color:@Theme.Gold;">-@p.Ending</div>
+                                @foreach (var p in VerbForms.PresentPersons)
+                                {
+                                    @Row(p.Label, $"{p.Subject} {selected.PresentStem + p.Ending}", "-" + p.Ending)
+                                }
+                            }
+                            else if (forms == null)
+                            {
+                                <div style="font-size:13px;color:@Theme.Muted;line-height:1.7;">
+                                    @selected.Infinitive works differently: you say <span style="font-family:@Theme.Deva;font-size:17px;color:@Theme.Cream;">मला समजले</span>, as in "it became clear to me". So it has no forms for each person.
                                 </div>
+                            }
+                            else if (tense == VerbTense.Future)
+                            {
+                                @foreach (var p in VerbForms.FuturePersons)
+                                {
+                                    @Row(p.Label, $"{p.Subject} {forms.Future[p.Form]}", "")
+                                }
+                            }
+                            else if (forms.FollowsThing)
+                            {
+                                @foreach (var thing in forms.Objects)
+                                {
+                                    @Row(VerbForms.GenderName(thing.G), $"मी {thing.Mr} {VerbForms.PastForm(forms, thing)}", "")
+                                }
+                                <div style="font-size:12px;color:@Theme.Muted;line-height:1.7;margin-top:12px;">
+                                    Whoever does it, the verb follows the thing. तो, ती and ते become त्याने, तिने and त्यांनी. तू adds -स and तुम्ही adds -त:
+                                    <span style="font-family:@Theme.Deva;font-size:15px;color:@Theme.Cream;">तू @forms.Objects[0].Mr @(forms.Past[0])स, तुम्ही @forms.Objects[0].Mr @(forms.Past[0])त</span>.
+                                </div>
+                            }
+                            else
+                            {
+                                @foreach (var p in VerbForms.PastPersons)
+                                {
+                                    @Row(p.Label, $"{p.Subject} {forms.PastStem + p.Ending}", "-" + p.Ending)
+                                }
                             }
                         </div>
                     </div>
 
                     <div style="margin-top:18px;padding:16px;border:1px solid @(Theme.MutedDk + "40");border-radius:12px;font-size:12px;color:@Theme.Muted;line-height:1.7;">
-                        Past and future tenses are not covered here yet. Marathi's past tense makes transitive verbs agree with the <em>object</em>, not the subject, which needs its own lesson rather than a row in this table.
+                        @TenseNote
+                        @if (tense != VerbTense.Present)
+                        {
+                            <div style="margin-top:8px;color:@Theme.MutedDk;">These forms have not been checked by a native speaker yet.</div>
+                        }
                     </div>
                 </div>
             }
@@ -82,7 +122,7 @@
 
                 <div @key="question" class="anim-slide-in" style="margin:22px 0;padding:26px 18px;background:@Theme.Ink2;border-radius:18px;border:1px solid @(Theme.MutedDk + "30");text-align:center;">
                     <div style="font-family:@Theme.Serif;font-size:28px;color:@Theme.Cream;line-height:1.2;">@question.Prompt</div>
-                    <div style="font-family:@Theme.Deva;font-size:20px;color:@Theme.Gold;margin-top:12px;">@question.Person.Subject …</div>
+                    <div style="font-family:@Theme.Deva;font-size:20px;color:@Theme.Gold;margin-top:12px;">@question.Lead …</div>
                 </div>
 
                 <div style="display:grid;gap:10px;">
@@ -97,7 +137,7 @@
                 @if (answered)
                 {
                     <div style="margin-top:18px;padding:14px 16px;border:1px solid @(Theme.MutedDk + "40");border-radius:12px;font-size:12px;color:@Theme.Muted;line-height:1.6;">
-                        @question.Person.Hint
+                        @question.Hint
                     </div>
                     <QuizNext Visible="true" OnClick="NextQuestion" />
                 }
@@ -109,28 +149,20 @@
 </div>
 
 @code {
-    private record Person(string Label, string Subject, string Ending, string EnglishSubject, string Hint);
-    private record Question(Verb Verb, Person Person, string Prompt, string Correct, List<string> Options);
+    private record Question(string Deck, string VerbId, string Prompt, string Lead, string Correct, List<string> Options, string Hint);
 
-    // Present habitual endings. The subject's gender decides between -तो and -ते for मी and तू.
-    private static readonly Person[] Persons =
+    private static string DeckFor(VerbTense t) => t switch
     {
-        new("I (m)",        "मी",     "तो",   "I",        "मी takes -तो when the speaker is male."),
-        new("I (f)",        "मी",     "ते",   "I",        "मी takes -ते when the speaker is female."),
-        new("You (m, inf)", "तू",     "तोस",  "You",      "तू adds -स on top of the gendered ending."),
-        new("You (f, inf)", "तू",     "तेस",  "You",      "तू adds -स on top of the gendered ending."),
-        new("He",           "तो",     "तो",   "He",       "Masculine third person → -तो."),
-        new("She",          "ती",     "ते",   "She",      "Feminine third person → -ते."),
-        new("We",           "आम्ही",  "तो",   "We",       "आम्ही takes -तो regardless of gender."),
-        new("You (formal)", "तुम्ही", "ता",   "You",      "तुम्ही → -ता. This is the polite form."),
-        new("They",         "ते",     "तात",  "They",     "Plural → -तात."),
+        VerbTense.Past => VerbForms.PastDeck,
+        VerbTense.Future => VerbForms.FutureDeck,
+        _ => "verbs"
     };
 
-    private const string Deck = "verbs";
-
     private List<Verb> verbs = new();
+    private Dictionary<string, VerbTenses> tenses = new();
     private Verb? selected;
     private string tab = "Table";
+    private VerbTense tense;
     private bool isLoading = true;
 
     private Question? question;
@@ -139,14 +171,34 @@
     private int score;
     private readonly Random rng = new();
 
+    private string TenseNote => tense switch
+    {
+        VerbTense.Past => "Marathi has two kinds of past. Verbs like जाणे follow the person: मी गेलो, ती गेली. Verbs like खाणे follow the thing: मी आंबा खाल्ला, मी पोळी खाल्ली, even if a man is speaking. Everyday speech often says -लं for -ले (केलं for केले).",
+        VerbTense.Future => "He and she share one form. For मी, people say both -ईन and -एन (करीन, करेन). The आम्ही form also means let's: चला, जाऊ.",
+        _ => "The present habitual is what you do in general. मी and तू change with your gender. Past and future are under Tense above."
+    };
+
+    private string TableTitle(VerbTenses? forms) => tense switch
+    {
+        VerbTense.Present => "Present habitual",
+        VerbTense.Future => "Future",
+        _ => forms == null ? "Past" : forms.FollowsThing ? "Past · follows the thing" : "Past · follows the person"
+    };
+
+    private RenderFragment Row(string label, string spoken, string tail) => @<div @onclick="() => Speak(spoken)"
+         style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid @(Theme.MutedDk + "22");cursor:pointer;">
+        <div style="width:96px;flex-shrink:0;font-family:@Theme.Mono;font-size:10px;letter-spacing:1px;color:@Theme.Muted;text-transform:uppercase;">@label</div>
+        <div style="font-family:@Theme.Deva;font-size:19px;color:@Theme.Cream;flex:1;">@spoken</div>
+        <div style="font-family:@Theme.Mono;font-size:11px;color:@Theme.Gold;">@tail</div>
+    </div>;
+
     protected override async Task OnInitializedAsync()
     {
         verbs = (await Repository.GetAllAsync()).ToList();
+        tenses = (await TenseRepository.GetAllAsync()).ToDictionary(t => t.Infinitive);
         selected = verbs.FirstOrDefault();
         isLoading = false;
     }
-
-    private static string Conjugate(Verb v, Person p) => v.PresentStem + p.Ending;
 
     private async Task SwitchTab(string t)
     {
@@ -154,35 +206,96 @@
         if (t == "Drill" && question == null) await NextQuestion();
     }
 
+    private async Task SwitchTense(VerbTense t)
+    {
+        tense = t;
+        question = null;
+        if (tab == "Drill") await NextQuestion();
+    }
+
     private async Task NextQuestion()
     {
-        if (verbs.Count == 0) return;
+        var pool = tense == VerbTense.Present ? verbs : verbs.Where(v => tenses.ContainsKey(v.Infinitive)).ToList();
+        if (pool.Count == 0) return;
 
-        var due = await Srs.GetDueIdsAsync(Deck, verbs.Select(v => v.Id.ToString()), Math.Max(5, verbs.Count / 3));
-        var pickId = due.Count > 0 ? due[rng.Next(due.Count)] : verbs[rng.Next(verbs.Count)].Id.ToString();
-        var verb = verbs.First(v => v.Id.ToString() == pickId);
-        var person = Persons[rng.Next(Persons.Length)];
+        var deck = DeckFor(tense);
+        var due = await Srs.GetDueIdsAsync(deck, pool.Select(v => v.Id.ToString()), Math.Max(5, pool.Count / 3));
+        var pickId = due.Count > 0 ? due[rng.Next(due.Count)] : pool[rng.Next(pool.Count)].Id.ToString();
+        var verb = pool.First(v => v.Id.ToString() == pickId);
 
-        var correct = Conjugate(verb, person);
-        // Distractors are the same verb under other endings — the confusion that actually matters.
-        var opts = Persons.Select(p => Conjugate(verb, p))
-                          .Distinct()
-                          .Where(f => f != correct)
-                          .OrderBy(_ => rng.Next())
-                          .Take(3)
-                          .Append(correct)
-                          .OrderBy(_ => rng.Next())
-                          .ToList();
-
-        var prompt = $"{person.EnglishSubject} {StripTo(verb.EnglishTranslation)}";
-        question = new Question(verb, person, prompt, correct, opts);
+        question = tense switch
+        {
+            VerbTense.Past => PastQuestion(verb, tenses[verb.Infinitive]),
+            VerbTense.Future => FutureQuestion(verb, tenses[verb.Infinitive]),
+            _ => PresentQuestion(verb)
+        };
         answered = false;
         chosen = "";
         StateHasChanged();
     }
 
+    // The label says I (m) or I (f), since मी वाचतो and मी वाचते cannot be told apart from "I read".
+    private Question PresentQuestion(Verb verb)
+    {
+        var person = VerbForms.PresentPersons[rng.Next(VerbForms.PresentPersons.Length)];
+        var correct = verb.PresentStem + person.Ending;
+        var english = tenses.TryGetValue(verb.Infinitive, out var t) ? t.En : StripTo(verb.EnglishTranslation);
+        var said = person.Label is "He" or "She" ? ThirdPerson(english) : english;
+        // Distractors are the same verb under other endings, the confusion that actually matters.
+        var all = VerbForms.PresentPersons.Select(p => verb.PresentStem + p.Ending);
+        return new Question(DeckFor(VerbTense.Present), verb.Id.ToString(), $"{person.Label} {said}", person.Subject, correct, OptionsFor(correct, all), person.Hint);
+    }
+
+    private Question PastQuestion(Verb verb, VerbTenses t)
+    {
+        var deck = DeckFor(VerbTense.Past);
+        if (!t.FollowsThing)
+        {
+            var person = VerbForms.PastPersons[rng.Next(VerbForms.PastPersons.Length)];
+            var correct = t.PastStem + person.Ending;
+            return new Question(deck, verb.Id.ToString(), $"{person.Label} {t.PastEn}", person.Subject, correct,
+                OptionsFor(correct, VerbForms.PastPersons.Select(p => t.PastStem + p.Ending)), person.Hint);
+        }
+
+        var subject = VerbForms.ThingSubjects[rng.Next(VerbForms.ThingSubjects.Length)];
+        var thing = t.Objects[rng.Next(t.Objects.Count)];
+        var agreeing = VerbForms.PastForm(t, thing);
+        var form = VerbForms.PastForm(t, thing, subject);
+        var forms = t.Past.Select(f => f + subject.Suffix).ToList();
+        // The wrong answers an English speaker reaches for: खाल्लो after मी, which is not a word, and खाल्ला after तू, missing its -स.
+        if (subject.Subject == "मी") forms.Add(t.Past[0][..^1] + "ो");
+        else if (subject.Suffix.Length > 0) forms.Add(agreeing);
+        var hint = $"{thing.Mr} is {VerbForms.GenderName(thing.G)}, so {agreeing}, whoever did it."
+                 + (subject.Subject != subject.Plain ? $" {subject.Plain} becomes {subject.Subject} in this past." : "")
+                 + (subject.Suffix.Length > 0 ? $" {subject.Subject} adds -{subject.Suffix}: {form}." : "");
+        return new Question(deck, verb.Id.ToString(), $"{subject.English} {thing.En}", $"{subject.Subject} {thing.Mr}", form, OptionsFor(form, forms), hint);
+    }
+
+    private Question FutureQuestion(Verb verb, VerbTenses t)
+    {
+        var person = VerbForms.FuturePersons[rng.Next(VerbForms.FuturePersons.Length)];
+        var correct = t.Future[person.Form];
+        return new Question(DeckFor(VerbTense.Future), verb.Id.ToString(), $"{person.Label} will {t.En}", person.Subject, correct, OptionsFor(correct, t.Future), person.Hint);
+    }
+
+    private List<string> OptionsFor(string correct, IEnumerable<string> forms) =>
+        forms.Distinct()
+             .Where(f => f != correct)
+             .OrderBy(_ => rng.Next())
+             .Take(3)
+             .Append(correct)
+             .OrderBy(_ => rng.Next())
+             .ToList();
+
     private static string StripTo(string infinitive) =>
         infinitive.StartsWith("to ") ? infinitive[3..] : infinitive;
+
+    private static string ThirdPerson(string english)
+    {
+        var parts = english.Split(' ', 2);
+        var verb = parts[0].EndsWith('o') ? parts[0] + "es" : parts[0] + "s";
+        return parts.Length == 2 ? $"{verb} {parts[1]}" : verb;
+    }
 
     private string AnswerState(string opt)
     {
@@ -199,9 +312,9 @@
         var correct = opt == question.Correct;
         if (correct) score++;
         await JSRuntime.InvokeVoidAsync("lmHaptic", correct ? "success" : "error");
-        await Srs.RecordAsync(Deck, question.Verb.Id.ToString(), correct);
+        await Srs.RecordAsync(question.Deck, question.VerbId, correct);
         await Streak.TouchAsync();
-        await Speak(question.Person.Subject + " " + question.Correct);
+        await Speak(question.Lead + " " + question.Correct);
     }
 
     private async Task Speak(string text) => await JSRuntime.InvokeVoidAsync("speakMarathi", text);

@@ -14,6 +14,32 @@ public class CommuteEpisode
 
     public string AudioUrl => $"audio/commute/{Id}.mp3";
     public string TimingUrl => $"audio/commute/{Id}.json";
+    public string RecallAudioUrl => $"audio/commute/{Id}-recall.mp3";
+    public string RecallTimingUrl => $"audio/commute/{Id}-recall.json";
+
+    /// <summary>A mix track has no episode of its own; it only exists as recall audio.</summary>
+    public bool IsMix => Id.StartsWith("mix-");
+}
+
+/// <summary>audio/commute/recall.json: which recall tracks were built, with their durations.</summary>
+public class RecallIndex
+{
+    public Dictionary<string, double> Episodes { get; set; } = new();
+    public List<RecallMix> Mixes { get; set; } = new();
+}
+
+public class RecallMix
+{
+    public string Id { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
+    public double Duration { get; set; }
+}
+
+/// <summary>One prompt of a recall track. Hint is what the audio adds after the English, often empty.</summary>
+public class RecallLine : CommuteLine
+{
+    public string Episode { get; set; } = string.Empty;
+    public string Hint { get; set; } = string.Empty;
 }
 
 public class CommuteSpeaker
@@ -49,9 +75,13 @@ public class CommuteTiming
 {
     public double Duration { get; set; }
     public List<CommuteSegment> Segments { get; set; } = new();
+    /// <summary>Recall tracks only: the prompts that segment line numbers point into.</summary>
+    public List<RecallLine> Lines { get; set; } = new();
 }
 
-/// <summary>Phase is cue, full, slow, english or repeat; Line is -1 for spoken cues.</summary>
+/// <summary>
+/// Phase is cue, full, slow, english or repeat (recall tracks: cue, ask or answer); Line is -1 for spoken cues.
+/// </summary>
 public class CommuteSegment
 {
     public double T { get; set; }

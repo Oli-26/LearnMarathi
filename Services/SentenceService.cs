@@ -15,6 +15,9 @@ public record SentenceCard(SentenceLine Line, SentenceTask Task, List<string> Op
     public string Blank { get; init; } = "";
     public bool IsNew { get; init; }
 
+    /// <summary>A gap whose options are all forms of one verb, so it tests the ending and not the meaning.</summary>
+    public bool IsForm { get; init; }
+
     /// <summary>Second go at a line just introduced; not spaced recall, so it skips the SRS.</summary>
     public bool IsPractice { get; init; }
     public bool IsRetry { get; init; }
@@ -46,6 +49,7 @@ public partial class SentenceService : ISentenceService
     private const int MinNewPerSession = 3;
     // Building a longer line straight after first reading it is a memory test, not practice.
     private const int MaxBuildWordsWhenNew = 6;
+    private const int MinWrongForms = 2;
     private static readonly TimeSpan RecentWindow = TimeSpan.FromHours(24);
 
     // What a word adds to a line's score. A starred word beats a line of four ordinary ones, even after two unknowns.
@@ -66,13 +70,19 @@ public partial class SentenceService : ISentenceService
     private readonly IHardWordsService _hard;
     private readonly ISrsService _srs;
     private readonly IGlossaryService _glossary;
+    private readonly IVerbRepository _verbs;
+    private readonly IVerbTenseRepository _tenses;
 
     private List<SentenceLine>? _pool;
     private readonly Dictionary<string, List<string>> _formsByPos = new();
+    private Dictionary<string, VerbFamily> _families = new();
 
     public SentenceService(ISentenceRepository drills, IPhraseRepository phrases, ICommuteRepository commute, IStoryRepository stories, ILineRepository lines,
-        IComprehensionService comprehension, IReviewService review, IHardWordsService hard, ISrsService srs, IGlossaryService glossary)
+        IComprehensionService comprehension, IReviewService review, IHardWordsService hard, ISrsService srs, IGlossaryService glossary,
+        IVerbRepository verbs, IVerbTenseRepository tenses)
     {
+        _verbs = verbs;
+        _tenses = tenses;
         _drills = drills;
         _phrases = phrases;
         _commute = commute;
@@ -211,6 +221,7 @@ public partial class SentenceService : ISentenceService
         {
             if (PickBlank(s) is { } blank)
             {
+                if (await FormCardAsync(s, blank) is { } formCard) return formCard;
                 var words = await WrongWordsAsync(line, blank, 3, knownForms);
                 words.Add(blank);
                 return new SentenceCard(line, task, Shuffled(words), s.Words) { Blank = blank };
@@ -225,10 +236,55 @@ public partial class SentenceService : ISentenceService
         return new SentenceCard(line, task, MeaningOptions(line), s.Words);
     }
 
-    /// <summary>Hard words first, then recent ones, then the rest; blanking आहे or मी tests little. A word repeated in the line would give away its own gap.</summary>
-    private static string? PickBlank(Scored s) =>
+    /// <summary>
+    /// Asks for the right form of the verb in the gap, or null if the line cannot show which is right. A past that follows
+    /// the thing needs that thing named just before it, uninflected: in आजीने विचारलं, the word before is who asked.
+    /// </summary>
+    private async Task<SentenceCard?> FormCardAsync(Scored s, string blank)
+    {
+        if (!_families.TryGetValue(blank, out var family)) return null;
+        // The same spelling can be another word: आले is also ginger.
+        if ((await _glossary.FindAsync(blank))?.Base != family.Infinitive) return null;
+        if (VerbForms.IsIdiom(blank) || !VerbForms.IsPlainWeForm(family, blank, s.Line.Tokens)) return null;
+
+        var at = s.Line.Tokens.IndexOf(blank);
+        var before = at > 0 ? s.Line.Tokens[at - 1] : null;
+        var after = at + 1 < s.Line.Tokens.Count ? s.Line.Tokens[at + 1] : null;
+        if (await IsInLongerVerbAsync(family, before, after)) return null;
+
+        string? thing = null;
+        if (family.FollowsThing)
+        {
+            thing = before;
+            if (thing == null || thing.EndsWith("ने") || thing.EndsWith("नी")) return null;
+            if (await _glossary.PosAsync(thing) != "noun" || (await _glossary.FindAsync(thing))?.Base != null) return null;
+        }
+
+        var wrong = VerbForms.WrongForms(family, blank, s.Line.Tokens);
+        if (wrong.Count < MinWrongForms) return null;
+
+        var line = s.Line.Note.Length > 0 ? s.Line : s.Line with { Note = VerbForms.FormNote(family, blank, thing) };
+        return new SentenceCard(line, SentenceTask.Gap, Shuffled(Shuffled(wrong).Take(3).Append(blank)), s.Words) { Blank = blank, IsForm = true };
+    }
+
+    /// <summary>
+    /// True when the word is one piece of a longer verb, where its ending is not free to change: जाता येईल is "can go", and
+    /// प्यायला जाऊया is "go to drink". Only a form of "to be" may follow, as in बोललो आहे.
+    /// </summary>
+    private async Task<bool> IsInLongerVerbAsync(VerbFamily family, string? before, string? after)
+    {
+        if (before != null && (await _glossary.PosAsync(before) == "verb" || (family.Infinitive == "येणे" && before.EndsWith("ता")))) return true;
+        if (after == null || await _glossary.PosAsync(after) != "verb") return false;
+        return (await _glossary.FindAsync(after))?.Base != "असणे" && after != "असणे";
+    }
+
+    /// <summary>
+    /// Hard words first, then recent ones, then the rest, with verbs ahead of their rank since their endings are worth
+    /// testing; blanking आहे or मी tests little. A word repeated in the line would give away its own gap.
+    /// </summary>
+    private string? PickBlank(Scored s) =>
         s.Words.Known.Where(w => s.Line.Tokens.Count(t => t == w.Form) == 1)
-                     .OrderBy(w => (w.Hard ? 0 : w.Recent ? 2 : 4) + (w.Function ? 1 : 0))
+                     .OrderBy(w => (w.Hard ? 0 : w.Recent ? 2 : 4) + (w.Function ? 1 : 0) - (_families.ContainsKey(w.Form) ? 1 : 0))
                      .ThenBy(_ => Random.Shared.Next())
                      .Select(w => w.Form)
                      .FirstOrDefault();
@@ -335,6 +391,7 @@ public partial class SentenceService : ISentenceService
             forms.Add(form);
         }
 
+        _families = VerbForms.Families(await _verbs.GetAllAsync(), await _tenses.GetAllAsync());
         _pool = lines.Values.ToList();
         return _pool;
     }

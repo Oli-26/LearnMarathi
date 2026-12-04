@@ -36,21 +36,19 @@
                 @foreach (var m in new[] { Mastery.Learning, Mastery.Known, Mastery.New })
                 {
                     var active = masteryFilter == m;
-                    <div @onclick="() => masteryFilter = active ? null : m"
+                    <div @onclick="() => { masteryFilter = active ? null : m; shown = ShowMore.PageSize; }"
                          style="padding:12px 10px;border-radius:12px;cursor:pointer;border:1px solid @(active ? MasteryColor(m) : Theme.MutedDk + "40");background:@(active ? MasteryColor(m) + "18" : Theme.Ink2);">
                         <div style="font-family:@Theme.Serif;font-size:28px;line-height:1;color:@MasteryColor(m);">@items.Count(i => i.Mastery == m)</div>
-                        <div style="font-family:@Theme.Mono;font-size:9px;letter-spacing:1.5px;color:@Theme.Muted;text-transform:uppercase;margin-top:6px;">@m</div>
+                        <div style="font-family:@Theme.Mono;font-size:11px;letter-spacing:1px;color:@Theme.Muted;text-transform:uppercase;margin-top:6px;">@m</div>
                     </div>
                 }
             </div>
 
-            <div style="display:flex;gap:8px;padding:12px 24px;overflow-x:auto;">
-                @foreach (var c in categories.Prepend("All"))
-                {
-                    var active = category == c;
-                    <span @onclick="() => category = c"
-                          class="chip @(active ? "is-active" : "")">@c</span>
-                }
+            <div style="padding-top:12px;">
+                <TopicPicker Options="TopicOptions" Selected="@category" SelectedChanged="SelectTopic" />
+            </div>
+            <div style="padding:8px 24px 0;">
+                <input class="field" type="search" placeholder="Search your words" value="@search" @oninput="Search" />
             </div>
 
             <div style="padding:4px 24px 24px;">
@@ -58,10 +56,11 @@
                 {
                     <div style="padding:30px 0;text-align:center;font-size:13px;color:@Theme.Muted;">Nothing here yet.</div>
                 }
-                @foreach (var w in Visible)
+                @foreach (var w in Visible.Take(shown))
                 {
                     @WordRowView(w, false)
                 }
+                <ShowMore Shown="@Math.Min(shown, Visible.Count())" Total="Visible.Count()" OnClick="() => shown += ShowMore.PageSize" />
             </div>
         }
         else
@@ -209,21 +208,44 @@
             .ToList();
 
     private Dictionary<string, string> taughtBy = new();
+    private string search = "";
+    private int shown = ShowMore.PageSize;
+
+    private List<TopicPicker.Option> TopicOptions => categories
+        .Select(c => new TopicPicker.Option(c, c, $"{items.Count(i => i.Category == c)}"))
+        .Prepend(new TopicPicker.Option("All", "All", $"{items.Count}"))
+        .ToList();
+
+    private void SelectTopic(string topic)
+    {
+        category = topic;
+        shown = ShowMore.PageSize;
+    }
+
+    private void Search(ChangeEventArgs e)
+    {
+        search = (e.Value?.ToString() ?? "").Trim();
+        shown = ShowMore.PageSize;
+    }
 
     private IEnumerable<WordRow> Visible => items
         .Where(i => masteryFilter == null || i.Mastery == masteryFilter)
         .Where(i => category == "All" || i.Category == category)
+        .Where(i => search.Length == 0
+            || i.Marathi.Contains(search, StringComparison.OrdinalIgnoreCase)
+            || i.English.Contains(search, StringComparison.OrdinalIgnoreCase)
+            || i.Pronunciation.Contains(search, StringComparison.OrdinalIgnoreCase))
         .OrderBy(i => i.Mastery switch { Mastery.Learning => 0, Mastery.Known => 1, _ => 2 })
         .ThenBy(i => i.Correct + i.Wrong == 0 ? 1.0 : (double)i.Correct / (i.Correct + i.Wrong))
         .ThenBy(i => i.Order);
 
-    private RenderFragment WordRowView(WordRow w, bool inHardList) => @<div @onclick="() => Speak(w.Marathi)"
+    private RenderFragment WordRowView(WordRow w, bool inHardList) => @<div @key="w" @onclick="() => Speak(w.Marathi)"
          style="display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid @(Theme.MutedDk + "30");cursor:pointer;">
         <div style="width:4px;align-self:stretch;border-radius:2px;background:@MasteryColor(w.Mastery);"></div>
         <div style="flex:1;min-width:0;">
             <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
                 <span style="font-family:@Theme.Deva;font-size:22px;color:@Theme.Cream;line-height:1.3;">@w.Marathi</span>
-                <span style="font-family:@Theme.Mono;font-size:11px;color:@Theme.Muted;font-style:italic;">@w.Pronunciation</span>
+                <span style="font-family:@Theme.Mono;font-size:12px;color:@Theme.Muted;">@w.Pronunciation</span>
             </div>
             <div style="font-size:13px;color:@Theme.Muted;margin-top:2px;">@w.English</div>
             @if (taughtBy.TryGetValue(w.Marathi, out var teacher))

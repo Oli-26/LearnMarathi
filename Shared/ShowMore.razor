@@ -1,0 +1,16 @@
+@* The foot of a paged list: how much is showing, and a button for the next page. *@
+@if (Total > Shown)
+{
+    <div style="padding:16px 0 4px;">
+        <div @onclick="OnClick" class="btn btn-ghost">Show @Math.Min(PageSize, Total - Shown) more</div>
+        <div style="font-size:12px;color:@Theme.Muted;text-align:center;margin-top:8px;">Showing @Shown of @Total</div>
+    </div>
+}
+
+@code {
+    public const int PageSize = 30;
+
+    [Parameter] public int Shown { get; set; }
+    [Parameter] public int Total { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+}

@@ -3,31 +3,13 @@
 @using LearnMarathi.Models
 @using Microsoft.JSInterop
 @inject IPhraseRepository Repository
-@inject NavigationManager NavigationManager
 @inject IJSRuntime JSRuntime
 
 <PageTitle>Phrases · Learn Marathi</PageTitle>
 
 <div style="min-height:100vh;background:@Theme.Ink;color:@Theme.Cream;font-family:@Theme.Sans;padding:24px 0 32px;">
-    <div style="padding:4px 20px 0;display:flex;align-items:center;justify-content:space-between;">
-        <span @onclick='() => Nav("/")' style="cursor:pointer;display:inline-flex;">
-            <Icon Name="arrow-left" Size="20" Color="@Theme.Cream" />
-        </span>
-        <span style="font-family:@Theme.Mono;font-size:10px;letter-spacing:2px;color:@Theme.Muted;text-transform:uppercase;">Lesson 03</span>
-        <Icon Name="sparkle" Size="18" Color="@Theme.Gold" />
-    </div>
-
-    <div style="padding:18px 24px 0;">
-        <div style="font-family:@Theme.Serif;font-size:36px;line-height:1;color:@Theme.Cream;letter-spacing:-1px;">Phrases</div>
-        <div style="font-family:@Theme.Deva;font-size:24px;color:@Theme.Gold;margin-top:6px;">वाक्ये</div>
-        <div style="font-family:@Theme.Sans;font-size:12px;color:@Theme.Muted;margin-top:14px;line-height:1.6;font-style:italic;max-width:300px;">
-            "Learning multi-word chunks beats word-by-word." — sorted by frequency.
-        </div>
-    </div>
-
-    <div style="margin:24px 24px 0;">
-        <Warli Width="100%" Height="14" Color="@Theme.Gold" Opacity="0.6" />
-    </div>
+    <PageHead Title="Phrases" Marathi="वाक्ये" Eyebrow="Words" Glyph="sparkle"
+              Blurb="Whole chunks, most common first. Tap any word for its meaning." />
 
     @if (isLoading)
     {
@@ -35,39 +17,32 @@
     }
     else
     {
-        @* Category chips *@
-        <div style="display:flex;gap:8px;padding:18px 24px;overflow-x:auto;">
-            @{ var cats = new[] { "All" }.Concat(categories).ToArray(); }
-            @foreach (var c in cats)
-            {
-                var active = selectedCategory == c;
-                <span @onclick="() => selectedCategory = c"
-                      class="chip @(active ? "is-active" : "")">@c</span>
-            }
+        <div style="padding-top:18px;">
+            <TopicPicker Options="TopicOptions" Selected="@selectedCategory" SelectedChanged="SelectTopic" />
+        </div>
+        <div style="padding:8px 24px 0;">
+            <input class="field" type="search" placeholder="Search phrases" value="@search" @oninput="Search" />
         </div>
 
-        <div style="padding:4px 24px 24px;">
-            @foreach (var p in GetSorted())
+        <div style="padding:4px 16px 24px;">
+            @if (!GetSorted().Any())
             {
-                <div style="margin:18px 0;padding:18px;background:@Theme.Ink2;border-radius:14px;border:1px solid @(Theme.MutedDk + "30");position:relative;overflow:hidden;">
-                    <div style="position:absolute;top:14px;right:14px;display:flex;gap:6px;">
-                        @{ int tier = Math.Min(3, Math.Max(1, 6 - p.Frequency)); }
-                        @for (int j = 0; j < 3; j++)
-                        {
-                            <div style="width:6px;height:6px;border-radius:50%;background:@(j < tier ? Theme.Gold : Theme.MutedDk + "60");"></div>
-                        }
+                <div style="padding:30px 0;text-align:center;font-size:13px;color:@Theme.Muted;">No phrases match.</div>
+            }
+            @foreach (var p in GetSorted().Take(shown))
+            {
+                <div @key="p.Id" class="card" style="margin-top:10px;padding:14px 10px 14px 16px;display:flex;align-items:center;gap:8px;">
+                    <div style="flex:1;min-width:0;">
+                        <div style="font-family:@Theme.Deva;font-size:24px;color:@Theme.Cream;line-height:1.6;"><TapWords Text="@p.MarathiPhrase" Context="@p.EnglishTranslation" /></div>
+                        <div style="font-family:@Theme.Mono;font-size:12px;color:@Theme.Muted;margin-top:4px;line-height:1.5;">@p.Pronunciation</div>
+                        <div style="font-family:@Theme.Serif;font-size:18px;color:@Theme.Gold;margin-top:8px;">@p.EnglishTranslation</div>
                     </div>
-                    <div style="font-family:@Theme.Deva;font-size:26px;color:@Theme.Cream;line-height:1.3;padding-right:60px;"><TapWords Text="@p.MarathiPhrase" Context="@p.EnglishTranslation" /></div>
-                    <div style="font-family:@Theme.Mono;font-size:11px;color:@Theme.Muted;font-style:italic;margin-top:6px;">@p.Pronunciation</div>
-                    <div style="margin-top:14px;padding-top:14px;border-top:1px solid @(Theme.MutedDk + "40");display:flex;align-items:center;justify-content:space-between;">
-                        <span style="font-family:@Theme.Serif;font-size:18px;color:@Theme.Gold;">@p.EnglishTranslation</span>
-                        <span @onclick="() => Speak(p.MarathiPhrase)" style="cursor:pointer;display:inline-flex;padding:6px;">
-                            <Icon Name="speaker" Size="18" Color="@Theme.Cream" />
-                        </span>
-                    </div>
-                    <div style="font-family:@Theme.Mono;font-size:9px;color:@Theme.MutedDk;letter-spacing:1.5px;text-transform:uppercase;margin-top:10px;">@p.Category</div>
+                    <span @onclick="() => Speak(p.MarathiPhrase)" class="tap" title="Hear it" style="width:44px;height:44px;border-radius:50%;border:1px solid @Theme.Gold;flex-shrink:0;">
+                        <Icon Name="speaker" Size="16" Color="@Theme.Gold" />
+                    </span>
                 </div>
             }
+            <ShowMore Shown="@Math.Min(shown, GetSorted().Count())" Total="GetSorted().Count()" OnClick="() => shown += ShowMore.PageSize" />
         </div>
     }
 
@@ -87,10 +62,32 @@
         isLoading = false;
     }
 
-    private IEnumerable<Phrase> GetSorted()
+    private string search = "";
+    private int shown = ShowMore.PageSize;
+
+    private List<TopicPicker.Option> TopicOptions => categories
+        .Select(c => new TopicPicker.Option(c, c, $"{phrases.Count(p => p.Category == c)}"))
+        .Prepend(new TopicPicker.Option("All", "All", $"{phrases.Count()}"))
+        .ToList();
+
+    private IEnumerable<Phrase> GetSorted() => phrases
+        .Where(p => selectedCategory == "All" || p.Category == selectedCategory)
+        .Where(p => search.Length == 0
+            || p.MarathiPhrase.Contains(search, StringComparison.OrdinalIgnoreCase)
+            || p.EnglishTranslation.Contains(search, StringComparison.OrdinalIgnoreCase)
+            || p.Pronunciation.Contains(search, StringComparison.OrdinalIgnoreCase))
+        .OrderBy(p => p.Frequency).ThenBy(p => p.Id);
+
+    private void SelectTopic(string topic)
     {
-        var filtered = selectedCategory == "All" ? phrases : phrases.Where(p => p.Category == selectedCategory);
-        return filtered.OrderBy(p => p.Frequency).ThenBy(p => p.Id);
+        selectedCategory = topic;
+        shown = ShowMore.PageSize;
+    }
+
+    private void Search(ChangeEventArgs e)
+    {
+        search = (e.Value?.ToString() ?? "").Trim();
+        shown = ShowMore.PageSize;
     }
 
     private async Task Speak(string text)
@@ -98,6 +95,4 @@
         if (string.IsNullOrWhiteSpace(text)) return;
         await JSRuntime.InvokeVoidAsync("speakMarathi", text);
     }
-
-    private void Nav(string url) => NavigationManager.NavigateTo(url);
 }

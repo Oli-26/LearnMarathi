@@ -7,6 +7,8 @@
 @inject IStoryRepository Repo
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JSRuntime
+@using LearnMarathi.Services
+@inject IGlossaryService Glossary
 
 <PageTitle>Stories · Learn Marathi</PageTitle>
 
@@ -19,7 +21,8 @@
         @foreach (var level in stories.GroupBy(s => s.Level).OrderBy(g => g.Key))
         {
             <div style="padding:26px 24px 0;">
-                <div class="eyebrow">Level @level.Key · @LevelNote(level.Key)</div>
+                <div class="eyebrow" style="line-height:1.6;">Level @level.Key · @LevelNote(level.Key)</div>
+                <div style="font-size:12px;color:@Theme.Muted;margin-top:2px;">@level.Count(s => read.ContainsKey(s.Id)) of @level.Count() read</div>
                 @foreach (var s in level)
                 {
                     var done = read.ContainsKey(s.Id);
@@ -164,6 +167,8 @@
         _ => "a proper story"
     };
 
+    protected override void OnInitialized() => Glossary.Opened += OnWordOpened;
+
     protected override async Task OnParametersSetAsync()
     {
         if (loadedId == Id) return;
@@ -209,6 +214,15 @@
         StateHasChanged();
     }
 
+    // The word sheet is taking over the voice, so this stops the loop without stopping the sound. activeLine stays, to resume from there.
+    private void OnWordOpened(WordTap _)
+    {
+        if (!reading) return;
+        reading = false;
+        readRun++;
+        StateHasChanged();
+    }
+
     private async Task StopReadingAsync()
     {
         if (!reading) return;
@@ -229,6 +243,7 @@
 
     public void Dispose()
     {
+        Glossary.Opened -= OnWordOpened;
         if (!reading) return;
         reading = false;
         _ = JSRuntime.InvokeVoidAsync("lmStopSpeaking").AsTask();

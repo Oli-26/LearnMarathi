@@ -1,4 +1,5 @@
 @page "/review"
+@implements IDisposable
 @using LearnMarathi.Services
 @using LearnMarathi.Data
 @using LearnMarathi.Models
@@ -13,6 +14,7 @@
 @inject IJSRuntime JSRuntime
 @inject IPrefsService Prefs
 @inject ISentenceService SentenceSvc
+@inject IGlossaryService Glossary
 
 <PageTitle>Review · Learn Marathi</PageTitle>
 
@@ -206,7 +208,7 @@
                                 <div style="font-family:@Theme.Mono;font-size:11px;color:@Theme.Muted;font-style:italic;margin-top:10px;">@current.Pronunciation</div>
                             }
                             <div style="margin-top:10px;display:flex;justify-content:center;align-items:center;gap:14px;">
-                                <span @onclick="() => Speak(current.Front)" class="tap">
+                                <span @onclick="Replay" class="tap">
                                     <Icon Name="speaker" Size="18" Color="@Theme.Muted" />
                                 </span>
                                 @if (answered)
@@ -292,6 +294,9 @@
     private bool talk;
     // Silence or a mishear gets one automatic retry before waiting for a tap, so the mic never loops on its own.
     private int autoRetries;
+    // Set by replaying or looking up a word on an answered card: moving on by itself would cut that sound off.
+    private bool stayOnCard;
+    private bool left;
 
     private List<ReviewCard> queue = new();
     private List<ReviewCard> allCards = new();
@@ -351,6 +356,10 @@
 
     private LearnKind? Learning => Learn switch { "words" => LearnKind.Words, "phrases" => LearnKind.Phrases, _ => null };
 
+    protected override void OnInitialized() => Glossary.Opened += OnWordOpened;
+
+    private void OnWordOpened(WordTap _) => stayOnCard = true;
+
     // Same component serves review, the hard drill, learn mode and goals, so reload whenever the query changes.
     protected override async Task OnParametersSetAsync()
     {
@@ -406,13 +415,14 @@
         started = total > 0;
         if (total == 0 && TestDef == null) await LoadNextStepsAsync();
         isLoading = false;
-        if (total > 0) await LoadCard();
+        if (total > 0) LoadCard();
     }
 
-    private async Task LoadCard()
+    private void LoadCard()
     {
         current = queue[index];
         mode = PickMode(current);
+        stayOnCard = false;
         answered = false;
         chosen = "";
         listening = false;
@@ -420,15 +430,13 @@
         pendingSayWrong = false;
         sayMessage = null;
         heard = new();
-        if (current.IsNew)
-        {
-            await Speak(current.Front);
-            return;
-        }
+        if (!current.IsNew) BuildOptions();
 
-        BuildOptions();
-        if (mode == ReviewMode.Listen) await Speak(current.Front);
-        if (mode == ReviewMode.Say && talk)
+        // Shown first and not waited on. When moving on by itself nothing else renders until this handler ends,
+        // so awaiting the word here plays it over the old card and then shows the new one in silence.
+        StateHasChanged();
+        if (current.IsNew || mode == ReviewMode.Listen) _ = Speak(current.Front);
+        if (!current.IsNew && mode == ReviewMode.Say && talk)
         {
             autoRetries = 1;
             _ = InvokeAsync(() => AutoListenAsync(index));
@@ -439,7 +447,7 @@
     {
         // A beat after the card appears, so the mic does not catch the end of the previous answer being read out.
         await Task.Delay(500);
-        if (index == forIndex && mode == ReviewMode.Say && !answered && !listening) await ListenForAnswer();
+        if (!left && index == forIndex && mode == ReviewMode.Say && !answered && !listening) await ListenForAnswer();
         // Started from code, not a tap, so nothing else re-renders once it has moved on.
         StateHasChanged();
     }
@@ -469,8 +477,10 @@
         sayMessage = null;
         StateHasChanged();
 
+        var listeningFor = index;
         var attempt = await JSRuntime.InvokeAsync<SpeechAttempt>("recogniseSpeech", "mr-IN");
         listening = false;
+        if (left || index != listeningFor || mode != ReviewMode.Say) return;
         if (!attempt.Ok || attempt.Matches.Count == 0)
         {
             sayMessage = (attempt.Ok ? "Didn't catch that" : attempt.Message) + ". Tap to try again.";
@@ -486,23 +496,33 @@
         heard = attempt.Matches;
         answered = true;
         sayCorrect = SpeechMatch.IsMatch(current.Front, heard);
+        var front = current.Front;
+        var answeredIndex = index;
         // Shown now rather than when this whole method ends, which for a right answer is after moving on.
         StateHasChanged();
-        await JSRuntime.InvokeVoidAsync("lmHaptic", sayCorrect ? "success" : "error");
+        // Settled before anything is awaited, because Next is on screen from here and may be tapped at any point below.
+        // A wrong answer is recorded on Next rather than now, so "I said it right" can still overrule it.
+        var correct = sayCorrect;
+        if (correct) await RecordAsync(true);
+        else pendingSayWrong = true;
+        await JSRuntime.InvokeVoidAsync("lmHaptic", correct ? "success" : "error");
         await Streak.TouchAsync();
-        await Speak(current.Front);
+        if (left || index != answeredIndex) return;
+        await Speak(front);
+        if (correct) await MoveOnAfterPauseAsync(answeredIndex);
+    }
 
-        if (!sayCorrect)
-        {
-            // Recorded on Next rather than now, so "I said it right" can still overrule it.
-            pendingSayWrong = true;
-            return;
-        }
-        await RecordAsync(true);
-        var answeredIndex = index;
+    private async Task MoveOnAfterPauseAsync(int answeredIndex)
+    {
         if ((await Prefs.GetAsync()).NoAutoAdvance) return;
         await Task.Delay(QuizNext.AutoAdvanceMs);
-        if (index == answeredIndex && answered) await Advance();
+        if (!left && !stayOnCard && index == answeredIndex && answered) await Advance();
+    }
+
+    private Task Replay()
+    {
+        stayOnCard = answered;
+        return Speak(current!.Front);
     }
 
     private async Task OverrideSay()
@@ -516,6 +536,8 @@
 
     private void SkipSay()
     {
+        listening = false;
+        _ = JSRuntime.InvokeVoidAsync("lmStopListening").AsTask();
         mode = ReviewMode.Recognise;
         BuildOptions();
     }
@@ -566,20 +588,19 @@
         answered = true;
         chosen = opt;
         var correct = opt == OptionText(current);
-        await JSRuntime.InvokeVoidAsync("lmHaptic", correct ? "success" : "error");
-        await RecordAsync(correct);
-        await Streak.TouchAsync();
-        await Speak(current.Front);
-
-        if (!correct) return;
+        var front = current.Front;
         var answeredIndex = index;
-        if ((await Prefs.GetAsync()).NoAutoAdvance) return;
-        await Task.Delay(QuizNext.AutoAdvanceMs);
-        if (index == answeredIndex && answered) await Advance();
+        await RecordAsync(correct);
+        await JSRuntime.InvokeVoidAsync("lmHaptic", correct ? "success" : "error");
+        await Streak.TouchAsync();
+        if (left || index != answeredIndex) return;
+        await Speak(front);
+        if (correct) await MoveOnAfterPauseAsync(answeredIndex);
     }
 
     private async Task Advance()
     {
+        _ = JSRuntime.InvokeVoidAsync("lmStopSpeaking").AsTask();
         if (pendingSayWrong && current != null)
         {
             pendingSayWrong = false;
@@ -599,7 +620,7 @@
             await BadgeSvc.CheckAsync();
             return;
         }
-        await LoadCard();
+        LoadCard();
     }
 
     private async Task OnTestRecordedAsync(GoalDef goal, int score, int total) => testBadges = await BadgeSvc.CheckAsync();
@@ -749,4 +770,12 @@
     };
 
     private async Task Speak(string text) => await JSRuntime.InvokeVoidAsync("speakMarathi", text);
+
+    public void Dispose()
+    {
+        left = true;
+        Glossary.Opened -= OnWordOpened;
+        _ = JSRuntime.InvokeVoidAsync("lmStopSpeaking").AsTask();
+        if (listening) _ = JSRuntime.InvokeVoidAsync("lmStopListening").AsTask();
+    }
 }

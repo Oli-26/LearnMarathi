@@ -187,7 +187,7 @@
         <div style="padding:18px 24px 0;">
             <div style="font-family:@Theme.Mono;font-size:10px;letter-spacing:2px;color:@Theme.Gold;text-transform:uppercase;">Trace the character</div>
             <div style="font-family:@Theme.Serif;font-size:24px;color:@Theme.Cream;margin-top:8px;line-height:1.2;letter-spacing:-0.4px;">
-                "@currentDrawingCharacter.Pronunciation" — @currentDrawingCharacter.EnglishTranslation
+                "@currentDrawingCharacter.Pronunciation" · @currentDrawingCharacter.EnglishTranslation
             </div>
         </div>
 
@@ -279,7 +279,7 @@
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
                     <div>
                         <div style="font-family:@Theme.Mono;font-size:9px;letter-spacing:1.5px;color:@Theme.Muted;text-transform:uppercase;">You said</div>
-                        <div style="font-family:@Theme.Serif;font-size:20px;color:@Theme.Cream;margin-top:4px;">@(string.IsNullOrEmpty(recognizedText) ? "—" : recognizedText)</div>
+                        <div style="font-family:@Theme.Serif;font-size:20px;color:@Theme.Cream;margin-top:4px;">@(string.IsNullOrEmpty(recognizedText) ? "..." : recognizedText)</div>
                     </div>
                     <div style="display:flex;align-items:center;gap:8px;">
                         <Icon Name="@(ok ? "check" : "x")" Size="16" Color="@(ok ? Theme.Gold : Theme.ErrorText)" />
@@ -300,19 +300,8 @@
     else
     {
         @* ============= LIST ============= *@
-        <div style="padding:4px 20px 0;display:flex;align-items:center;justify-content:space-between;">
-            <span @onclick='() => NavigateToPage("/")' style="cursor:pointer;display:inline-flex;">
-                <Icon Name="arrow-left" Size="20" Color="@Theme.Cream" />
-            </span>
-            <span style="font-family:@Theme.Mono;font-size:10px;letter-spacing:2px;color:@Theme.Muted;text-transform:uppercase;">Lesson 01</span>
-            <Icon Name="target" Size="20" Color="@Theme.Gold" />
-        </div>
-
-        <div style="padding:18px 24px 6px;">
-            <div style="font-family:@Theme.Serif;font-size:36px;line-height:1;color:@Theme.Cream;letter-spacing:-1px;">Characters</div>
-            <div style="font-family:@Theme.Deva;font-size:24px;color:@Theme.Gold;margin-top:6px;">देवनागरी</div>
-            <div style="font-family:@Theme.Sans;font-size:13px;color:@Theme.Muted;margin-top:10px;line-height:1.5;">The Devanagari script — foundation of reading and writing Marathi.</div>
-        </div>
+        <PageHead Title="Characters" Marathi="देवनागरी" Eyebrow="Reading" Glyph="target"
+                  Blurb="The Devanagari script, the foundation of reading and writing Marathi." />
 
         @if (!string.IsNullOrEmpty(errorMessage))
         {
@@ -329,21 +318,21 @@
         else if (characters.Any())
         {
             @* Tabs *@
-            <div style="display:flex;gap:24px;padding:18px 24px;border-bottom:1px solid @(Theme.MutedDk + "40");">
+            <div style="display:flex;gap:8px;padding:18px 24px;">
                 @{ var tabs = new[] { "All", "Vowel", "Consonant" }; }
                 @foreach (var t in tabs)
                 {
                     var active = selectedType == t;
                     var captured = t;
                     <span @onclick="() => FilterByType(captured)"
-                          style="font-family:@Theme.Sans;font-size:13px;font-weight:@(active ? "600" : "400");color:@(active ? Theme.Cream : Theme.Muted);padding-bottom:10px;border-bottom:@(active ? "2px solid " + Theme.Gold : "2px solid transparent");cursor:pointer;">
+                          class="chip @(active ? "is-active" : "")">
                         @(t == "Vowel" ? "Vowels" : (t == "Consonant" ? "Consonants" : "All"))
                     </span>
                 }
             </div>
 
             var displayChars = filteredCharacters.ToList();
-            var label = selectedType == "Vowel" ? "स्वर — Vowels" : (selectedType == "Consonant" ? "व्यंजन — Consonants" : "अक्षरे — All");
+            var label = selectedType == "Vowel" ? "स्वर · Vowels" : (selectedType == "Consonant" ? "व्यंजन · Consonants" : "अक्षरे · All");
             <div style="padding:20px 24px 0;font-family:@Theme.Mono;font-size:10px;letter-spacing:2px;color:@Theme.Muted;text-transform:uppercase;">@label · @displayChars.Count</div>
 
             <div style="padding:14px 24px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">

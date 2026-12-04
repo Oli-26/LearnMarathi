@@ -1,0 +1,64 @@
+@* One full-width button that opens a grid of every choice. Replaces sideways-scrolling chip rows, which hide most choices once there are many. *@
+
+<div style="padding:0 24px;">
+    <div @onclick="Toggle" class="picker" role="button" aria-expanded="@(open ? "true" : "false")">
+        <span class="eyebrow">@Label</span>
+        <span style="flex:1;min-width:0;font-family:@(Marathi ? Theme.Deva : Theme.Sans);font-size:@(Marathi ? "20px" : "15px");font-weight:@(Marathi ? "400" : "600");">@Current</span>
+        <span style="font-family:@Theme.Sans;font-size:13px;color:@Theme.Gold;">@(open ? "Close" : "Change")</span>
+    </div>
+
+    @if (open)
+    {
+        <div class="anim-fade-up" style="margin-top:8px;">
+            @if (Options.Count > 24 && Options.Any(o => o.Note != null))
+            {
+                <input class="field" type="search" placeholder="Find…" value="@find" @oninput='e => find = e.Value?.ToString() ?? ""' style="margin-bottom:8px;" />
+            }
+            <div style="display:grid;grid-template-columns:repeat(@Columns,minmax(0,1fr));gap:8px;">
+                @foreach (var o in Matching)
+                {
+                    var option = o;
+                    <div @key="o.Value" @onclick="() => Pick(option.Value)" class="pick @(o.Value == Selected ? "is-active" : "")">
+                        <span style="font-family:@(Marathi ? Theme.Deva : Theme.Sans);font-size:@(Marathi ? "20px" : "14px");line-height:1.3;">@o.Text</span>
+                        @if (o.Note != null)
+                        {
+                            <span style="font-size:12px;opacity:0.75;">@o.Note</span>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    public record Option(string Value, string Text, string? Note = null);
+
+    [Parameter] public string Label { get; set; } = "Topic";
+    [Parameter, EditorRequired] public IReadOnlyList<Option> Options { get; set; } = Array.Empty<Option>();
+    [Parameter] public string Selected { get; set; } = "";
+    [Parameter] public EventCallback<string> SelectedChanged { get; set; }
+    [Parameter] public bool Marathi { get; set; }
+    [Parameter] public int Columns { get; set; } = 2;
+
+    private bool open;
+    private string find = "";
+
+    private string Current => Options.FirstOrDefault(o => o.Value == Selected)?.Text ?? Selected;
+
+    private IEnumerable<Option> Matching => find.Trim().Length == 0 ? Options
+        : Options.Where(o => o.Text.Contains(find.Trim(), StringComparison.OrdinalIgnoreCase)
+                          || (o.Note?.Contains(find.Trim(), StringComparison.OrdinalIgnoreCase) ?? false));
+
+    private void Toggle()
+    {
+        open = !open;
+        find = "";
+    }
+
+    private async Task Pick(string value)
+    {
+        open = false;
+        await SelectedChanged.InvokeAsync(value);
+    }
+}

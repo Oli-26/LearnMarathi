@@ -679,5 +679,646 @@
     "answer": 1
    }
   ]
+ },
+ {
+  "id": "s9",
+  "title": "Where is the key?",
+  "marathiTitle": "चावी कुठे आहे?",
+  "level": 1,
+  "lines": [
+   {
+    "marathi": "माझी चावी कुठे आहे?",
+    "roman": "maajhi chaavi kuthe aahe?",
+    "english": "Where is my key?"
+   },
+   {
+    "marathi": "मी टेबलावर बघतो.",
+    "roman": "mi Tebalaavar baghto.",
+    "english": "I look on the table."
+   },
+   {
+    "marathi": "टेबलावर फक्त एक पेला आहे.",
+    "roman": "Tebalaavar phakta ek pelaa aahe.",
+    "english": "There is only a glass on the table."
+   },
+   {
+    "marathi": "मी पलंगाखाली बघतो.",
+    "roman": "mi palangaakhaali baghto.",
+    "english": "I look under the bed."
+   },
+   {
+    "marathi": "पलंगाखाली एक मांजर झोपली आहे!",
+    "roman": "palangaakhaali ek maanjar jhopli aahe!",
+    "english": "A cat is asleep under the bed!"
+   },
+   {
+    "marathi": "मग मी कपाट उघडतो.",
+    "roman": "mag mi kapaaT ughaDto.",
+    "english": "Then I open the cupboard."
+   },
+   {
+    "marathi": "आजी विचारते, \"तुझ्या हातात काय आहे?\"",
+    "roman": "aaji vichaarte, \"tujhyaa haataat kaay aahe?\"",
+    "english": "Aaji asks, \"What is in your hand?\""
+   },
+   {
+    "marathi": "अरे, चावी माझ्याच हातात आहे!",
+    "roman": "are, chaavi maajhyaach haataat aahe!",
+    "english": "Oh, the key is in my own hand!"
+   }
+  ],
+  "questions": [
+   {
+    "question": "What is on the table?",
+    "options": [
+     "A glass",
+     "The key",
+     "A cat"
+    ],
+    "answer": 0
+   },
+   {
+    "question": "Who is under the bed?",
+    "options": [
+     "A dog",
+     "A cat",
+     "A mouse"
+    ],
+    "answer": 1
+   },
+   {
+    "question": "Where was the key?",
+    "options": [
+     "In the cupboard",
+     "Under the pillow",
+     "In Oli's hand"
+    ],
+    "answer": 2
+   }
+  ]
+ },
+ {
+  "id": "s10",
+  "title": "The monkey in the kitchen",
+  "marathiTitle": "स्वयंपाकघरात माकड",
+  "level": 1,
+  "lines": [
+   {
+    "marathi": "आज आई भाकरी बनवते.",
+    "roman": "aaj aai bhaakari banavte.",
+    "english": "Today Mum is making bhakri."
+   },
+   {
+    "marathi": "स्वयंपाकघराची खिडकी उघडी आहे.",
+    "roman": "svayampaakgharaachi khiDki ughaDi aahe.",
+    "english": "The kitchen window is open."
+   },
+   {
+    "marathi": "अचानक एक माकड आत येते.",
+    "roman": "achaanak ek maakaD aat yete.",
+    "english": "Suddenly a monkey comes in."
+   },
+   {
+    "marathi": "ते टेबलावरचे केळे घेते.",
+    "roman": "te Tebalaavarche keLe ghete.",
+    "english": "It takes the banana on the table."
+   },
+   {
+    "marathi": "आई ओरडते, \"बाहेर जा!\"",
+    "roman": "aai orDte, \"baaher jaa!\"",
+    "english": "Mum shouts, \"Get out!\""
+   },
+   {
+    "marathi": "कुत्रा धावत येतो.",
+    "roman": "kutraa dhaavat yeto.",
+    "english": "The dog comes running."
+   },
+   {
+    "marathi": "पण कुत्रा माकडाला घाबरतो!",
+    "roman": "paN kutraa maakDaalaa ghaabarto!",
+    "english": "But the dog is scared of the monkey!"
+   },
+   {
+    "marathi": "माकड झाडावर बसते आणि केळे खाते.",
+    "roman": "maakaD jhaaDaavar baste aaNi keLe khaate.",
+    "english": "The monkey sits in the tree and eats the banana."
+   }
+  ],
+  "questions": [
+   {
+    "question": "What is Mum making?",
+    "options": [
+     "Rice",
+     "Bhakri",
+     "Tea"
+    ],
+    "answer": 1
+   },
+   {
+    "question": "What does the monkey take?",
+    "options": [
+     "A banana",
+     "A mango",
+     "A spoon"
+    ],
+    "answer": 0
+   },
+   {
+    "question": "What is the dog like?",
+    "options": [
+     "Brave",
+     "Asleep",
+     "Scared of the monkey"
+    ],
+    "answer": 2
+   }
+  ]
+ },
+ {
+  "id": "s11",
+  "title": "The wrong bus",
+  "marathiTitle": "चुकीची बस",
+  "level": 2,
+  "lines": [
+   {
+    "marathi": "काल मला किल्ला पाहायचा होता.",
+    "roman": "kaal malaa killaa paahaaychaa hotaa.",
+    "english": "Yesterday I wanted to see the fort."
+   },
+   {
+    "marathi": "मी सकाळी लवकर निघालो.",
+    "roman": "mi sakaaLi lavkar nighaalo.",
+    "english": "I set off early in the morning."
+   },
+   {
+    "marathi": "बस थांब्यावर खूप गर्दी होती.",
+    "roman": "bas thaambyaavar khoop gardi hoti.",
+    "english": "There was a big crowd at the bus stop."
+   },
+   {
+    "marathi": "मी घाईघाईत एका बसमध्ये चढलो.",
+    "roman": "mi ghaaighaait ekaa basmadhye chaDhlo.",
+    "english": "I got on a bus in a hurry."
+   },
+   {
+    "marathi": "अर्ध्या तासानंतर मी तिकीट काढले.",
+    "roman": "ardhyaa taasaanantar mi tikeeT kaaDhle.",
+    "english": "Half an hour later I bought a ticket."
+   },
+   {
+    "marathi": "चालक म्हणाला, \"ही बस विमानतळाला जाते!\"",
+    "roman": "chaalak mhaNaalaa, \"hi bas vimaantaLaalaa jaate!\"",
+    "english": "The driver said, \"This bus goes to the airport!\""
+   },
+   {
+    "marathi": "मी लगेच खाली उतरलो.",
+    "roman": "mi lagech khaali utarlo.",
+    "english": "I got off at once."
+   },
+   {
+    "marathi": "मला परत जावे लागले.",
+    "roman": "malaa parat jaave laagle.",
+    "english": "I had to go back."
+   },
+   {
+    "marathi": "शेवटी मी किल्ला पाहिला, पण संध्याकाळी!",
+    "roman": "shevaTi mi killaa paahilaa, paN sandhyaakaaLi!",
+    "english": "In the end I saw the fort, but in the evening!"
+   }
+  ],
+  "questions": [
+   {
+    "question": "What did Oli want to see?",
+    "options": [
+     "The sea",
+     "The fort",
+     "The airport"
+    ],
+    "answer": 1
+   },
+   {
+    "question": "Where was the bus actually going?",
+    "options": [
+     "To the airport",
+     "To the station",
+     "To the market"
+    ],
+    "answer": 0
+   },
+   {
+    "question": "When did Oli see the fort?",
+    "options": [
+     "In the morning",
+     "The next day",
+     "In the evening"
+    ],
+    "answer": 2
+   }
+  ]
+ },
+ {
+  "id": "s12",
+  "title": "Guests are coming",
+  "marathiTitle": "पाहुणे येणार",
+  "level": 2,
+  "lines": [
+   {
+    "marathi": "आज संध्याकाळी आमच्याकडे पाहुणे येणार आहेत.",
+    "roman": "aaj sandhyaakaaLi aamchyaakaDe paahuNe yeNaar aahet.",
+    "english": "Guests are coming to our place this evening."
+   },
+   {
+    "marathi": "आत्या आणि तिचा नवरा येणार आहेत.",
+    "roman": "aatyaa aaNi tichaa navraa yeNaar aahet.",
+    "english": "Aatya and her husband are coming."
+   },
+   {
+    "marathi": "आजी म्हणाली, \"तुला मदत करावी लागेल.\"",
+    "roman": "aaji mhaNaali, \"tulaa madat karaavi laagel.\"",
+    "english": "Aaji said, \"You will have to help.\""
+   },
+   {
+    "marathi": "मी आधी जमीन पुसली.",
+    "roman": "mi aadhi jameen pusli.",
+    "english": "First I wiped the floor."
+   },
+   {
+    "marathi": "मग मी ताटे आणि वाट्या धुतल्या.",
+    "roman": "mag mi taaTe aaNi vaaTyaa dhutlyaa.",
+    "english": "Then I washed the plates and bowls."
+   },
+   {
+    "marathi": "आजीने भाजी आणि आमटी शिजवली.",
+    "roman": "aajine bhaaji aaNi aamTi shijavli.",
+    "english": "Aaji cooked the vegetables and the spiced dal."
+   },
+   {
+    "marathi": "पण पाहुणे खूप उशिरा आले.",
+    "roman": "paN paahuNe khoop ushiraa aale.",
+    "english": "But the guests came very late."
+   },
+   {
+    "marathi": "तोपर्यंत मी पलंगावर झोपलो होतो!",
+    "roman": "toparyant mi palangaavar jhoplo hoto!",
+    "english": "By then I had fallen asleep on the bed!"
+   }
+  ],
+  "questions": [
+   {
+    "question": "Who is coming?",
+    "options": [
+     "Aatya and her husband",
+     "The neighbours",
+     "Mum and Dad"
+    ],
+    "answer": 0
+   },
+   {
+    "question": "What did Oli wipe first?",
+    "options": [
+     "The table",
+     "The mirror",
+     "The floor"
+    ],
+    "answer": 2
+   },
+   {
+    "question": "What was Oli doing when the guests arrived?",
+    "options": [
+     "Cooking",
+     "Sleeping",
+     "Washing plates"
+    ],
+    "answer": 1
+   }
+  ]
+ },
+ {
+  "id": "s13",
+  "title": "Learning to swim",
+  "marathiTitle": "पोहायला शिकताना",
+  "level": 2,
+  "lines": [
+   {
+    "marathi": "मला पोहता येत नाही.",
+    "roman": "malaa pohtaa yet naahi.",
+    "english": "I don't know how to swim."
+   },
+   {
+    "marathi": "माझा मित्र समीर खूप छान पोहतो.",
+    "roman": "maajhaa mitra Sameer khoop chhaan pohto.",
+    "english": "My friend Sameer swims really well."
+   },
+   {
+    "marathi": "तो म्हणाला, \"घाबरू नकोस, मी तुला शिकवतो.\"",
+    "roman": "to mhaNaalaa, \"ghaabaru nakos, mi tulaa shikavto.\"",
+    "english": "He said, \"Don't be scared, I'll teach you.\""
+   },
+   {
+    "marathi": "पहिल्या दिवशी मी खूप घाबरलो.",
+    "roman": "pahilyaa divashi mi khoop ghaabarlo.",
+    "english": "On the first day I was very scared."
+   },
+   {
+    "marathi": "दुसऱ्या दिवशी मी थोडे पोहलो.",
+    "roman": "dusryaa divashi mi thoDe pohlo.",
+    "english": "On the second day I swam a little."
+   },
+   {
+    "marathi": "आता मी रोज सकाळी नदीवर जातो.",
+    "roman": "aataa mi roj sakaaLi nadivar jaato.",
+    "english": "Now I go to the river every morning."
+   },
+   {
+    "marathi": "अजून मी जलद पोहू शकत नाही.",
+    "roman": "ajoon mi jalad pohu shakat naahi.",
+    "english": "I still can't swim fast."
+   },
+   {
+    "marathi": "पण मी आता बुडत नाही!",
+    "roman": "paN mi aataa buDat naahi!",
+    "english": "But I don't sink any more!"
+   }
+  ],
+  "questions": [
+   {
+    "question": "Who teaches Oli?",
+    "options": [
+     "Sameer",
+     "Aajoba",
+     "A teacher at school"
+    ],
+    "answer": 0
+   },
+   {
+    "question": "How did Oli feel on the first day?",
+    "options": [
+     "Bored",
+     "Very scared",
+     "Very happy"
+    ],
+    "answer": 1
+   },
+   {
+    "question": "What can Oli still not do?",
+    "options": [
+     "Float",
+     "Go to the river",
+     "Swim fast"
+    ],
+    "answer": 2
+   }
+  ]
+ },
+ {
+  "id": "s14",
+  "title": "A rainy evening without power",
+  "marathiTitle": "लाईट गेली",
+  "level": 2,
+  "lines": [
+   {
+    "marathi": "संध्याकाळी जोरात पाऊस पडत होता.",
+    "roman": "sandhyaakaaLi joraat paaus paDat hotaa.",
+    "english": "It was raining hard in the evening."
+   },
+   {
+    "marathi": "अचानक लाईट गेली.",
+    "roman": "achaanak laaiT geli.",
+    "english": "Suddenly the power went off."
+   },
+   {
+    "marathi": "घरात सगळीकडे अंधार झाला.",
+    "roman": "gharaat sagaLikaDe andhaar jhaalaa.",
+    "english": "The whole house went dark."
+   },
+   {
+    "marathi": "आजोबांनी मेणबत्ती लावली.",
+    "roman": "aajobaanni meNbatti laavli.",
+    "english": "Aajoba lit a candle."
+   },
+   {
+    "marathi": "पंखा बंद होता, म्हणून खूप उकाडा होता.",
+    "roman": "pankhaa band hotaa, mhaNoon khoop ukaaDaa hotaa.",
+    "english": "The fan was off, so it was very muggy."
+   },
+   {
+    "marathi": "मग आजोबांनी एक गोष्ट सांगितली.",
+    "roman": "mag aajobaanni ek gosht saangitli.",
+    "english": "Then Aajoba told a story."
+   },
+   {
+    "marathi": "ती एका हत्तीची आणि मुंगीची गोष्ट होती.",
+    "roman": "ti ekaa hattichi aaNi mungichi gosht hoti.",
+    "english": "It was a story about an elephant and an ant."
+   },
+   {
+    "marathi": "गोष्ट संपण्याआधी लाईट आली.",
+    "roman": "gosht sampaNyaa-aadhi laaiT aali.",
+    "english": "The power came back before the story ended."
+   },
+   {
+    "marathi": "पण मी म्हणालो, \"लाईट बंद करा!\"",
+    "roman": "paN mi mhaNaalo, \"laaiT band karaa!\"",
+    "english": "But I said, \"Turn the light off!\""
+   }
+  ],
+  "questions": [
+   {
+    "question": "Who lit a candle?",
+    "options": [
+     "Aaji",
+     "Oli",
+     "Aajoba"
+    ],
+    "answer": 2
+   },
+   {
+    "question": "What was the story about?",
+    "options": [
+     "An elephant and an ant",
+     "A tiger and a goat",
+     "A crow and a sparrow"
+    ],
+    "answer": 0
+   },
+   {
+    "question": "What did Oli want when the power came back?",
+    "options": [
+     "The fan off",
+     "The light off",
+     "To go to bed"
+    ],
+    "answer": 1
+   }
+  ]
+ },
+ {
+  "id": "s15",
+  "title": "The lost wallet",
+  "marathiTitle": "हरवलेले पाकीट",
+  "level": 3,
+  "lines": [
+   {
+    "marathi": "परवा मी बाजारातून रिक्षाने घरी आलो.",
+    "roman": "parvaa mi baajaaraatoon rickshawne ghari aalo.",
+    "english": "The day before yesterday I came home from the market by rickshaw."
+   },
+   {
+    "marathi": "घरी पोहोचल्यावर मला पाकीट सापडले नाही.",
+    "roman": "ghari pohochlyaavar malaa paakeeT saapaDle naahi.",
+    "english": "When I got home I couldn't find my wallet."
+   },
+   {
+    "marathi": "मी पिशवीत आणि खोलीत सगळीकडे शोधले.",
+    "roman": "mi pishvit aaNi kholit sagaLikaDe shodhle.",
+    "english": "I looked everywhere, in the bag and in the room."
+   },
+   {
+    "marathi": "पाकिटात पैसे आणि माझा पत्ता होता.",
+    "roman": "paakiTaat paise aaNi maajhaa pattaa hotaa.",
+    "english": "The wallet had money and my address in it."
+   },
+   {
+    "marathi": "आजी म्हणाली, \"काळजी करू नकोस, पुण्यात चांगली माणसं आहेत.\"",
+    "roman": "aaji mhaNaali, \"kaaLaji karu nakos, Punyaat chaangli maaNsa aahet.\"",
+    "english": "Aaji said, \"Don't worry, there are good people in Pune.\""
+   },
+   {
+    "marathi": "रात्री कोणीतरी दार वाजवले.",
+    "roman": "raatri koNitari daar vaajavle.",
+    "english": "At night someone knocked on the door."
+   },
+   {
+    "marathi": "तो रिक्षाचा चालक होता.",
+    "roman": "to rickshawchaa chaalak hotaa.",
+    "english": "It was the rickshaw driver."
+   },
+   {
+    "marathi": "त्याने माझे पाकीट परत दिले.",
+    "roman": "tyaane maajhe paakeeT parat dile.",
+    "english": "He gave me my wallet back."
+   },
+   {
+    "marathi": "आजीने त्यांना जेवायला बसवले.",
+    "roman": "aajine tyaannaa jevaaylaa basavle.",
+    "english": "Aaji sat him down to eat."
+   },
+   {
+    "marathi": "आता ते काका आमचे मित्र आहेत.",
+    "roman": "aataa te kaakaa aamche mitra aahet.",
+    "english": "Now that uncle is our friend."
+   }
+  ],
+  "questions": [
+   {
+    "question": "What was in the wallet?",
+    "options": [
+     "A ticket and a key",
+     "Money and Oli's address",
+     "Only photos"
+    ],
+    "answer": 1
+   },
+   {
+    "question": "Who came to the door?",
+    "options": [
+     "The rickshaw driver",
+     "A policeman",
+     "The neighbour"
+    ],
+    "answer": 0
+   },
+   {
+    "question": "What did Aaji do?",
+    "options": [
+     "Gave him money",
+     "Sent him away",
+     "Sat him down to eat"
+    ],
+    "answer": 2
+   }
+  ]
+ },
+ {
+  "id": "s16",
+  "title": "When Aajoba was young",
+  "marathiTitle": "आजोबांचे लहानपण",
+  "level": 3,
+  "lines": [
+   {
+    "marathi": "आजोबा लहान होते तेव्हा गावात राहायचे.",
+    "roman": "aajobaa lahaan hote tevhaa gaavaat raahaayche.",
+    "english": "When Aajoba was small, he lived in a village."
+   },
+   {
+    "marathi": "त्यांच्या घरी एक गाय, दोन बैल आणि एक घोडा होता.",
+    "roman": "tyaanchyaa ghari ek gaay, don bail aaNi ek ghoDaa hotaa.",
+    "english": "At their house there were a cow, two bullocks and a horse."
+   },
+   {
+    "marathi": "ते रोज सकाळी लवकर उठायचे.",
+    "roman": "te roj sakaaLi lavkar uThaayche.",
+    "english": "He used to get up early every morning."
+   },
+   {
+    "marathi": "शाळा लांब होती, पण बस नव्हती.",
+    "roman": "shaaLaa laamb hoti, paN bas navhti.",
+    "english": "The school was far away, but there was no bus."
+   },
+   {
+    "marathi": "म्हणून त्यांना चालत जावे लागायचे.",
+    "roman": "mhaNoon tyaannaa chaalat jaave laagaayche.",
+    "english": "So he had to walk there."
+   },
+   {
+    "marathi": "वाटेत ते झाडावरचे आंबे तोडायचे.",
+    "roman": "vaaTet te jhaaDaavarche aambe toDaayche.",
+    "english": "On the way he used to pick mangoes off the trees."
+   },
+   {
+    "marathi": "मी विचारले, \"तुम्हाला भीती वाटायची नाही का?\"",
+    "roman": "mi vichaarle, \"tumhaalaa bhiti vaaTaaychi naahi kaa?\"",
+    "english": "I asked, \"Weren't you scared?\""
+   },
+   {
+    "marathi": "आजोबा हसले, \"वाघाची नाही, फक्त शिक्षकांची!\"",
+    "roman": "aajobaa hasle, \"vaaghaachi naahi, phakta shikshakaanchi!\"",
+    "english": "Aajoba laughed, \"Not of tigers, only of the teachers!\""
+   },
+   {
+    "marathi": "पुढच्या महिन्यात आम्ही त्यांचे गाव पाहायला जाणार आहोत.",
+    "roman": "puDhchyaa mahinyaat aamhi tyaanche gaav paahaaylaa jaaNaar aahot.",
+    "english": "Next month we are going to see his village."
+   }
+  ],
+  "questions": [
+   {
+    "question": "How did Aajoba get to school?",
+    "options": [
+     "By bus",
+     "On foot",
+     "On a horse"
+    ],
+    "answer": 1
+   },
+   {
+    "question": "What did he pick on the way?",
+    "options": [
+     "Mangoes",
+     "Flowers",
+     "Bananas"
+    ],
+    "answer": 0
+   },
+   {
+    "question": "What was he afraid of?",
+    "options": [
+     "Tigers",
+     "Snakes",
+     "The teachers"
+    ],
+    "answer": 2
+   }
+  ]
  }
 ]

@@ -14,6 +14,8 @@ builder.Services.AddScoped<IBasicWordRepository, BasicWordRepository>();
 builder.Services.AddScoped<IPhraseRepository, PhraseRepository>();
 builder.Services.AddScoped<INumberRepository, NumberRepository>();
 builder.Services.AddScoped<IVerbRepository, VerbRepository>();
+builder.Services.AddScoped<IVerbTenseRepository, VerbTenseRepository>();
+builder.Services.AddScoped<IWordFormsService, WordFormsService>();
 builder.Services.AddScoped<ISentenceRepository, SentenceRepository>();
 builder.Services.AddScoped<ICommuteRepository, CommuteRepository>();
 builder.Services.AddScoped<IStoryRepository, StoryRepository>();
@@ -29,6 +31,7 @@ builder.Services.AddScoped<IBadgeService, BadgeService>();
 builder.Services.AddScoped<IComprehensionService, ComprehensionService>();
 builder.Services.AddScoped<ISentenceService, SentenceService>();
 builder.Services.AddScoped<IAskService, AskService>();
+builder.Services.AddScoped<IRolePlayService, RolePlayService>();
 builder.Services.AddScoped<CommutePlayer>();
 
 await builder.Build().RunAsync();

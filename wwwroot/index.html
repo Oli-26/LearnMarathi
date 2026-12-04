@@ -153,7 +153,59 @@
             rec.onresult = e => resolve({ ok: true, matches: Array.from(e.results[0]).map(a => a.transcript) });
             rec.onerror = e => resolve({ ok: false, matches: [], message: 'Recognition error: ' + e.error });
             rec.onend = () => resolve({ ok: true, matches: [] });
+            activeRecognition = rec;
             rec.start();
+        });
+    }
+
+    let activeRecognition = null;
+
+    function lmStopListening() {
+        const native = getNativeRecogniser();
+        if (native) return native.stop().catch(() => {});
+        if (activeRecognition) activeRecognition.abort();
+    }
+
+    // Role-play lines are clips of an episode's track. A separate element, so the Commute player keeps its place.
+    // Resolves true when the clip has played, false if it was stopped or could not play.
+    let clipAudio = null, clipTimer = null, clipDone = null, clipSrc = null;
+
+    function lmClipStop() {
+        clearInterval(clipTimer);
+        if (clipAudio) clipAudio.pause();
+        if (clipDone) { clipDone(false); clipDone = null; }
+    }
+
+    function lmClipPlay(src, start, end) {
+        lmClipStop();
+        const a = clipAudio || (clipAudio = new Audio());
+        return new Promise(resolve => {
+            clipDone = resolve;
+            const finish = ok => {
+                if (clipDone !== resolve) return;
+                clipDone = null;
+                clearInterval(clipTimer);
+                a.pause();
+                resolve(ok);
+            };
+            const begin = () => {
+                if (clipDone !== resolve) return;
+                a.currentTime = start;
+                a.play().then(() => {
+                    const deadline = Date.now() + (end - start) * 1000 + 3000;
+                    clipTimer = setInterval(() => {
+                        if (a.currentTime >= end || a.ended || Date.now() > deadline) finish(true);
+                    }, 30);
+                }).catch(() => finish(false));
+            };
+            a.onerror = () => finish(false);
+            if (clipSrc === src && a.readyState >= 1) begin();
+            else {
+                clipSrc = src;
+                a.addEventListener('loadedmetadata', begin, { once: true });
+                a.src = src;
+                a.load();
+            }
         });
     }
 
@@ -391,13 +443,31 @@
         return null;
     }
 
+    // On Android a speak() cut off by a later speak() or stop() never settles: the plugin's stop() drops its callback.
+    // So nothing may wait on the plugin's promise alone, and code after await speakMarathi() must not assume the same card is showing.
+    let speechRun = 0;
+    let releaseSpeech = () => {};
+
+    function newSpeechRun() {
+        releaseSpeech();
+        return ++speechRun;
+    }
+
+    function nativeSay(native, options) {
+        const replaced = new Promise(resolve => { releaseSpeech = () => resolve(false); });
+        return Promise.race([native.speak(options).then(() => true), replaced]);
+    }
+
     async function speakMarathi(text) {
         if (!text) return false;
+        const run = newSpeechRun();
         const native = getNativeTts();
         if (native) {
+            await native.stop().catch(() => {});
+            // A newer word arrived during the stop, and saying this one now would cut it off.
+            if (run !== speechRun) return false;
             try {
-                await native.stop().catch(() => {});
-                await native.speak({
+                return await nativeSay(native, {
                     text: text,
                     lang: 'mr-IN',
                     rate: window.lmTtsRate || 0.9,
@@ -405,19 +475,19 @@
                     volume: 1.0,
                     category: 'ambient'
                 });
-                return true;
             } catch (e) {
+                if (run !== speechRun) return false;
                 console.warn('Native TTS mr-IN failed, retrying hi-IN:', e);
                 try {
-                    await native.speak({
+                    return await nativeSay(native, {
                         text: text,
                         lang: 'hi-IN',
                         rate: window.lmTtsRate || 0.9,
                         pitch: 1.0,
                         volume: 1.0
                     });
-                    return true;
                 } catch (e2) {
+                    if (run !== speechRun) return false;
                     console.error('Native TTS hi-IN also failed:', e2);
                     // fall through to web fallback
                 }
@@ -453,6 +523,7 @@
     }
 
     async function lmStopSpeaking() {
+        newSpeechRun();
         const native = getNativeTts();
         if (native) await native.stop().catch(() => {});
         if (window.speechSynthesis) window.speechSynthesis.cancel();

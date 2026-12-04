@@ -7,23 +7,8 @@
 
 <div style="min-height:100vh;background:@Theme.Ink;color:@Theme.Cream;font-family:@Theme.Sans;padding:24px 0 32px;">
 
-    <div style="padding:4px 20px 0;display:flex;align-items:center;justify-content:space-between;">
-        <span @onclick='() => Nav("/")' style="cursor:pointer;display:inline-flex;">
-            <Icon Name="arrow-left" Size="20" Color="@Theme.Cream" />
-        </span>
-        <span style="font-family:@Theme.Mono;font-size:10px;letter-spacing:2px;color:@Theme.Muted;text-transform:uppercase;">Lesson 04</span>
-        <Icon Name="book" Size="20" Color="@Theme.Gold" />
-    </div>
-
-    <div style="padding:18px 24px 6px;">
-        <div style="font-family:@Theme.Serif;font-size:36px;line-height:1;color:@Theme.Cream;letter-spacing:-1px;">Grammar</div>
-        <div style="font-family:@Theme.Deva;font-size:24px;color:@Theme.Gold;margin-top:6px;">व्याकरण</div>
-        <div style="font-family:@Theme.Sans;font-size:13px;color:@Theme.Muted;margin-top:10px;line-height:1.5;">Eight foundations to read, write, and think in Marathi.</div>
-    </div>
-
-    <div style="margin:18px 24px 0;">
-        <Warli Width="100%" Height="14" Color="@Theme.Gold" Opacity="0.6" />
-    </div>
+    <PageHead Title="Grammar" Marathi="व्याकरण" Eyebrow="Grammar" Glyph="book"
+              Blurb="Eight foundations to read, write, and think in Marathi." />
 
     @* Section index *@
     <div style="padding:22px 24px 6px;">
@@ -124,11 +109,11 @@
             "Word order: Subject–Object–Verb",
             "वाक्यरचना",
             "Marathi puts the verb at the end. English says \"I eat rice\"; Marathi says \"I rice eat\".",
-            @"<p style='font-family:Inter,sans-serif;font-size:14px;color:#F5F0E6;line-height:1.6;margin:0 0 10px;'>The structural pattern is rigid: <strong>Subject — Object — Verb</strong>. Once you internalise this, sentences feel natural to build.</p>
+            @"<p style='font-family:Inter,sans-serif;font-size:14px;color:#F5F0E6;line-height:1.6;margin:0 0 10px;'>The structural pattern is rigid: <strong>Subject, Object, Verb</strong>. Once you internalise this, sentences feel natural to build.</p>
               <p style='font-family:Inter,sans-serif;font-size:14px;color:#F5F0E6;line-height:1.6;margin:0;'>Adjectives go <em>before</em> the noun (like English). Postpositions follow the noun (unlike English prepositions).</p>",
             new[] {
-                new Example("मी पाणी पितो.", "mi paani pito", "I drink water.", "Literally: I — water — drink."),
-                new Example("ती पुस्तक वाचते.", "ti pustak vaachte", "She reads a book.", "Literally: She — book — reads."),
+                new Example("मी पाणी पितो.", "mi paani pito", "I drink water.", "Literally: I, water, drink."),
+                new Example("ती पुस्तक वाचते.", "ti pustak vaachte", "She reads a book.", "Literally: She, book, reads."),
                 new Example("तो घरी जातो.", "to ghari jaato", "He goes home.", "घरी = at/to home (postposition baked in)."),
             }
         ),
@@ -137,7 +122,7 @@
             "Three genders",
             "लिंग",
             "Every noun is masculine, feminine, or neuter. Verbs and adjectives change shape to match.",
-            @"<p style='font-family:Inter,sans-serif;font-size:14px;color:#F5F0E6;line-height:1.6;margin:0 0 10px;'>Marathi has <strong>three</strong> genders: masculine (पुल्लिंग), feminine (स्त्रीलिंग), neuter (नपुंसकलिंग). Hindi has only two — Marathi keeps the older Sanskrit system.</p>
+            @"<p style='font-family:Inter,sans-serif;font-size:14px;color:#F5F0E6;line-height:1.6;margin:0 0 10px;'>Marathi has <strong>three</strong> genders: masculine (पुल्लिंग), feminine (स्त्रीलिंग), neuter (नपुंसकलिंग). Hindi has only two. Marathi keeps the older Sanskrit system.</p>
               <p style='font-family:Inter,sans-serif;font-size:14px;color:#F5F0E6;line-height:1.6;margin:0 0 10px;'>Rough heuristic for endings:</p>
               <ul style='font-family:Inter,sans-serif;font-size:13px;color:#B5AB97;line-height:1.7;margin:0;padding-left:18px;'>
                 <li>आ ending → often masculine (मुलगा = boy)</li>
@@ -154,7 +139,7 @@
             "pronouns",
             "Pronouns",
             "सर्वनाम",
-            "I, you, he, she, we, they — and the formal/informal split for \"you\".",
+            "I, you, he, she, we, they, and the formal/informal split for \"you\".",
             @"<table style='width:100%;border-collapse:collapse;font-family:Inter,sans-serif;font-size:13px;color:#F5F0E6;'>
                 <tr><td style='padding:6px 0;color:#B5AB97;font-family:JetBrains Mono,monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;'>I</td><td style='font-family:Tiro Devanagari Marathi,serif;font-size:18px;'>मी</td><td style='font-family:JetBrains Mono,monospace;color:#787063;'>mi</td></tr>
                 <tr><td style='padding:6px 0;color:#B5AB97;font-family:JetBrains Mono,monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;'>You (informal)</td><td style='font-family:Tiro Devanagari Marathi,serif;font-size:18px;'>तू</td><td style='font-family:JetBrains Mono,monospace;color:#787063;'>tu</td></tr>
@@ -174,9 +159,9 @@
         ),
         new Section(
             "to-be",
-            "The verb \"to be\" — आहे",
-            "होणे",
-            "One verb covers \"is / am / are\" — but it changes for person.",
+            "The verb \"to be\": आहे",
+            "असणे",
+            "One verb covers \"is / am / are\", but it changes for person.",
             @"<table style='width:100%;border-collapse:collapse;font-family:Inter,sans-serif;font-size:13px;color:#F5F0E6;'>
                 <tr><td style='padding:6px 0;color:#B5AB97;font-family:JetBrains Mono,monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;width:50%;'>I am</td><td style='font-family:Tiro Devanagari Marathi,serif;font-size:18px;'>मी आहे</td><td style='font-family:JetBrains Mono,monospace;color:#787063;'>mi aahe</td></tr>
                 <tr><td style='padding:6px 0;color:#B5AB97;font-family:JetBrains Mono,monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;'>You are (inf.)</td><td style='font-family:Tiro Devanagari Marathi,serif;font-size:18px;'>तू आहेस</td><td style='font-family:JetBrains Mono,monospace;color:#787063;'>tu aahes</td></tr>
@@ -206,7 +191,7 @@
               </table>
               <p style='font-family:Inter,sans-serif;font-size:13px;color:#B5AB97;line-height:1.6;margin:14px 0 0;'>Possessives agree with the gender of the *thing owned*, not the owner. ""My book"" depends on whether ""book"" is masc/fem/neut.</p>",
             new[] {
-                new Example("मी घरी जातो.", "mi ghari jaato", "I go home.", "घरी = घर + ी (dative)"),
+                new Example("मी घरी जातो.", "mi ghari jaato", "I go home.", "घरी = घर + ी (locative: at / to)"),
                 new Example("बसने जा.", "bus-ne jaa", "Go by bus.", "-ने = means/instrument"),
                 new Example("रामचा मित्र", "Ram-chaa mitra", "Ram's friend (masc.)", "-चा agrees with मित्र (masc.)"),
                 new Example("रामची बहीण", "Ram-chi baheen", "Ram's sister (fem.)", "-ची agrees with बहीण (fem.)"),
@@ -216,14 +201,14 @@
             "tense",
             "Three tenses at a glance",
             "काळ",
-            "Present, past, future — with the verb \"to do\" करणे (karne) as the model.",
+            "Present, past, future, with the verb \"to do\" करणे (karne) as the model.",
             @"<table style='width:100%;border-collapse:collapse;font-family:Inter,sans-serif;font-size:13px;color:#F5F0E6;'>
                 <tr><td style='padding:6px 0;color:#B5AB97;font-family:JetBrains Mono,monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;width:35%;'>I do</td><td style='font-family:Tiro Devanagari Marathi,serif;font-size:18px;'>मी करतो / करते</td><td style='font-family:JetBrains Mono,monospace;color:#787063;'>karto/karte</td></tr>
                 <tr><td style='padding:6px 0;color:#B5AB97;font-family:JetBrains Mono,monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;'>I did</td><td style='font-family:Tiro Devanagari Marathi,serif;font-size:18px;'>मी केले</td><td style='font-family:JetBrains Mono,monospace;color:#787063;'>kele</td></tr>
                 <tr><td style='padding:6px 0;color:#B5AB97;font-family:JetBrains Mono,monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;'>I will do</td><td style='font-family:Tiro Devanagari Marathi,serif;font-size:18px;'>मी करेन</td><td style='font-family:JetBrains Mono,monospace;color:#787063;'>karen</td></tr>
                 <tr><td style='padding:6px 0;color:#B5AB97;font-family:JetBrains Mono,monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;'>I am doing</td><td style='font-family:Tiro Devanagari Marathi,serif;font-size:18px;'>मी करत आहे</td><td style='font-family:JetBrains Mono,monospace;color:#787063;'>karat aahe</td></tr>
               </table>
-              <p style='font-family:Inter,sans-serif;font-size:13px;color:#B5AB97;line-height:1.6;margin:14px 0 0;'>Verb endings track <strong>person + gender</strong>. Masculine speakers use <strong>-तो</strong>, feminine use <strong>-ते</strong>. The gender of the speaker matters — unlike English.</p>",
+              <p style='font-family:Inter,sans-serif;font-size:13px;color:#B5AB97;line-height:1.6;margin:14px 0 0;'>Verb endings track <strong>person + gender</strong>. Masculine speakers use <strong>-तो</strong>, feminine use <strong>-ते</strong>. The gender of the speaker matters, unlike English.</p>",
             new[] {
                 new Example("मी काम करतो.", "mi kaam karto", "I work. (m)", "Speaker is male."),
                 new Example("मी काम करते.", "mi kaam karte", "I work. (f)", "Speaker is female."),
@@ -234,7 +219,7 @@
             "plural",
             "Plurals",
             "अनेकवचन",
-            "Most plurals just change the ending — patterns depend on gender.",
+            "Most plurals just change the ending. Patterns depend on gender.",
             @"<table style='width:100%;border-collapse:collapse;font-family:Inter,sans-serif;font-size:13px;color:#F5F0E6;'>
                 <tr><td style='padding:6px 0;color:#B5AB97;font-family:JetBrains Mono,monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;width:25%;'>Masc. -आ</td><td style='font-family:Tiro Devanagari Marathi,serif;font-size:18px;'>मुलगा → मुलगे</td><td style='font-family:JetBrains Mono,monospace;color:#787063;'>boy → boys</td></tr>
                 <tr><td style='padding:6px 0;color:#B5AB97;font-family:JetBrains Mono,monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;'>Fem. -ई</td><td style='font-family:Tiro Devanagari Marathi,serif;font-size:18px;'>मुलगी → मुली</td><td style='font-family:JetBrains Mono,monospace;color:#787063;'>girl → girls</td></tr>

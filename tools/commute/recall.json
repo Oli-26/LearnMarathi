@@ -1,0 +1,137 @@
+{
+  "maxWords": 7,
+  "minLines": 4,
+  "mixes": [
+    { "id": "mix-1", "title": "Train and auto", "episodes": ["commute-1", "commute-2", "commute-3", "commute-4"] },
+    { "id": "mix-2", "title": "Directions and running late", "episodes": ["commute-5", "commute-6", "work-1", "work-2"] },
+    { "id": "mix-3", "title": "At work", "episodes": ["work-3", "work-4", "work-5", "work-6"] },
+    { "id": "mix-4", "title": "Family and home", "episodes": ["home-1", "home-2", "home-3"] },
+    { "id": "mix-5", "title": "Shops and food", "episodes": ["food-1", "food-2", "food-3"] },
+    { "id": "mix-6", "title": "Around town", "episodes": ["town-1", "town-2", "town-3", "story-3"] }
+  ],
+  "hints": {
+    "commute-1": {
+      "Two hundred and ten rupees. Do you have an ID card?": "Use the polite form of you.",
+      "Here's your pass. It's valid for one month from tomorrow.": "Use the polite form of your."
+    },
+    "commute-2": {
+      "My name is Priya. I live in Pune.": "A woman is speaking.",
+      "I go to the office by train every day.": "A woman is speaking.",
+      "I leave home at eight in the morning.": "A woman is speaking.",
+      "I listen to songs on the train.": "A woman is speaking.",
+      "So I reached the office late.": "A woman is speaking."
+    },
+    "commute-3": {
+      "Do you take this same train every day?": "Polite, to a stranger.",
+      "Yes, I get off at Ghatkopar. Where do you get off?": "A woman is speaking, politely.",
+      "I get off at Thane. My office is right near the station.": "A man is speaking.",
+      "Then call the office and let them know.": "Say it politely.",
+      "Yes, that's right. I'll send a message now.": "A man is speaking.",
+      "That means we have to go over the bridge. Come on, quickly!": "We includes the person you are talking to.",
+      "Go slowly, the stairs are very crowded.": "Say it politely."
+    },
+    "commute-4": {
+      "Just go by the meter, I'll give ten rupees extra.": "A woman is speaking, politely.",
+      "Okay, get in. Which road should I take?": "Say it politely.",
+      "Don't go over the bridge, there's always a lot of traffic there.": "Say it politely.",
+      "Don't worry, we'll get there in twenty minutes.": "Say it politely.",
+      "Yes, stop just past the signal. How much is on the meter?": "Say it politely.",
+      "Here, take ninety-five. Keep it.": "Say it politely."
+    },
+    "commute-5": {
+      "Yes, it's quite close. Go to the west side of the station.": "Use the polite form of you.",
+      "Yes, cross the bridge and go straight.": "Say it politely.",
+      "Yes, that's the one. Which floor do you need to go to?": "Use the polite form of you.",
+      "The seventh. I have an interview there.": "You are answering which floor."
+    },
+    "commute-6": {
+      "So how will you get home now?": "Ask it from home, as how will you come now.",
+      "Yes, I'll do that. I'll be home by one.": "A man is speaking.",
+      "Okay. Have you eaten?": "Informal, to a man.",
+      "Yes, I definitely will. Okay, I'm hanging up.": "A man is speaking."
+    },
+    "work-1": {
+      "Good morning, Amit! How are you?": "Informal, to a man.",
+      "I'm doing well. How are you, Priya?": "Informal, to a woman.",
+      "Yes, but first I'll switch on my laptop.": "A woman is speaking.",
+      "Okay. I'll bring two cups of tea.": "A man is speaking."
+    },
+    "work-2": {
+      "Oh no! So what time will you get here?": "Use the informal form of you.",
+      "Okay. I'll tell the boss.": "A man is speaking.",
+      "I'll get started. You join from your phone.": "A man is speaking, informally.",
+      "That works. I'll put my headphones on and join the call.": "A woman is speaking.",
+      "Can you send me the presentation file?": "Use the informal form of you.",
+      "Yes, I'll email it right now.": "A woman is speaking.",
+      "Okay, don't worry.": "Say it informally."
+    },
+    "work-3": {
+      "On Saturday we're going on a trek to Sinhagad.": "We does not include the listener.",
+      "What about you? What are you going to do?": "Informal, to a man.",
+      "Yes. Why don't you come with us too?": "Use the informal form of you.",
+      "We'll see. I'll tell you after I get back from the trek.": "A woman is speaking."
+    },
+    "work-4": {
+      "Yes, come in, Amit. What's up?": "Informal, to a man.",
+      "On Friday? Why, is there something special?": "Informal, to a man.",
+      "And who will go to the meeting instead of you?": "Use the informal form of you.",
+      "Priya will handle everything. I've already talked to her.": "A man is speaking.",
+      "Fine. Enjoy the wedding!": "Say it informally."
+    },
+    "work-5": {
+      "Welcome! Come on, I'll show you the office.": "A man is speaking, politely.",
+      "By the window, right next to me. Your laptop is on the desk.": "Use the polite form of your.",
+      "In the HR department. Go there at ten o'clock.": "Use the informal word for go.",
+      "OK. You've been a big help, thank you!": "Use the polite form of you.",
+      "It's nothing! If you need anything, just tell me.": "Say it politely."
+    },
+    "work-6": {
+      "Hello, this is Kulkarni speaking, from Sagar Enterprises.": "A man is speaking.",
+      "Yes, definitely. Could you tell me the address once more?": "Use the polite form of you.",
+      "Great. I'll bring the samples too.": "A man is speaking."
+    },
+    "home-1": {
+      "Hello Mum, it's Sagar speaking.": "A man is speaking.",
+      "Oh Sagar! How are you? Have you eaten?": "Informal, a mother to her son.",
+      "Yes, I ate my lunchbox at the office. How are you?": "To your mum, informally.",
+      "Okay. I'll come home this Saturday.": "A man is speaking.",
+      "Lovely! I'll make puranpoli for you.": "A mother to her son.",
+      "Great! And tell Dad to take care.": "Informal, to your mum.",
+      "Yes, I'll tell him. And you eat on time too, okay.": "A mother to her son.",
+      "All right, go carefully. Bye!": "Informal, to her son."
+    },
+    "home-2": {
+      "I live in Pune.": "A woman is speaking."
+    },
+    "home-3": {
+      "No, the decorations are still left to do.": "Casual, to a woman.",
+      "Great! You put up the flower garlands and the lights.": "Use the informal form of you."
+    },
+    "food-1": {
+      "Sixty? That's very expensive. Give them for fifty, come on.": "Say it politely.",
+      "Okay. Then give me one kilo.": "Say it politely."
+    },
+    "food-2": {
+      "I'll eat one right here, pack the other one.": "A man is speaking, politely.",
+      "I'm frying fresh vadas. Wait five minutes.": "A woman is speaking, politely."
+    },
+    "food-3": {
+      "Half glass. Put in less sugar.": "Say it politely.",
+      "Here is your tea.": "Use the polite form of your.",
+      "Thank you. Do you come here every morning?": "Use the polite form of you.",
+      "Yes, I catch the eight o'clock train every day.": "A man is speaking.",
+      "Then drink quickly. The train will come in five minutes.": "Say it politely."
+    },
+    "town-1": {
+      "Come in, sit down. What's the trouble?": "Say it politely.",
+      "How high is the fever? Did you check it with a thermometer?": "Use the polite form of you.",
+      "Can I go to the office?": "A man is speaking."
+    },
+    "town-2": {
+      "Yes, aunty, I walked from the station. I'm completely soaked.": "A man is speaking.",
+      "Didn't you have an umbrella?": "Use the informal form of you.",
+      "Then I'll just work from home tomorrow.": "A man is speaking.",
+      "I have one, aunty, thanks. First I'll change my clothes!": "A man is speaking."
+    }
+  }
+}

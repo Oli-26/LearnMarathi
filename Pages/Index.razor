@@ -7,6 +7,9 @@
 @inject IGoalService GoalSvc
 @inject IBadgeService BadgeSvc
 @inject ISentenceService SentenceSvc
+@inject IRolePlayService RolePlaySvc
+@inject ISrsService Srs
+@inject IVerbTenseRepository VerbTenseRepo
 @inject NavigationManager NavigationManager
 @inject CommutePlayer Player
 @implements IDisposable
@@ -27,12 +30,24 @@
     <div class="card anim-fade-up" style="margin:22px 16px 30px;padding:20px 20px 18px;">
         @if (!loaded)
         {
+            <div class="skeleton" style="margin:-20px -20px 16px;aspect-ratio:360/150;border-radius:17px 17px 0 0;"></div>
             <div class="skeleton" style="height:16px;width:40%;"></div>
             <div class="skeleton" style="height:40px;margin-top:14px;"></div>
             <div class="skeleton" style="height:50px;margin-top:16px;border-radius:100px;"></div>
         }
         else
         {
+            <div style="margin:-20px -20px 18px;border-radius:17px 17px 0 0;overflow:hidden;">
+                @if (villageReady)
+                {
+                    <WarliVillage Met="@wordsMet" Known="@itemsKnown" Badges="@badgeCount" Birds="@partsSpoken" Dancers="@(streak?.CurrentStreak ?? 0)" />
+                }
+                else
+                {
+                    <div class="skeleton" style="aspect-ratio:360/150;border-radius:0;"></div>
+                }
+            </div>
+
             <div style="display:flex;justify-content:space-between;align-items:center;">
                 <span class="eyebrow">Today</span>
                 <span style="display:flex;align-items:center;gap:6px;font-family:@Theme.Mono;font-size:11px;color:@(streak?.ActiveToday == true ? Theme.Gold : Theme.Muted);">
@@ -134,7 +149,7 @@
             {
                 var resumeAt = Player.Positions.GetValueOrDefault(listenNext.Id);
                 var length = Player.Durations.GetValueOrDefault(listenNext.Id);
-                var playingThis = Player.Episode?.Id == listenNext.Id && Player.Playing;
+                var playingThis = Player.Episode?.Id == listenNext.Id && !Player.Recall && Player.Playing;
                 <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;">
                     <span @onclick="() => ListenNow(listenNext)" class="tap" style="width:44px;height:44px;border-radius:50%;border:1px solid @Theme.Gold;flex-shrink:0;">
                         <Icon Name="@(playingThis ? "pause" : "play")" Size="16" Color="@Theme.Gold" />
@@ -155,54 +170,42 @@
         }
     </div>
 
-    @* Sections *@
+    @* Sections: two tiles a row, so the whole menu is about two screens. *@
     @foreach (var group in Groups)
     {
-        <div style="padding:0 24px;margin-bottom:30px;">
-            <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;">
-                <span style="font-family:@Theme.Mono;font-size:10px;letter-spacing:2px;color:@Theme.Muted;text-transform:uppercase;">@group.Title</span>
-                <span style="font-family:@Theme.Sans;font-size:11px;color:@Theme.MutedDk;">@group.Caption</span>
-            </div>
+        <div style="padding:0 16px;margin-bottom:24px;">
+            <div class="eyebrow" style="padding:0 8px;margin-bottom:10px;">@group.Title</div>
 
-            @for (int i = 0; i < group.Items.Length; i++)
-            {
-                var it = group.Items[i];
-                var last = i == group.Items.Length - 1;
-                <div @onclick="() => OpenLesson(it)"
-                     style="display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:@(last ? "none" : "1px solid " + Theme.MutedDk + "40");opacity:@(it.Soon ? "0.5" : "1");cursor:@(it.Soon ? "default" : "pointer");">
-                    <div style="font-family:@Theme.Mono;font-size:11px;color:@Theme.Gold;width:24px;">@it.N</div>
-                    <div style="flex:1;min-width:0;">
-                        <div style="display:flex;align-items:center;gap:8px;">
-                            <span style="font-family:@Theme.Serif;font-size:22px;color:@Theme.Cream;line-height:1.1;letter-spacing:-0.3px;">@it.T</span>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+                @foreach (var it in group.Items)
+                {
+                    <div @onclick="() => OpenLesson(it)" class="tile">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                            <span style="font-family:@Theme.Deva;font-size:20px;line-height:1.4;color:@Theme.Gold;">@it.Deva</span>
                             @if (it.Url == "/review" && dueCount > 0)
                             {
-                                <span style="font-family:@Theme.Mono;font-size:10px;font-weight:600;padding:3px 8px;border-radius:100px;background:@Theme.Gold;color:@Theme.Ink;">@dueCount</span>
-                            }
-                            @if (it.Url == "/review" && hardCount > 0)
-                            {
-                                <span @onclick='() => NavigationManager.NavigateTo("/review?hard=true")' @onclick:stopPropagation="true"
-                                      style="font-family:@Theme.Mono;font-size:10px;padding:3px 8px;border-radius:100px;border:1px solid @Theme.Gold;color:@Theme.Gold;cursor:pointer;">★ @hardCount hard</span>
+                                <span style="font-family:@Theme.Mono;font-size:11px;font-weight:600;padding:3px 8px;border-radius:100px;background:@Theme.Gold;color:@Theme.Ink;">@dueCount</span>
                             }
                         </div>
-                        <div style="font-family:@Theme.Sans;font-size:12px;color:@Theme.Muted;margin-top:4px;">@it.Sub</div>
+                        <div style="font-family:@Theme.Serif;font-size:19px;color:@Theme.Cream;line-height:1.15;margin-top:2px;">@it.T</div>
+                        @if (it.Url == "/review" && hardCount > 0)
+                        {
+                            <span @onclick='() => NavigationManager.NavigateTo("/review?hard=true")' @onclick:stopPropagation="true" class="chip"
+                                  style="align-self:flex-start;margin-top:8px;border-color:@Theme.Gold;color:@Theme.Gold;">★ @hardCount hard</span>
+                        }
                         @if (lessonProgress.TryGetValue(it.Url, out var lp) && lp.Seen > 0)
                         {
-                            <div style="display:flex;align-items:center;gap:10px;margin-top:8px;">
-                                <div style="flex:1;height:3px;border-radius:2px;background:@(Theme.MutedDk + "40");position:relative;overflow:hidden;">
+                            <div style="margin-top:auto;padding-top:10px;">
+                                <div style="height:3px;border-radius:2px;background:@(Theme.MutedDk + "40");position:relative;overflow:hidden;">
                                     <div style="position:absolute;left:0;top:0;bottom:0;width:@(lp.Seen * 100 / lp.Total)%;background:@(Theme.Gold + "50");"></div>
                                     <div style="position:absolute;left:0;top:0;bottom:0;width:@(lp.Known * 100 / lp.Total)%;background:@Theme.Gold;"></div>
                                 </div>
-                                <span style="font-family:@Theme.Mono;font-size:10px;color:@Theme.Muted;white-space:nowrap;">@lp.Known/@lp.Total known</span>
+                                <div style="font-family:@Theme.Mono;font-size:10px;color:@Theme.Muted;margin-top:5px;">@lp.Known/@lp.Total known</div>
                             </div>
                         }
                     </div>
-                    <div style="font-family:@Theme.Deva;font-size:20px;color:@Theme.Gold;opacity:0.85;">@it.Deva</div>
-                    @if (!it.Soon)
-                    {
-                        <Icon Name="chevron-right" Size="18" Color="@Theme.Muted" />
-                    }
-                </div>
-            }
+                }
+            </div>
         </div>
     }
 
@@ -220,6 +223,8 @@
     private GoalDef? activeGoal;
     private GoalStatusInfo? goalInfo;
     private SentenceCounts sentences = new(0, 0);
+    private bool villageReady;
+    private int wordsMet, itemsKnown, badgeCount, partsSpoken;
 
     private string SentenceSummary => sentences.Due > 0 ? $"{sentences.Due} due · {sentences.Ready} new" : $"{sentences.Ready} ready";
 
@@ -235,14 +240,14 @@
     // Plays from the home screen; the mini player takes over from here.
     private async Task ListenNow(LearnMarathi.Models.CommuteEpisode ep)
     {
-        if (Player.Episode?.Id == ep.Id) await Player.TogglePlayAsync();
+        if (Player.Episode?.Id == ep.Id && !Player.Recall) await Player.TogglePlayAsync();
         else await Player.OpenAsync(ep, play: true);
     }
 
     private Dictionary<string, (int Seen, int Known, int Total)> lessonProgress = new();
 
 
-    private record Lesson(string N, string T, string Sub, string Deva, string Url, bool Soon);
+    private record Lesson(string T, string Deva, string Url);
 
     // Which SRS decks count towards each lesson's progress bar.
     private static readonly Dictionary<string, string[]> LessonDecks = new()
@@ -256,30 +261,31 @@
         ["/phrases"] = new[] { "listen_phrases" },
         ["/verbs"] = new[] { "verbs" },
     };
-    private record Group(string Title, string Caption, Lesson[] Items);
+    private record Group(string Title, Lesson[] Items);
 
     private static readonly Group[] Groups =
     {
-        new("Practice", "drills", new[] {
-            new Lesson("01", "Review",    "Everything due, all decks",   "उजळणी",    "/review",    false),
-            new Lesson("02", "Goals",     "Topic by topic, then a test", "ध्येय",     "/goals",     false),
-            new Lesson("03", "Commute",   "Guided audio for the train",  "प्रवास",    "/commute",   false),
-            new Lesson("04", "Listening", "Sound first, no script",      "ऐकणे",     "/listening", false),
-            new Lesson("05", "Sentences", "Your words, in real sentences", "वाक्यरचना", "/sentences", false),
+        new("Practice", new[] {
+            new Lesson("Review", "उजळणी",     "/review"),
+            new Lesson("Goals", "ध्येय",      "/goals"),
+            new Lesson("Commute", "प्रवास",     "/commute"),
+            new Lesson("Role-play", "संवाद",      "/roleplay"),
+            new Lesson("Listening", "ऐकणे",      "/listening"),
+            new Lesson("Sentences", "वाक्यरचना",  "/sentences"),
         }),
-        new("Script", "reading", new[] {
-            new Lesson("06", "Characters", "Devanagari foundations",     "अक्षरे",   "/characters", false),
-            new Lesson("07", "Barakhadi",  "Vowel signs and conjuncts",  "बाराखडी",  "/barakhadi",  false),
-            new Lesson("08", "Stories",    "Short reads, tap any word",  "कथा",      "/stories",    false),
+        new("Reading", new[] {
+            new Lesson("Characters", "अक्षरे",    "/characters"),
+            new Lesson("Barakhadi", "बाराखडी",   "/barakhadi"),
+            new Lesson("Stories", "कथा",       "/stories"),
         }),
-        new("Vocabulary", "words", new[] {
-            new Lesson("09", "Common Words", "By category, by frequency", "शब्द",   "/commonwords", false),
-            new Lesson("10", "Numbers",      "One to a hundred",          "अंक",    "/numbers",     false),
-            new Lesson("11", "Phrases",      "Everyday chunks",           "वाक्ये",  "/phrases",     false),
+        new("Words", new[] {
+            new Lesson("Common Words", "शब्द",      "/commonwords"),
+            new Lesson("Phrases", "वाक्ये",    "/phrases"),
+            new Lesson("Numbers", "अंक",       "/numbers"),
         }),
-        new("Structure", "grammar", new[] {
-            new Lesson("12", "Verbs",   "Endings that agree with you", "क्रियापदे", "/verbs",   false),
-            new Lesson("13", "Grammar", "Patterns and tenses",         "व्याकरण",   "/grammar", false),
+        new("Grammar", new[] {
+            new Lesson("Verbs", "क्रियापदे",  "/verbs"),
+            new Lesson("Grammar", "व्याकरण",    "/grammar"),
         }),
     };
 
@@ -305,8 +311,8 @@
                 goalInfo = await GoalSvc.GetStatusAsync(active.Id);
             }
             await Player.InitAsync();
-            listenNext = Player.Episode
-                ?? Player.Episodes.FirstOrDefault(e => Player.Positions.ContainsKey(e.Id))
+            listenNext = (Player.Recall ? null : Player.Episode)
+                ??Player.Episodes.FirstOrDefault(e => Player.Positions.ContainsKey(e.Id))
                 ?? Player.Episodes.FirstOrDefault(e => !Player.Listened.Contains(e.Id) && Player.Durations.ContainsKey(e.Id));
             loaded = true;
             hardCount = (await HardWords.GetAllAsync()).Count;
@@ -316,10 +322,31 @@
                 var cards = progress.Where(p => kv.Value.Contains(p.Card.Deck)).ToList();
                 return (cards.Count(p => p.Mastery != Mastery.New), cards.Count(p => p.Mastery == Mastery.Known), cards.Count);
             });
-            lessonProgress["/sentences"] = await SentenceSvc.GetProgressAsync();
+            lessonProgress["/verbs"] = await WithTenseDrillsAsync(lessonProgress["/verbs"]);
+            var sentenceProgress = await SentenceSvc.GetProgressAsync();
+            lessonProgress["/sentences"] = sentenceProgress;
+            wordsMet = progress.Count(p => p.Mastery != Mastery.New);
+            itemsKnown = progress.Count(p => p.Mastery == Mastery.Known) + sentenceProgress.Known;
+            partsSpoken = (await RolePlaySvc.GetSavedAsync()).PartsDone();
+            badgeCount = (await BadgeSvc.GetEarnedAsync()).Count;
+            villageReady = true;
             StateHasChanged();
             await BadgeSvc.CheckAsync();
+            badgeCount = (await BadgeSvc.GetEarnedAsync()).Count;
+            StateHasChanged();
         }
+    }
+
+    // The tense drills keep their own decks and stay out of daily review, but they are the same lesson.
+    private async Task<(int Seen, int Known, int Total)> WithTenseDrillsAsync((int Seen, int Known, int Total) verbs)
+    {
+        var perDeck = (await VerbTenseRepo.GetAllAsync()).Count();
+        foreach (var deck in new[] { VerbForms.PastDeck, VerbForms.FutureDeck })
+        {
+            var cards = (await Srs.GetAllAsync(deck)).Values.Where(c => c.Reps > 0).ToList();
+            verbs = (verbs.Seen + cards.Count, verbs.Known + cards.Count(c => c.IntervalDays >= ReviewService.KnownIntervalDays), verbs.Total + perDeck);
+        }
+        return verbs;
     }
 
     /// <summary>The last 7 days, oldest first, flagged if they fall inside the current streak.</summary>
@@ -338,7 +365,6 @@
 
     private void OpenLesson(Lesson l)
     {
-        if (l.Soon || string.IsNullOrEmpty(l.Url)) return;
         NavigationManager.NavigateTo(l.Url);
     }
 }

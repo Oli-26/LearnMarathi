@@ -79,6 +79,8 @@
             <div style="font-size:14px;color:@Theme.Muted;margin-top:12px;line-height:1.6;">No meaning in the app for this one yet.</div>
         }
 
+        <WordFormsPanel @key="tap.Form" Form="@tap.Form" />
+
         @if (loaded)
         {
             <div style="margin-top:18px;padding:12px 14px;border-radius:14px;background:@Theme.Ink;border:1px solid @(Theme.Gold + (appHook != null || ownHook != null ? "50" : "20"));">
@@ -183,19 +185,27 @@
         ownHook = null;
         syllables = Akshara.Breakdown(t.Form);
         StateHasChanged();
-        await Speak(t.Form);
-        info = await Glossary.FindAsync(t.Form);
-        synonyms = await Glossary.SynonymsAsync(t.Form);
+        _ = Speak(t.Form);
+        var foundInfo = await Glossary.FindAsync(t.Form);
+        var foundSynonyms = await Glossary.SynonymsAsync(t.Form);
         // A form that visibly carries its base word (सोमवारी, घरात) shares its hook; मला does not look like मी.
-        appHook = await Glossary.AppHookAsync(t.Form);
-        hookKey = t.Form;
-        if (appHook == null && info?.Base is { } baseForm && LooksLike(t.Form, baseForm) && await Glossary.AppHookAsync(baseForm) is { } baseHook)
+        var foundHook = await Glossary.AppHookAsync(t.Form);
+        var foundKey = t.Form;
+        if (foundHook == null && foundInfo?.Base is { } baseForm && LooksLike(t.Form, baseForm) && await Glossary.AppHookAsync(baseForm) is { } baseHook)
         {
-            appHook = baseHook;
-            hookKey = baseForm;
+            foundHook = baseHook;
+            foundKey = baseForm;
         }
-        ownHook = await Glossary.OwnHookAsync(hookKey);
+        var foundOwn = await Glossary.OwnHookAsync(foundKey);
+        // Held back until here: the base-word link can open another word during these awaits, and a hook saves under hookKey.
+        if (tap != t) return;
+        info = foundInfo;
+        synonyms = foundSynonyms;
+        appHook = foundHook;
+        hookKey = foundKey;
+        ownHook = foundOwn;
         await RefreshCardAsync();
+        if (tap != t) return;
         loaded = true;
         StateHasChanged();
     });
@@ -203,8 +213,9 @@
     private async Task RefreshCardAsync()
     {
         if (tap == null) return;
-        hasCard = (await ReviewService.GetAllCardsAsync()).Any(c => c.Front == tap.Form);
-        isHard = await HardWords.IsHardAsync(tap.Form);
+        var form = tap.Form;
+        hasCard = (await ReviewService.GetAllCardsAsync()).Any(c => c.Front == form);
+        isHard = await HardWords.IsHardAsync(form);
     }
 
     private async Task ToggleHard()

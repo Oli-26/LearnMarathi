@@ -13,7 +13,7 @@
 
 <div style="min-height:100vh;background:@Theme.Ink;color:@Theme.Cream;font-family:@Theme.Sans;padding:24px 0 32px;">
 
-    <PageHead Title="Barakhadi" Marathi="बाराखडी" Eyebrow="Script 02" Glyph="cards" Compact="@(tab == "Drill")"
+    <PageHead Title="Barakhadi" Marathi="बाराखडी" Eyebrow="Reading" Glyph="cards" Compact="@(tab == "Drill")"
               Blurb="Each consonant crossed with each vowel. This grid is how the alphabet turns into readable words." />
 
     @if (isLoading)
@@ -33,16 +33,10 @@
 
         @if (tab == "Grid")
         {
-            <div style="padding:10px 24px 0;font-family:@Theme.Mono;font-size:10px;letter-spacing:2px;color:@Theme.Muted;text-transform:uppercase;">
-                Pick a consonant
-            </div>
-            <div style="display:flex;gap:8px;padding:12px 24px;overflow-x:auto;">
-                @foreach (var c in consonants)
-                {
-                    var active = selected?.Id == c.Id;
-                    <span @onclick="() => selected = c"
-                          style="flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid @(active ? Theme.Gold : Theme.MutedDk + "50");background:@(active ? Theme.Gold : Theme.Ink2);color:@(active ? Theme.Ink : Theme.Cream);font-family:@Theme.Deva;font-size:22px;cursor:pointer;">@c.MarathiChar</span>
-                }
+            <div style="padding:10px 0 6px;">
+                <TopicPicker Label="Consonant" Marathi="true" Columns="6" Selected="@(selected?.Id.ToString() ?? "")"
+                             Options="@consonants.Select(c => new TopicPicker.Option(c.Id.ToString(), c.MarathiChar)).ToList()"
+                             SelectedChanged="@(id => selected = consonants.First(c => c.Id.ToString() == id))" />
             </div>
 
             @if (selected != null)
@@ -89,7 +83,7 @@
                             <div style="font-family:@Theme.Deva;font-size:18px;color:@Theme.Cream;margin-top:6px;">@j.Example</div>
                             <div style="font-family:@Theme.Sans;font-size:12px;color:@Theme.Muted;margin-top:2px;">@j.Meaning</div>
                         </div>
-                        <span @onclick="() => Speak(j.Example)" style="cursor:pointer;display:inline-flex;padding:6px;">
+                        <span @onclick="() => Speak(j.Example)" class="tap">
                             <Icon Name="speaker" Size="18" Color="@Theme.Cream" />
                         </span>
                     </div>
@@ -127,7 +121,7 @@
                         {
                             <div style="font-family:@Theme.Mono;font-size:11px;color:@Theme.Muted;margin-top:12px;">@current.Hint</div>
                         }
-                        <div @onclick="() => Speak(current.Front)" style="margin-top:12px;display:inline-flex;cursor:pointer;">
+                        <div @onclick="Replay" style="margin-top:12px;display:inline-flex;cursor:pointer;">
                             <Icon Name="speaker" Size="18" Color="@Theme.Muted" />
                         </div>
                     </div>
@@ -225,6 +219,7 @@
                       .OrderBy(_ => rng.Next())
                       .ToList();
         answered = false;
+        stayOnCard = false;
         chosen = "";
         StateHasChanged();
     }
@@ -242,20 +237,30 @@
         answered = true;
         chosen = opt;
         var correct = opt == OptionText(current);
+        var answeredItem = current;
         if (correct) score++;
         await JSRuntime.InvokeVoidAsync("lmHaptic", correct ? "success" : "error");
-        await Srs.RecordAsync(current.Deck, current.Id, correct);
+        await Srs.RecordAsync(answeredItem.Deck, answeredItem.Id, correct);
         await Streak.TouchAsync();
-        await Speak(current.Front);
+        if (current != answeredItem) return;
+        await Speak(answeredItem.Front);
 
         if (!correct) return;
-        var answeredItem = current;
         if ((await Prefs.GetAsync()).NoAutoAdvance) return;
         await Task.Delay(QuizNext.AutoAdvanceMs);
-        if (current == answeredItem && answered) await NextQuestion();
+        if (current == answeredItem && answered && !stayOnCard) await NextQuestion();
     }
 
     private async Task Speak(string text) => await JSRuntime.InvokeVoidAsync("speakMarathi", text);
+
+    // Set by replaying an answered question: moving on by itself would talk over it.
+    private bool stayOnCard;
+
+    private Task Replay()
+    {
+        stayOnCard = answered;
+        return Speak(current!.Front);
+    }
 
     private async Task SpeakRow()
     {

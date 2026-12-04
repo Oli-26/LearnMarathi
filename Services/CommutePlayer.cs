@@ -32,7 +32,13 @@ public class CommutePlayer : IDisposable
     public HashSet<string> Listened { get; private set; } = new();
     public Dictionary<string, double> Positions { get; private set; } = new();
 
+    /// <summary>Which recall tracks exist: by episode id (duration), plus the mix tracks.</summary>
+    public Dictionary<string, double> RecallDurations { get; private set; } = new();
+    public List<CommuteEpisode> Mixes { get; private set; } = new();
+
     public CommuteEpisode? Episode { get; private set; }
+    /// <summary>The open track is the recall version: English, a pause, then the Marathi.</summary>
+    public bool Recall { get; private set; }
     public CommuteTiming? Timing { get; private set; }
     public double Position { get; private set; }
     public bool Playing { get; private set; }
@@ -80,28 +86,40 @@ public class CommutePlayer : IDisposable
             var t = await _repo.GetTimingAsync(ep);
             if (t != null) Durations[ep.Id] = t.Duration;
         }
+        var recall = await _repo.GetRecallIndexAsync();
+        RecallDurations = recall.Episodes;
+        foreach (var mix in recall.Mixes) RecallDurations[mix.Id] = mix.Duration;
+        Mixes = recall.Mixes.Select(m => new CommuteEpisode { Id = m.Id, Title = m.Title, Topic = "Mix" }).ToList();
         Notify();
     }
 
-    public async Task OpenAsync(CommuteEpisode ep, bool play = false)
+    /// <summary>Recall positions are stored beside the listening ones, so neither disturbs the other.</summary>
+    public static string PositionKey(string id, bool recall) => recall ? $"{id}:recall" : id;
+
+    public async Task OpenAsync(CommuteEpisode ep, bool play = false, bool recall = false)
     {
-        if (Episode?.Id == ep.Id)
+        recall |= ep.IsMix;
+        if (Episode?.Id == ep.Id && Recall == recall)
         {
             if (play && !Playing) await PlayAsync();
             return;
         }
         await SavePositionAsync();
+        var timing = recall ? await _repo.GetRecallTimingAsync(ep) : await _repo.GetTimingAsync(ep);
         Episode = ep;
-        Timing = await _repo.GetTimingAsync(ep);
+        Recall = recall;
+        Timing = timing;
         Playing = false;
+        Position = _lastSavedAt = 0;
         if (Timing == null) { Notify(); return; }
 
         // Resume where you stopped, unless that was the closing seconds.
-        var startAt = Positions.TryGetValue(ep.Id, out var saved) && saved < Timing.Duration - 15 ? saved : 0;
+        var startAt = Positions.TryGetValue(PositionKey(ep.Id, recall), out var saved) && saved < Timing.Duration - 15 ? saved : 0;
         Position = _lastSavedAt = startAt;
         _selfRef ??= DotNetObjectReference.Create(this);
         var segs = Timing.Segments.Select(g => new { t = g.T, phase = g.Phase, line = g.Line });
-        await _js.InvokeVoidAsync("commuteLoad", ep.AudioUrl, ep.Title, _selfRef, startAt, segs);
+        await _js.InvokeVoidAsync("commuteLoad", recall ? ep.RecallAudioUrl : ep.AudioUrl,
+            recall ? $"Recall: {ep.Title}" : ep.Title, _selfRef, startAt, segs);
         await ConfigureAsync();
         if (play) await PlayAsync();
         Notify();
@@ -170,6 +188,7 @@ public class CommutePlayer : IDisposable
         await SavePositionAsync();
         await _js.InvokeVoidAsync("commuteUnload");
         Episode = null;
+        Recall = false;
         Timing = null;
         Playing = false;
         Notify();
@@ -192,6 +211,15 @@ public class CommutePlayer : IDisposable
         {
             var seg = CurrentSegment;
             if (Timing == null || seg < 0) return "Ready";
+            if (Recall)
+            {
+                return Timing.Segments[seg].Phase switch
+                {
+                    "ask" => "Say it in Marathi",
+                    "answer" => "Listen and repeat",
+                    _ => "Recall"
+                };
+            }
             var firstSlow = Timing.Segments.FindIndex(s => s.Phase == "slow");
             var lastRepeat = Timing.Segments.FindLastIndex(s => s.Phase == "repeat");
             if (seg < firstSlow - 1) return "Listen through";
@@ -221,7 +249,9 @@ public class CommutePlayer : IDisposable
         Playing = false;
         if (Episode == null) return;
         var finished = Episode;
-        if (Positions.Remove(finished.Id)) await SaveAsync(PositionsKey, Positions);
+        if (Positions.Remove(PositionKey(finished.Id, Recall))) await SaveAsync(PositionsKey, Positions);
+        // Recall is practice on top: it never marks an episode as listened or moves on by itself.
+        if (Recall) { Notify(); return; }
         if (Listened.Add(finished.Id))
         {
             await SaveAsync(ListenedKey, Listened);
@@ -244,7 +274,7 @@ public class CommutePlayer : IDisposable
     {
         if (Episode == null || Timing == null || Position < 5) return;
         _lastSavedAt = Position;
-        Positions[Episode.Id] = Math.Round(Position, 1);
+        Positions[PositionKey(Episode.Id, Recall)] = Math.Round(Position, 1);
         await SaveAsync(PositionsKey, Positions);
     }
 

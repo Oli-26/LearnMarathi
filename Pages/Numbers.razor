@@ -5,14 +5,15 @@
 @inject INumberRepository Repository
 @inject ISrsService Srs
 @inject IStreakService Streak
+@inject IPrefsService Prefs
 @inject IJSRuntime JSRuntime
 
 <PageTitle>Numbers · Learn Marathi</PageTitle>
 
 <div style="min-height:100vh;background:@Theme.Ink;color:@Theme.Cream;font-family:@Theme.Sans;padding:24px 0 32px;">
 
-    <PageHead Title="Numbers" Marathi="अंक" Eyebrow="Lesson 05" Glyph="target" Compact="@(tab == "Drill")"
-              Blurb="Marathi has no decade pattern — every number from 1 to 100 is its own word. Learn them like vocabulary, not arithmetic." />
+    <PageHead Title="Numbers" Marathi="अंक" Eyebrow="Words" Glyph="target" Compact="@(tab == "Drill")"
+              Blurb="Marathi has no decade pattern: every number from 1 to 100 is its own word. Learn them like vocabulary, not arithmetic." />
 
     @if (isLoading)
     {
@@ -31,12 +32,12 @@
 
         @if (tab == "Browse")
         {
-            <div style="display:flex;gap:8px;padding:12px 24px;overflow-x:auto;">
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 24px;">
                 @foreach (var r in Ranges)
                 {
                     var active = range == r.Label;
                     <span @onclick="() => range = r.Label"
-                          class="chip @(active ? "is-active" : "")">@r.Label</span>
+                          class="chip @(active ? "is-active" : "")" style="justify-content:center;">@r.Label</span>
                 }
             </div>
 
@@ -80,7 +81,7 @@
                 <div @key="current" class="anim-slide-in" style="margin:24px 0;text-align:center;padding:28px 0;background:@Theme.Ink2;border-radius:18px;border:1px solid @(Theme.MutedDk + "30");">
                     <div style="font-family:@Theme.Deva;font-size:56px;color:@Theme.Gold;line-height:1;">@current.Digits</div>
                     <div style="font-family:@Theme.Deva;font-size:26px;color:@Theme.Cream;margin-top:14px;">@current.Marathi</div>
-                    <div @onclick="() => Speak(current.Marathi)" style="margin-top:12px;display:inline-flex;cursor:pointer;">
+                    <div @onclick="Replay" style="margin-top:12px;display:inline-flex;cursor:pointer;">
                         <Icon Name="speaker" Size="18" Color="@Theme.Muted" />
                     </div>
                 </div>
@@ -159,6 +160,7 @@
                         .Select(n => n.Value);
         options = wrong.Append(current.Value).OrderBy(_ => rng.Next()).ToList();
         answered = false;
+        stayOnCard = false;
         chosen = 0;
         StateHasChanged();
     }
@@ -176,17 +178,28 @@
         answered = true;
         chosen = opt;
         var correct = opt == current.Value;
+        var answeredItem = current;
         if (correct) score++;
         await JSRuntime.InvokeVoidAsync("lmHaptic", correct ? "success" : "error");
-        await Srs.RecordAsync(Deck, current.Value.ToString(), correct);
+        await Srs.RecordAsync(Deck, answeredItem.Value.ToString(), correct);
         await Streak.TouchAsync();
-        await Speak(current.Marathi);
+        if (current != answeredItem) return;
+        await Speak(answeredItem.Marathi);
 
         if (!correct) return;
-        var answeredItem = current;
+        if ((await Prefs.GetAsync()).NoAutoAdvance) return;
         await Task.Delay(QuizNext.AutoAdvanceMs);
-        if (current == answeredItem && answered) await NextQuestion();
+        if (current == answeredItem && answered && !stayOnCard) await NextQuestion();
     }
 
     private async Task Speak(string text) => await JSRuntime.InvokeVoidAsync("speakMarathi", text);
+
+    // Set by replaying an answered question: moving on by itself would talk over it.
+    private bool stayOnCard;
+
+    private Task Replay()
+    {
+        stayOnCard = answered;
+        return Speak(current!.Marathi);
+    }
 }

@@ -1,4 +1,5 @@
 @page "/sentences"
+@implements IDisposable
 @using LearnMarathi.Services
 @inject ISentenceService SentenceSvc
 @inject ISrsService Srs
@@ -228,7 +229,7 @@
 
     private string ModeLabel => current?.Task switch
     {
-        SentenceTask.Gap => "Fill the gap",
+        SentenceTask.Gap => current.IsForm ? "Pick the right form" : "Fill the gap",
         SentenceTask.Listen => "Listen · what was said?",
         SentenceTask.Build => "Build it",
         _ => "Read · what does it mean?"
@@ -252,10 +253,10 @@
             await LoadNextStepsAsync();
         }
         isLoading = false;
-        if (total > 0) await LoadCardAsync();
+        if (total > 0) LoadCard();
     }
 
-    private async Task LoadCardAsync()
+    private void LoadCard()
     {
         current = queue[index];
         answered = false;
@@ -264,7 +265,9 @@
         chosen = "";
         placed = new();
         bank = current.Task == SentenceTask.Build ? new(current.Options) : new();
-        if (current.Task == SentenceTask.Listen) await Speak(current.Line.Marathi);
+        // Shown first and not waited on, or the sentence plays over the last card and this one appears in silence.
+        StateHasChanged();
+        if (current.Task == SentenceTask.Listen) _ = Speak(current.Line.Marathi);
     }
 
     private void Place(string token)
@@ -302,10 +305,12 @@
     {
         answered = true;
         right = isRight;
-        await JSRuntime.InvokeVoidAsync("lmHaptic", isRight ? "success" : "error");
+        var marathi = current!.Line.Marathi;
+        var answeredIndex = index;
         if (!nearly) await RecordAsync(isRight);
+        await JSRuntime.InvokeVoidAsync("lmHaptic", isRight ? "success" : "error");
         await Streak.TouchAsync();
-        await Speak(current!.Line.Marathi);
+        if (!left && index == answeredIndex) await Speak(marathi);
     }
 
     private async Task OverrideOrder()
@@ -320,6 +325,7 @@
     private async Task Advance()
     {
         if (!answered) return;
+        _ = JSRuntime.InvokeVoidAsync("lmStopSpeaking").AsTask();
         if (nearly)
         {
             nearly = false;
@@ -332,7 +338,7 @@
             await LoadNextStepsAsync();
             return;
         }
-        await LoadCardAsync();
+        LoadCard();
     }
 
     private async Task RecordAsync(bool isRight)
@@ -383,4 +389,12 @@
     </div>;
 
     private async Task Speak(string text) => await JSRuntime.InvokeVoidAsync("speakMarathi", text);
+
+    private bool left;
+
+    public void Dispose()
+    {
+        left = true;
+        _ = JSRuntime.InvokeVoidAsync("lmStopSpeaking").AsTask();
+    }
 }

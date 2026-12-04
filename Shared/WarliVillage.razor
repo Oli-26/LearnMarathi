@@ -1,0 +1,235 @@
+@* The learner's progress as a Warli painting that fills up, in rice-paste white on a red-ochre wall. It never shrinks:
+   a word forgotten is still a word met, and a missed day only stops the dancing. *@
+@using System.Globalization
+@using System.Text.Json
+@inject IJSRuntime JSRuntime
+
+<div @onclick="() => showKey = !showKey" style="cursor:pointer;">
+    <svg viewBox="0 0 360 150" role="img" aria-label="@Summary" style="display:block;width:100%;height:auto;background:@Theme.Geru;"
+         fill="@Theme.RicePaste" stroke="@Theme.RicePaste" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+
+        @* Hills, sun and the painted border are always there, so an empty village still looks finished. *@
+        <path d="M-10 80 L44 38 L98 80 Z M236 80 L298 30 L370 80 Z" stroke="none" opacity="0.1" />
+        <path d="@SunRays" fill="none" />
+        <circle cx="@SunX" cy="24" r="7" stroke="none" />
+        <path d="@BorderPath" stroke="none" opacity="0.85" />
+        <path d="M0 142.5 L360 142.5" fill="none" stroke-width="0.8" opacity="0.6" />
+
+        @for (var i = 0; i < Current.Birds; i++)
+        {
+            var (x, y) = BirdSlots[i];
+            <g transform="translate(@x @y)"><g class="@New(i, seen.Birds)">
+                <path d="M-6 -2 Q-3 -6.5 0 -2 Q3 -6.5 6 -2" fill="none" />
+            </g></g>
+        }
+
+        @for (var i = 0; i < Current.Trees; i++)
+        {
+            var (x, kind) = TreeSlots[i];
+            <g transform="translate(@x 80)"><g class="@New(i, seen.Trees)">
+                @if (kind == 0)
+                {
+                    <path d="M0 0 L0 -37 M0 -10 L-10 -20 M0 -10 L10 -20 M0 -18 L-9 -28 M0 -18 L9 -28 M0 -27 L-6 -34 M0 -27 L6 -34" fill="none" />
+                    <path d="M-10 -20 l-1.5 -3 M10 -20 l1.5 -3 M-9 -28 l-1.5 -3 M9 -28 l1.5 -3 M-6 -34 l-1 -3 M6 -34 l1 -3" fill="none" stroke-width="1.8" />
+                }
+                else
+                {
+                    <path d="M0 0 Q1.5 -16 0 -30 M0 -30 Q-7 -36 -14 -28 M0 -30 Q-5 -40 -12 -38 M0 -30 Q0 -40 -2 -42 M0 -30 Q5 -40 12 -38 M0 -30 Q7 -36 14 -28" fill="none" />
+                }
+            </g></g>
+        }
+
+        @for (var i = 0; i < Current.Huts; i++)
+        {
+            <g transform="translate(@HutSlots[i] 80)"><g class="@New(i, seen.Huts)">
+                <path d="M-13 -17 L-13 0 L13 0 L13 -17" fill="@Theme.Geru" />
+                <path d="M-18 -17 L0 -33 L18 -17 Z" stroke="none" />
+                <path d="M-9 -17 L0 -33 M0 -17 L0 -33 M9 -17 L0 -33" fill="none" stroke="@Theme.Geru" stroke-width="0.9" />
+                <path d="M-4 0 L-4 -10 L4 -10 L4 0 Z" stroke="none" />
+            </g></g>
+        }
+
+        @for (var i = 0; i < Current.People; i++)
+        {
+            var (x, y) = PeopleSlots[i];
+            var pose = Poses[i * 5 % Poses.Length];
+            <g transform="translate(@x @y)"><g class="@New(i, seen.People)">
+                <circle cy="-20.5" r="2.6" stroke="none" />
+                <path d="@BodyPath" stroke="none" />
+                <path d="M-2.5 -6 L-4 0 M2.5 -6 L4 0 @pose.Limbs" fill="none" />
+                @if (pose.Pot)
+                {
+                    <circle cy="-26.5" r="2.8" fill="@Theme.Geru" />
+                }
+            </g></g>
+        }
+
+        @* Hands joined, centred on the middle row, which the villagers leave free for them. *@
+        @{ var dancers = Current.Dancers; }
+        @for (var i = 0; i < dancers; i++)
+        {
+            <g transform="translate(@(180 + (2 * i - dancers + 1) * DancerGap / 2) 108)">
+                <g class="v-dance @New(i, seen.Dancers)" style="animation-delay:@(i * 170)ms;">
+                    <circle cy="-20.5" r="2.6" stroke="none" />
+                    <path d="@BodyPath" stroke="none" />
+                    <path d="M-2.5 -6 L-5.5 0 M2.5 -6 L5.5 0 M-4.5 -16.5 L-7 -13.5 M4.5 -16.5 L7 -13.5" fill="none" />
+                </g>
+            </g>
+        }
+    </svg>
+</div>
+
+<div @onclick="() => showKey = !showKey" style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 20px 0;cursor:pointer;">
+    <span class="eyebrow">Your village</span>
+    <span style="font-size:12px;line-height:1.4;text-align:right;color:@(Arrivals != null ? Theme.Gold : Theme.Muted);">@(Arrivals ?? NextStep)</span>
+</div>
+
+@if (showKey)
+{
+    <div class="anim-fade-up" style="margin:10px 20px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:12px;color:@Theme.Muted;line-height:1.75;">
+        A villager for every @WordsPerPerson words you meet. A tree for every @ItemsPerTree you know well, so they take time to grow. A hut for every @BadgesPerHut badges, a bird for each part you speak in Role-play, and a dancer for each day of your streak.
+    </div>
+}
+
+@code {
+    /// <summary>Words the learner has met.</summary>
+    [Parameter] public int Met { get; set; }
+    /// <summary>Words and sentences known well.</summary>
+    [Parameter] public int Known { get; set; }
+    [Parameter] public int Badges { get; set; }
+    /// <summary>Parts spoken in Role-play.</summary>
+    [Parameter] public int Birds { get; set; }
+    /// <summary>Days of the current streak.</summary>
+    [Parameter] public int Dancers { get; set; }
+
+    private const string SeenKey = "lm_village_seen";
+    private const int WordsPerPerson = 5;
+    // Early words each count, then a villager gets rarer, so the village is still filling after hundreds of words.
+    private const int EarlyWords = 100;
+    private const int LaterWordsPerPerson = 25;
+    private const int ItemsPerTree = 20;
+    private const int BadgesPerHut = 2;
+    private const int SunX = 322;
+    private const int MaxDancers = 7;
+    private const int DancerGap = 15;
+
+    private const string BodyPath = "M-5 -17 L5 -17 L0 -11.5 Z M0 -11.5 L4.5 -6 L-4.5 -6 Z";
+
+    private record Pose(string Limbs, bool Pot = false);
+
+    private static readonly Pose[] Poses =
+    {
+        new("M-4.5 -16.5 L-8.5 -11 M4.5 -16.5 L8.5 -11"),
+        new("M-4.5 -16.5 L-8 -22.5 M4.5 -16.5 L8 -22.5"),
+        new("M-4.5 -16.5 L-3.5 -25 M4.5 -16.5 L8 -11", Pot: true),
+        new("M-4.5 -16.5 L-8 -11 M4.5 -16.5 L9.5 -14 M9.5 -20 L9.5 0"),
+        new("M-4.5 -16.5 L-8 -13 L-3.5 -10 M4.5 -16.5 L8 -13 L3.5 -10"),
+        new("M-4.5 -16.5 L-8.5 -11 M4.5 -16.5 L8.5 -23"),
+    };
+
+    private static readonly (int X, int Y)[] BirdSlots =
+        { (120, 22), (196, 14), (72, 30), (262, 24), (152, 36), (28, 18), (222, 32), (284, 12) };
+
+    // The first is always planted, so there is something growing from the start.
+    private static readonly (int X, int Kind)[] TreeSlots =
+        { (14, 0), (345, 1), (138, 0), (202, 1), (75, 1), (266, 0) };
+
+    private static readonly int[] HutSlots = { 44, 296, 170, 234, 106 };
+
+    // Front row across the width, and the middle row either side of the dancers. Filled scattered, not left to right.
+    private static readonly (int X, int Y)[] PeopleSlots = BuildPeopleSlots();
+
+    private static (int, int)[] BuildPeopleSlots()
+    {
+        var slots = new List<(int, int)>();
+        for (var x = 18; x <= 342; x += 18) slots.Add((x, 136));
+        foreach (var x in new[] { 14, 34, 54, 74, 94, 114, 246, 266, 286, 306, 326, 346 }) slots.Add((x, 108));
+        return Enumerable.Range(0, slots.Count).OrderBy(i => i * 11 % slots.Count).Select(i => slots[i]).ToArray();
+    }
+
+    private static readonly string SunRays = string.Join(" ", Enumerable.Range(0, 12).Select(i =>
+    {
+        var a = i * Math.PI / 6;
+        return string.Create(CultureInfo.InvariantCulture, $"M{SunX + 10 * Math.Cos(a):F1} {24 + 10 * Math.Sin(a):F1} L{SunX + 14 * Math.Cos(a):F1} {24 + 14 * Math.Sin(a):F1}");
+    }));
+
+    private static readonly string BorderPath = string.Concat(Enumerable.Range(0, 37).Select(i => $"M{i * 10 - 5} 150 L{i * 10} 144 L{i * 10 + 5} 150 Z"));
+
+    private record Seen(int People, int Trees, int Huts, int Birds, int Dancers);
+
+    private Seen seen = new(int.MaxValue, int.MaxValue, int.MaxValue, int.MaxValue, int.MaxValue);
+    private string? stored;
+    private bool loadedSeen, showKey;
+    private int treesGrown;
+
+    private int People => PeopleFor(Met);
+    private Seen Current => new(
+        Math.Min(People, PeopleSlots.Length),
+        // A lapse can take a word back below Known, but a tree once grown stays.
+        Math.Min(Math.Max(1 + Known / ItemsPerTree, treesGrown), TreeSlots.Length),
+        Math.Min((Badges + BadgesPerHut - 1) / BadgesPerHut, HutSlots.Length),
+        Math.Min(Birds, BirdSlots.Length),
+        Math.Min(Dancers, MaxDancers));
+
+    private static int PeopleFor(int met) =>
+        met <= EarlyWords ? (met + WordsPerPerson - 1) / WordsPerPerson : EarlyWords / WordsPerPerson + (met - EarlyWords) / LaterWordsPerPerson;
+
+    private string New(int index, int seenCount) => index >= seenCount ? "v-new" : "";
+
+    private string Summary => $"Your village: {Count(Current.People, "villager")}, {Count(Current.Trees, "tree")}, {Count(Current.Huts, "hut")}, {Count(Current.Birds, "bird")} and {Count(Current.Dancers, "dancer")}.";
+
+    private string NextStep
+    {
+        get
+        {
+            if (Met == 0) return "Meet your first word and a villager moves in";
+            if (People >= PeopleSlots.Length) return "Your village is full. Keep the dance going";
+            var more = 1;
+            while (PeopleFor(Met + more) == People) more++;
+            return $"{Count(more, "more word")} for the next villager";
+        }
+    }
+
+    /// <summary>What has appeared since the home screen was last open.</summary>
+    private string? Arrivals
+    {
+        get
+        {
+            if (seen.People == int.MaxValue) return null;
+            var news = new List<string>();
+            void Add(int now, int before, string name) { if (now > before) news.Add(Count(now - before, name)); }
+            Add(Current.People, seen.People, "new villager");
+            Add(Current.Trees, seen.Trees, "new tree");
+            Add(Current.Huts, seen.Huts, "new hut");
+            Add(Current.Birds, seen.Birds, "new bird");
+            return news.Count == 0 ? null : string.Join(", ", news);
+        }
+    }
+
+    private static string Count(int n, string name) => n == 1 ? $"1 {name}" : $"{n} {name}s";
+
+    protected override async Task OnInitializedAsync()
+    {
+        stored = await JSRuntime.InvokeAsync<string?>("lmStorageGet", SeenKey);
+        // Nothing stored means a first look, when everything already earned should just be there.
+        if (!string.IsNullOrEmpty(stored))
+        {
+            try
+            {
+                seen = JsonSerializer.Deserialize<Seen>(stored) ?? seen;
+                if (seen.Trees != int.MaxValue) treesGrown = seen.Trees;
+            }
+            catch (JsonException) { }
+        }
+        loadedSeen = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!loadedSeen) return;
+        var now = JsonSerializer.Serialize(Current);
+        if (now == stored) return;
+        stored = now;
+        await JSRuntime.InvokeVoidAsync("lmStorageSet", SeenKey, now);
+    }
+}
