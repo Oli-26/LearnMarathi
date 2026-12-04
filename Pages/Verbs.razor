@@ -12,7 +12,7 @@
 
 <div style="min-height:100vh;background:@Theme.Ink;color:@Theme.Cream;font-family:@Theme.Sans;padding:24px 0 32px;">
 
-    <PageHead Title="Verbs" Marathi="क्रियापदे" Eyebrow="Grammar" Glyph="refresh" Compact="@(tab == "Drill")"
+    <PageHead Title="Verbs" Marathi="क्रियापदं" Eyebrow="Grammar" Glyph="refresh" Compact="@(tab == "Drill")"
               Blurb="The verb ending changes with who is speaking, and with their gender. This is the habit English never trains." />
 
     @if (isLoading)
@@ -72,7 +72,7 @@
                             else if (forms == null)
                             {
                                 <div style="font-size:13px;color:@Theme.Muted;line-height:1.7;">
-                                    @selected.Infinitive works differently: you say <span style="font-family:@Theme.Deva;font-size:17px;color:@Theme.Cream;">मला समजले</span>, as in "it became clear to me". So it has no forms for each person.
+                                    @selected.Infinitive works differently: you say <span style="font-family:@Theme.Deva;font-size:17px;color:@Theme.Cream;">मला समजलं</span>, as in "it became clear to me". So it has no forms for each person.
                                 </div>
                             }
                             else if (tense == VerbTense.Future)
@@ -173,7 +173,7 @@
 
     private string TenseNote => tense switch
     {
-        VerbTense.Past => "Marathi has two kinds of past. Verbs like जाणे follow the person: मी गेलो, ती गेली. Verbs like खाणे follow the thing: मी आंबा खाल्ला, मी पोळी खाल्ली, even if a man is speaking. Everyday speech often says -लं for -ले (केलं for केले).",
+        VerbTense.Past => "Marathi has two kinds of past. Verbs like जाणे follow the person: मी गेलो, ती गेली. Verbs like खाणे follow the thing: मी आंबा खाल्ला, मी पोळी खाल्ली, even if a man is speaking. A neuter thing takes -लं, as in मी काम केलं (written केले).",
         VerbTense.Future => "He and she share one form. For मी, people say both -ईन and -एन (करीन, करेन). The आम्ही form also means let's: चला, जाऊ.",
         _ => "The present habitual is what you do in general. मी and तू change with your gender. Past and future are under Tense above."
     };

@@ -34,4 +34,6 @@ builder.Services.AddScoped<IAskService, AskService>();
 builder.Services.AddScoped<IRolePlayService, RolePlayService>();
 builder.Services.AddScoped<CommutePlayer>();
 
-await builder.Build().RunAsync();
+var host = builder.Build();
+await SpokenMigration.RunAsync(host.Services.GetRequiredService<Microsoft.JSInterop.IJSRuntime>());
+await host.RunAsync();

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace LearnMarathi.Services;
 
@@ -76,8 +77,17 @@ public static class SpeechMatch
         return false;
     }
 
-    // Drops spaces, punctuation, nukta and joiners, which recognisers insert inconsistently.
-    private static string Normalise(string s)
+    /// <summary>True for a spoken form and its written spelling: केलं and केले, झालंय and झालेय.</summary>
+    public static bool SameWhenSpoken(string a, string b) => Normalise(a) == Normalise(b);
+
+    // The app has what people say (माझं), but recognisers often write the book spelling (माझे).
+    private static readonly Regex WrittenEnding = new("े(?=[सतय]?$)");
+
+    private static string Normalise(string s) =>
+        string.Concat(s.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(w => WrittenEnding.Replace(Letters(w), "ं")));
+
+    // Drops punctuation, nukta and joiners, which recognisers insert inconsistently.
+    private static string Letters(string s)
     {
         var sb = new StringBuilder(s.Length);
         foreach (var ch in s.Normalize(NormalizationForm.FormD))

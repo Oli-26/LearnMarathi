@@ -76,8 +76,8 @@ public static class VerbForms
 
     public static string GenderName(string g) => g switch { "m" => "masculine", "f" => "feminine", _ => "neuter" };
 
-    /// <summary>Everyday speech says केलं for केले.</summary>
-    public static string SpokenNeuter(string written) => written[..^1] + "ं";
+    /// <summary>The -े plural of a past that follows the thing: मोदक केले, beside काम केलं.</summary>
+    public static string PluralPast(IReadOnlyList<string> past) => past[0][..^1] + "े";
 
     /// <summary>Each simple form of each verb, mapped to the family it can be swapped within.</summary>
     public static Dictionary<string, VerbFamily> Families(IEnumerable<Verb> verbs, IEnumerable<VerbTenses> tenses)
@@ -90,30 +90,33 @@ public static class VerbForms
         }
 
         foreach (var verb in verbs)
-            Add(new VerbFamily(verb.Infinitive, VerbTense.Present, false, PresentPersons.Select(p => verb.PresentStem + p.Ending).Distinct().ToList()));
+            Add(new VerbFamily(verb.Infinitive, VerbTense.Present, false, PresentPersons.Select(p => verb.PresentStem + p.Ending).Distinct().ToList()),
+                new[] { verb.PresentStem + "तं" });
 
         foreach (var t in tenses)
         {
             Add(new VerbFamily(t.Infinitive, VerbTense.Future, false, t.Future));
-            if (t.FollowsThing) Add(new VerbFamily(t.Infinitive, VerbTense.Past, true, t.Past), new[] { SpokenNeuter(t.Past[2]) });
-            else Add(new VerbFamily(t.Infinitive, VerbTense.Past, false, PastPersons.Select(p => t.PastStem + p.Ending).Distinct().ToList()));
+            if (t.FollowsThing) Add(new VerbFamily(t.Infinitive, VerbTense.Past, true, t.Past), new[] { PluralPast(t.Past) });
+            else Add(new VerbFamily(t.Infinitive, VerbTense.Past, false, PastPersons.Select(p => t.PastStem + p.Ending).Distinct().ToList()),
+                new[] { t.PastStem + "लं" });
         }
         return families;
     }
 
     /// <summary>
     /// Other forms to offer against the answer, leaving out any that would also be right. मी गेलो and मी गेले differ only
-    /// by who is speaking, which the English cannot show, so they are never offered against each other without a तो or ती.
+    /// by who is speaking, so they are only offered against each other when a तो or ती, or the English, says who that is.
     /// </summary>
-    public static List<string> WrongForms(VerbFamily family, string answer, IReadOnlyCollection<string> lineTokens)
+    public static List<string> WrongForms(VerbFamily family, string answer, IReadOnlyCollection<string> lineTokens, bool englishNamesGender = false)
     {
-        var wrong = family.Forms.Where(f => f != answer && SpokenNeuter(f) != answer).ToList();
+        // Never केलं against केले: written text spells the one as the other.
+        var wrong = family.Forms.Where(f => f != answer && !SpeechMatch.SameWhenSpoken(f, answer)).ToList();
         if (family.FollowsThing)
         {
             // खाल्लो is what an English speaker reaches for after मी, and is not a word.
             if (lineTokens.Contains("मी")) wrong.Add(family.Forms[0][..^1] + "ो");
         }
-        else if (family.Tense != VerbTense.Future && !NamesGender(lineTokens))
+        else if (family.Tense != VerbTense.Future && !englishNamesGender && !NamesGender(lineTokens))
         {
             wrong.Remove(GenderTwin(answer));
         }

@@ -36,7 +36,7 @@
   {"infinitive":"पकडणे","stem":"पकड","kind":"thing"},
   {"infinitive":"पळवणे","stem":"पळव","kind":"thing"},
   {"infinitive":"पाठवणे","stem":"पाठव","kind":"thing"},
-  {"infinitive":"पाहणे","stem":"पाह","kind":"thing","past":["पाहिला","पाहिली","पाहिले"],"future":["पाहीन","पाहशील","पाहील","पाहू","पाहाल","पाहतील"]},
+  {"infinitive":"पाहणे","stem":"पाह","kind":"thing","past":["पाहिला","पाहिली","पाहिलं"],"future":["पाहीन","पाहशील","पाहील","पाहू","पाहाल","पाहतील"]},
   {"infinitive":"फिरवणे","stem":"फिरव","kind":"thing"},
   {"infinitive":"बदलणे","stem":"बदल","kind":"thing"},
   {"infinitive":"बसवणे","stem":"बसव","kind":"thing"},

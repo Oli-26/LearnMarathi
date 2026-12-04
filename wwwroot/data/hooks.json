@@ -148,6 +148,7 @@
  "कुठे": {"kind": "sounds", "hook": "Could they?: your keys are gone again. 'WHERE could they be?'"},
  "केव्हा": {"kind": "sounds", "hook": "Kev, ha!: WHEN will Kev turn up? Ha, Kev's always late."},
  "का": {"kind": "sounds", "hook": "Kaa, the Jungle Book snake, hisses 'WHY?' at everyone."},
+ "कसं": {"kind": "sounds", "hook": "Case: 'HOW on earth do I open this case?'"},
  "कसे": {"kind": "sounds", "hook": "Case: 'HOW on earth do I open this case?'"},
  "किती": {"kind": "sounds", "hook": "Kitty: 'HOW MUCH money is left in the kitty?'"},
  "आता": {"kind": "sounds", "hook": "Arthur!: 'Arthur, bed, NOW!' Mum shouts up the stairs."},

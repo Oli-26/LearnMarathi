@@ -47,7 +47,7 @@
     }
     else if (Learning is { } learnKind)
     {
-        <PageHead Title="@($"New {Noun(learnKind)}s")" Marathi="@(learnKind == LearnKind.Words ? "नवीन शब्द" : "नवीन वाक्ये")" Eyebrow="Learn" Glyph="sparkle" Compact="@(queue.Count > 0 && !finished)"
+        <PageHead Title="@($"New {Noun(learnKind)}s")" Marathi="@(learnKind == LearnKind.Words ? "नवीन शब्द" : "नवीन वाक्यं")" Eyebrow="Learn" Glyph="sparkle" Compact="@(queue.Count > 0 && !finished)"
                   Blurb="A few you have not met yet, then a quick check. They join your daily review from tomorrow." />
     }
     else

@@ -5,7 +5,7 @@
   { "id": 4, "marathiChar": "\u0908", "englishTranslation": "ee", "pronunciation": "ee (like in \"bee\")", "characterType": "Vowel" },
   { "id": 5, "marathiChar": "\u0909", "englishTranslation": "u", "pronunciation": "u (like in \"put\")", "characterType": "Vowel" },
   { "id": 6, "marathiChar": "\u090A", "englishTranslation": "oo", "pronunciation": "oo (like in \"moon\")", "characterType": "Vowel" },
-  { "id": 7, "marathiChar": "\u090B", "englishTranslation": "ru", "pronunciation": "ri (like in \"rip\")", "characterType": "Vowel" },
+  { "id": 7, "marathiChar": "\u090B", "englishTranslation": "ru", "pronunciation": "ru (a short \"roo\", like in \"rook\")", "characterType": "Vowel" },
   { "id": 8, "marathiChar": "\u090F", "englishTranslation": "e", "pronunciation": "ay (like in \"say\")", "characterType": "Vowel" },
   { "id": 9, "marathiChar": "\u0910", "englishTranslation": "ai", "pronunciation": "ai (like in \"aisle\")", "characterType": "Vowel" },
   { "id": 10, "marathiChar": "\u0913", "englishTranslation": "o", "pronunciation": "o (like in \"go\")", "characterType": "Vowel" },
@@ -47,5 +47,5 @@
   { "id": 46, "marathiChar": "\u0939", "englishTranslation": "ha", "pronunciation": "huh", "characterType": "Consonant" },
   { "id": 47, "marathiChar": "\u0933", "englishTranslation": "la", "pronunciation": "luh (retroflex l)", "characterType": "Consonant" },
   { "id": 48, "marathiChar": "\u0915\u094D\u0937", "englishTranslation": "ksha", "pronunciation": "kshuh", "characterType": "Consonant" },
-  { "id": 49, "marathiChar": "\u091C\u094D\u091E", "englishTranslation": "jnya", "pronunciation": "gyuh", "characterType": "Consonant" }
+  { "id": 49, "marathiChar": "\u091C\u094D\u091E", "englishTranslation": "dnya", "pronunciation": "dnyuh", "characterType": "Consonant" }
 ]

@@ -4,7 +4,7 @@ using LearnMarathi.Models;
 
 namespace LearnMarathi.Services;
 
-/// <summary>Forms is more than one when people say it both ways (केले, केलं). Spoken is what a tap reads out.</summary>
+/// <summary>Forms is more than one when there is more than one (केले, केल्या). Spoken is what a tap reads out.</summary>
 public record FormCell(IReadOnlyList<string> Forms, string Spoken)
 {
     public string Text => string.Join(" / ", Forms);
@@ -173,7 +173,7 @@ public class WordFormsService : IWordFormsService
 
         var pastStem = e.PastStem ?? e.Stem;
         var past = e.Kind == "thing"
-            ? ThingPast(e.Past ?? new[] { "ला", "ली", "ले" }.Select(x => pastStem + x).ToList(), Array.Empty<PastObject>())
+            ? ThingPast(e.Past ?? new[] { "ला", "ली", "लं" }.Select(x => pastStem + x).ToList(), Array.Empty<PastObject>())
             : new FormTable("Past", "Past · follows the person",
                 PersonRows(VerbForms.PastPersons, i => e.PastForms?[i] ?? pastStem + VerbForms.PastPersons[i].Ending, e.PastIt ?? pastStem + "लं"));
 
@@ -223,12 +223,13 @@ public class WordFormsService : IWordFormsService
         for (var i = 0; i < 3; i++)
         {
             var thing = objects.FirstOrDefault(o => o.G == "mfn"[i].ToString());
-            var forms = i == 2 ? new[] { past[2], VerbForms.SpokenNeuter(past[2]) } : new[] { past[i] };
+            var forms = new[] { past[i] };
             var spoken = thing == null ? forms[^1] : $"मी {thing.Mr} {forms[^1]}";
             rows.Add(new FormRow(thing == null ? $"{GenderLabels[i]} thing" : $"{GenderLabels[i]}: {thing.Mr}", new[] { new FormCell(forms, spoken) }));
         }
+        var male = VerbForms.PluralPast(past);
         var female = past[1][..^1] + "्या";
-        rows.Add(new FormRow("Plural", new[] { new FormCell(new[] { past[2], female }, past[2]) }));
+        rows.Add(new FormRow("Plural", new[] { new FormCell(new[] { male, female }, male) }));
         var note = $"Follows the thing, whoever did it, so a man and a woman say the same. तू adds -स ({past[0]}स) and तुम्ही adds -त ({past[0]}त). तो, ती and ते become त्याने, तिने and त्यांनी.";
         return new FormTable("Past", "Past · follows the thing", rows, note);
     }
@@ -248,7 +249,7 @@ public class WordFormsService : IWordFormsService
         }, note);
         var past = new FormTable("Past", "Past · follows the thing", new[]
         {
-            Row("Male thing", pastStem + "ला"), Row("Female thing", pastStem + "ली"), Row("Neuter thing", pastStem + "ले", pastStem + "लं"), Row("Plural", pastStem + "ले", pastStem + "ल्या")
+            Row("Male thing", pastStem + "ला"), Row("Female thing", pastStem + "ली"), Row("Neuter thing", pastStem + "लं"), Row("Plural", pastStem + "ले", pastStem + "ल्या")
         }, note);
         var future = new FormTable("Future", "Future · follows the thing", new[]
         {

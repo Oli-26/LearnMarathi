@@ -260,7 +260,8 @@ public partial class SentenceService : ISentenceService
             if (await _glossary.PosAsync(thing) != "noun" || (await _glossary.FindAsync(thing))?.Base != null) return null;
         }
 
-        var wrong = VerbForms.WrongForms(family, blank, s.Line.Tokens);
+        var namesGender = s.Line.English.StartsWith("(a ") || s.Line.English.StartsWith("(to a ");
+        var wrong = VerbForms.WrongForms(family, blank, s.Line.Tokens, namesGender);
         if (wrong.Count < MinWrongForms) return null;
 
         var line = s.Line.Note.Length > 0 ? s.Line : s.Line with { Note = VerbForms.FormNote(family, blank, thing) };
@@ -324,7 +325,7 @@ public partial class SentenceService : ISentenceService
         foreach (var form in candidates)
         {
             if (wrong.Count == count) break;
-            if (taken.Contains(form)) continue;
+            if (taken.Contains(form) || line.Tokens.Any(t => SpeechMatch.SameWhenSpoken(t, form))) continue;
             var info = await _glossary.FindAsync(form);
             if (bases.Contains(info?.Base ?? form) || (info != null && meanings.Contains(info.English))) continue;
             wrong.Add(form);
@@ -351,8 +352,9 @@ public partial class SentenceService : ISentenceService
         return Shuffled(wrong.Append(line.English));
     }
 
+    // A leading "(a man says)" is a stage direction, not part of the meaning being compared.
     private static HashSet<string> EnglishWords(string text) =>
-        text.ToLowerInvariant().Split(new[] { ' ', ',', '.', '?', '!', ';', ':', '"' }, StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+        text[(text.StartsWith('(') ? text.IndexOf(')') + 1 : 0)..].ToLowerInvariant().Split(new[] { ' ', ',', '.', '?', '!', ';', ':', '"' }, StringSplitOptions.RemoveEmptyEntries).ToHashSet();
 
     private static double Similarity(HashSet<string> a, HashSet<string> b) =>
         (double)a.Count(b.Contains) / Math.Max(1, a.Union(b).Count());

@@ -774,13 +774,13 @@
     "english": "The kitchen window is open."
    },
    {
-    "marathi": "अचानक एक माकड आत येते.",
-    "roman": "achaanak ek maakaD aat yete.",
+    "marathi": "अचानक एक माकड आत येतं.",
+    "roman": "achaanak ek maakaD aat yeta.",
     "english": "Suddenly a monkey comes in."
    },
    {
-    "marathi": "ते टेबलावरचे केळे घेते.",
-    "roman": "te Tebalaavarche keLe ghete.",
+    "marathi": "ते टेबलावरचं केळं घेतं.",
+    "roman": "te Tebalaavarcha keLa gheta.",
     "english": "It takes the banana on the table."
    },
    {
@@ -799,8 +799,8 @@
     "english": "But the dog is scared of the monkey!"
    },
    {
-    "marathi": "माकड झाडावर बसते आणि केळे खाते.",
-    "roman": "maakaD jhaaDaavar baste aaNi keLe khaate.",
+    "marathi": "माकड झाडावर बसतं आणि केळं खातं.",
+    "roman": "maakaD jhaaDaavar basta aaNi keLa khaata.",
     "english": "The monkey sits in the tree and eats the banana."
    }
   ],
@@ -861,8 +861,8 @@
     "english": "I got on a bus in a hurry."
    },
    {
-    "marathi": "अर्ध्या तासानंतर मी तिकीट काढले.",
-    "roman": "ardhyaa taasaanantar mi tikeeT kaaDhle.",
+    "marathi": "अर्ध्या तासानंतर मी तिकीट काढलं.",
+    "roman": "ardhyaa taasaanantar mi tikeeT kaaDhla.",
     "english": "Half an hour later I bought a ticket."
    },
    {
@@ -876,8 +876,8 @@
     "english": "I got off at once."
    },
    {
-    "marathi": "मला परत जावे लागले.",
-    "roman": "malaa parat jaave laagle.",
+    "marathi": "मला परत जावं लागलं.",
+    "roman": "malaa parat jaava laagla.",
     "english": "I had to go back."
    },
    {
@@ -943,8 +943,8 @@
     "english": "First I wiped the floor."
    },
    {
-    "marathi": "मग मी ताटे आणि वाट्या धुतल्या.",
-    "roman": "mag mi taaTe aaNi vaaTyaa dhutlyaa.",
+    "marathi": "मग मी ताटं आणि वाट्या धुतल्या.",
+    "roman": "mag mi taaTa aaNi vaaTyaa dhutlyaa.",
     "english": "Then I washed the plates and bowls."
    },
    {
@@ -1020,8 +1020,8 @@
     "english": "On the first day I was very scared."
    },
    {
-    "marathi": "दुसऱ्या दिवशी मी थोडे पोहलो.",
-    "roman": "dusryaa divashi mi thoDe pohlo.",
+    "marathi": "दुसऱ्या दिवशी मी थोडं पोहलो.",
+    "roman": "dusryaa divashi mi thoDa pohlo.",
     "english": "On the second day I swam a little."
    },
    {
@@ -1164,13 +1164,13 @@
     "english": "The day before yesterday I came home from the market by rickshaw."
    },
    {
-    "marathi": "घरी पोहोचल्यावर मला पाकीट सापडले नाही.",
-    "roman": "ghari pohochlyaavar malaa paakeeT saapaDle naahi.",
+    "marathi": "घरी पोहोचल्यावर मला पाकीट सापडलं नाही.",
+    "roman": "ghari pohochlyaavar malaa paakeeT saapaDla naahi.",
     "english": "When I got home I couldn't find my wallet."
    },
    {
-    "marathi": "मी पिशवीत आणि खोलीत सगळीकडे शोधले.",
-    "roman": "mi pishvit aaNi kholit sagaLikaDe shodhle.",
+    "marathi": "मी पिशवीत आणि खोलीत सगळीकडे शोधलं.",
+    "roman": "mi pishvit aaNi kholit sagaLikaDe shodhla.",
     "english": "I looked everywhere, in the bag and in the room."
    },
    {
@@ -1184,8 +1184,8 @@
     "english": "Aaji said, \"Don't worry, there are good people in Pune.\""
    },
    {
-    "marathi": "रात्री कोणीतरी दार वाजवले.",
-    "roman": "raatri koNitari daar vaajavle.",
+    "marathi": "रात्री कोणीतरी दार वाजवलं.",
+    "roman": "raatri koNitari daar vaajavla.",
     "english": "At night someone knocked on the door."
    },
    {
@@ -1194,13 +1194,13 @@
     "english": "It was the rickshaw driver."
    },
    {
-    "marathi": "त्याने माझे पाकीट परत दिले.",
-    "roman": "tyaane maajhe paakeeT parat dile.",
+    "marathi": "त्याने माझं पाकीट परत दिलं.",
+    "roman": "tyaane maajha paakeeT parat dila.",
     "english": "He gave me my wallet back."
    },
    {
-    "marathi": "आजीने त्यांना जेवायला बसवले.",
-    "roman": "aajine tyaannaa jevaaylaa basavle.",
+    "marathi": "आजीने त्यांना जेवायला बसवलं.",
+    "roman": "aajine tyaannaa jevaaylaa basavla.",
     "english": "Aaji sat him down to eat."
    },
    {
@@ -1242,7 +1242,7 @@
  {
   "id": "s16",
   "title": "When Aajoba was young",
-  "marathiTitle": "आजोबांचे लहानपण",
+  "marathiTitle": "आजोबांचं लहानपण",
   "level": 3,
   "lines": [
    {
@@ -1266,8 +1266,8 @@
     "english": "The school was far away, but there was no bus."
    },
    {
-    "marathi": "म्हणून त्यांना चालत जावे लागायचे.",
-    "roman": "mhaNoon tyaannaa chaalat jaave laagaayche.",
+    "marathi": "म्हणून त्यांना चालत जावं लागायचं.",
+    "roman": "mhaNoon tyaannaa chaalat jaava laagaaycha.",
     "english": "So he had to walk there."
    },
    {
@@ -1276,8 +1276,8 @@
     "english": "On the way he used to pick mangoes off the trees."
    },
    {
-    "marathi": "मी विचारले, \"तुम्हाला भीती वाटायची नाही का?\"",
-    "roman": "mi vichaarle, \"tumhaalaa bhiti vaaTaaychi naahi kaa?\"",
+    "marathi": "मी विचारलं, \"तुम्हाला भीती वाटायची नाही का?\"",
+    "roman": "mi vichaarla, \"tumhaalaa bhiti vaaTaaychi naahi kaa?\"",
     "english": "I asked, \"Weren't you scared?\""
    },
    {
@@ -1286,8 +1286,8 @@
     "english": "Aajoba laughed, \"Not of tigers, only of the teachers!\""
    },
    {
-    "marathi": "पुढच्या महिन्यात आम्ही त्यांचे गाव पाहायला जाणार आहोत.",
-    "roman": "puDhchyaa mahinyaat aamhi tyaanche gaav paahaaylaa jaaNaar aahot.",
+    "marathi": "पुढच्या महिन्यात आम्ही त्यांचं गाव पाहायला जाणार आहोत.",
+    "roman": "puDhchyaa mahinyaat aamhi tyaancha gaav paahaaylaa jaaNaar aahot.",
     "english": "Next month we are going to see his village."
    }
   ],

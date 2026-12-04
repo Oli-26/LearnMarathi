@@ -17,7 +17,7 @@
  { "id": 16, "infinitive": "समजणे",  "presentStem": "समज",   "pronunciation": "samajne",  "englishTranslation": "to understand", "category": "Senses" },
  { "id": 17, "infinitive": "राहणे",  "presentStem": "राह",   "pronunciation": "raahne",   "englishTranslation": "to stay, live", "category": "Everyday" },
  { "id": 18, "infinitive": "खेळणे",  "presentStem": "खेळ",   "pronunciation": "khelne",   "englishTranslation": "to play",       "category": "Body" },
- { "id": 19, "infinitive": "झोपणे",  "presentStem": "झोप",   "pronunciation": "zhopne",   "englishTranslation": "to sleep",      "category": "Body" },
+ { "id": 19, "infinitive": "झोपणे",  "presentStem": "झोप",   "pronunciation": "jhopne",   "englishTranslation": "to sleep",      "category": "Body" },
  { "id": 20, "infinitive": "चालणे",  "presentStem": "चाल",   "pronunciation": "chaalne",  "englishTranslation": "to walk",       "category": "Motion" },
  { "id": 21, "infinitive": "आणणे",   "presentStem": "आण",    "pronunciation": "aanne",    "englishTranslation": "to bring",      "category": "Motion" },
  { "id": 22, "infinitive": "विचारणे","presentStem": "विचार", "pronunciation": "vichaarne","englishTranslation": "to ask",        "category": "Speech" },
